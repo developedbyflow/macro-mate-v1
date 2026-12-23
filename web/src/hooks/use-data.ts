@@ -20,14 +20,23 @@ export function useKitchenId() {
   return useLiveQuery(async () => ((await db.meta.get('kitchenId'))?.value as string | undefined) ?? null)
 }
 
-export function canEditFood(food: Food, kitchenId: string | null | undefined, isAdmin: boolean) {
-  return food.kitchenId == null ? isAdmin : food.kitchenId === kitchenId
+/** False for a reader, who sees the kitchen's recipes, plans, lists and foods but can't change them. */
+export function useCanEditKitchen() {
+  return useLiveQuery(async () => ((await db.meta.get('canEditKitchen'))?.value as boolean | undefined) ?? true) ?? true
+}
+
+/** An admin can still add to the general base while being a reader in their kitchen. */
+export function useCanAddFood() {
+  const me = useMe()
+  return useCanEditKitchen() || (me?.isAdmin ?? false)
 }
 
 export function useCanEditFood(food: Food | undefined) {
   const me = useMe()
   const kitchenId = useKitchenId()
-  return food != null && canEditFood(food, kitchenId, me?.isAdmin ?? false)
+  const canEditKitchen = useCanEditKitchen()
+  if (!food) return false
+  return food.kitchenId == null ? (me?.isAdmin ?? false) : canEditKitchen && food.kitchenId === kitchenId
 }
 
 export function useFoods(): Food[] {

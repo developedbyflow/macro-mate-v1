@@ -99,6 +99,7 @@ export const api = {
   createInvite: () => request<InviteCreated>('POST', '/api/kitchen/invites'),
   leaveKitchen: () => request<LeaveResult>('POST', '/api/kitchen/leave'),
   restoreArchive: () => request<KitchenInfo>('POST', '/api/kitchen/archive/restore'),
+  setMemberRole: (memberId: string, canEdit: boolean) => request<KitchenInfo>('PUT', `/api/kitchen/members/${memberId}/role`, { canEdit }),
   removeMember: (memberId: string) => request<KitchenInfo>('POST', `/api/kitchen/members/${memberId}/remove`),
   invite: (token: string) => request<InviteInfo>('GET', `/api/invites/${encodeURIComponent(token)}`),
   acceptInvite: (token: string, bringMine: boolean) => request<KitchenInfo>('POST', `/api/invites/${encodeURIComponent(token)}/accept`, { bringMine }),

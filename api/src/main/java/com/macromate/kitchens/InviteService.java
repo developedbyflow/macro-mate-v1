@@ -35,13 +35,15 @@ class InviteService {
 
     @Transactional
     InviteCreated create(UUID userId) {
+        var user = users.getLoggedIn(userId);
+        KitchenService.requireEditor(user);
         var bytes = new byte[TOKEN_BYTES];
         random.nextBytes(bytes);
         var now = Instant.now();
 
         var invite = new KitchenInvite();
         invite.setToken(Base64.getUrlEncoder().withoutPadding().encodeToString(bytes));
-        invite.setKitchenId(users.getLoggedIn(userId).getKitchenId());
+        invite.setKitchenId(user.getKitchenId());
         invite.setCreatedBy(userId);
         invite.setCreatedAt(now);
         invite.setExpiresAt(now.plus(LIFETIME));

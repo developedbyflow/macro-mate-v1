@@ -13,7 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Everyone is in exactly one kitchen, alone or with others. The owner is the only one who can remove members. */
+/** Everyone is in exactly one kitchen, alone or with others. The owner decides who can edit and who stays. */
 @Service
 @RequiredArgsConstructor
 public class KitchenService {
@@ -26,7 +26,7 @@ public class KitchenService {
     KitchenInfo describe(UUID userId) {
         var user = users.getLoggedIn(userId);
         var members = users.findByKitchenIdOrderByDisplayName(user.getKitchenId()).stream()
-                .map(member -> new KitchenInfo.Member(member.getId(), member.getDisplayName()))
+                .map(member -> new KitchenInfo.Member(member.getId(), member.getDisplayName(), member.isCanEditKitchen()))
                 .toList();
         var archive = user.getArchiveKitchenId() == null ? null : contents.summary(user.getArchiveKitchenId());
         return new KitchenInfo(user.getKitchenId(), kitchen(user.getKitchenId()).getOwnerId(), members, archive);
@@ -43,20 +43,29 @@ public class KitchenService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "CannotRemoveYourself");
         }
         writer.write(stamp -> {
-            var kitchenId = users.getLoggedIn(ownerId).getKitchenId();
-            if (users.findById(memberId).filter(member -> member.getKitchenId().equals(kitchenId)).isEmpty()) {
-                throw new ApiException(HttpStatus.NOT_FOUND, "MemberNotInKitchen");
-            }
-            if (!ownerId.equals(kitchen(kitchenId).getOwnerId())) {
-                throw new ApiException(HttpStatus.FORBIDDEN, "OnlyOwnerCanRemove");
-            }
+            memberOf(ownerId, memberId, "OnlyOwnerCanRemove");
+            deleteUnusedInvitesOf(memberId);
             return leave(memberId, stamp);
+        });
+    }
+
+    void setCanEdit(UUID ownerId, UUID memberId, boolean canEdit) {
+        if (ownerId.equals(memberId)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "OwnerAlwaysEdits");
+        }
+        writer.write(_ -> {
+            memberOf(ownerId, memberId, "OnlyOwnerCanChangeRoles").setCanEditKitchen(canEdit);
+            if (!canEdit) {
+                deleteUnusedInvitesOf(memberId);
+            }
+            return null;
         });
     }
 
     void restoreArchive(UUID userId) {
         writer.write(stamp -> {
             var user = users.getLoggedIn(userId);
+            requireEditor(user);
             if (user.getArchiveKitchenId() != null) {
                 contents.move(user.getArchiveKitchenId(), user.getKitchenId(), stamp);
                 user.setArchiveKitchenId(null);
@@ -70,7 +79,7 @@ public class KitchenService {
      * inside a {@code SyncWriter.write}.
      */
     public void forget(User user) {
-        var heir = users.findFirstByKitchenIdAndIdNotOrderById(user.getKitchenId(), user.getId());
+        var heir = users.findFirstByKitchenIdAndIdNotOrderByCanEditKitchenDescIdAsc(user.getKitchenId(), user.getId());
         if (heir.isPresent()) {
             passOn(kitchen(user.getKitchenId()), user, heir.get());
         } else {
@@ -84,7 +93,7 @@ public class KitchenService {
     private boolean leave(UUID userId, SyncStamp stamp) {
         var user = users.getLoggedIn(userId);
         var shared = kitchen(user.getKitchenId());
-        var heir = users.findFirstByKitchenIdAndIdNotOrderById(shared.getId(), userId)
+        var heir = users.findFirstByKitchenIdAndIdNotOrderByCanEditKitchenDescIdAsc(shared.getId(), userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "AloneInKitchen"));
         passOn(shared, user, heir);
 
@@ -95,13 +104,39 @@ public class KitchenService {
         entities.persist(own);
         contents.copy(shared.getId(), own.getId(), userId, stamp);
         user.setKitchenId(own.getId());
+        user.setCanEditKitchen(true);
         return user.getArchiveKitchenId() != null;
     }
 
     private static void passOn(Kitchen kitchen, User from, User heir) {
         if (from.getId().equals(kitchen.getOwnerId())) {
             kitchen.setOwnerId(heir.getId());
+            heir.setCanEditKitchen(true);
         }
+    }
+
+    static void requireEditor(User user) {
+        if (!user.isCanEditKitchen()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "KitchenReadOnly");
+        }
+    }
+
+    /** Otherwise someone removed, or made a reader, could come back as an editor with a link of their own. */
+    private void deleteUnusedInvitesOf(UUID memberId) {
+        entities.createQuery("delete from KitchenInvite i where i.createdBy = :memberId and i.usedAt is null")
+                .setParameter("memberId", memberId)
+                .executeUpdate();
+    }
+
+    private User memberOf(UUID ownerId, UUID memberId, String notOwnerMessage) {
+        var kitchenId = users.getLoggedIn(ownerId).getKitchenId();
+        var member = users.findById(memberId)
+                .filter(m -> m.getKitchenId().equals(kitchenId))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MemberNotInKitchen"));
+        if (!ownerId.equals(kitchen(kitchenId).getOwnerId())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, notOwnerMessage);
+        }
+        return member;
     }
 
     private Kitchen kitchen(UUID id) {

@@ -39,6 +39,8 @@ public class User {
     private int accessFailedCount;
     private UUID kitchenId;
     private UUID archiveKitchenId;
+    /** False for a reader, who only sees the kitchen; always true for its owner. */
+    private boolean canEditKitchen = true;
     @Column(name = "is_demo")
     private boolean demo;
     private Instant demoExpiresAt;

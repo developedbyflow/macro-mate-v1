@@ -8,13 +8,14 @@ import { FoodForm } from '@/components/app/food-form'
 import { useAiStatus } from '@/hooks/use-ai-status'
 import { emptyDraft, enrichDraft, foodFromDraft, type FoodDraft } from '@/lib/food-draft'
 import { PageHeader } from '@/components/app/page-header'
+import { ReadOnlyPage } from '@/components/app/read-only-page'
 import { Scanner } from '@/components/app/scanner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { db } from '@/db/database'
 import { newId, saveRow } from '@/db/mutations'
 import { useOwnerId } from '@/hooks/use-owner'
-import { useMe } from '@/hooks/use-data'
+import { useCanAddFood, useCanEditKitchen, useMe } from '@/hooks/use-data'
 import { addToPantry } from '@/lib/pantry'
 import { imageToDataUrl } from '@/lib/photos'
 import { foodName, primaryNameField } from '@/lib/food-name'
@@ -37,8 +38,10 @@ function NewFoodPage() {
   const navigate = useNavigate()
   const ownerId = useOwnerId()
   const me = useMe()
+  const canAdd = useCanAddFood()
+  const canEditKitchen = useCanEditKitchen()
   const [toBase, setToBase] = useState(true)
-  const base = (me?.isAdmin ?? false) && toBase
+  const base = (me?.isAdmin ?? false) && (toBase || !canEditKitchen)
   const ai = useAiStatus()
   const [step, setStep] = useState<Step>(
     barcode ? { kind: 'working', message: t('foods.new.lookingUp') } : mode === 'scan' ? { kind: 'scanning' } : mode === 'label' ? { kind: 'label' } : mode === 'manual' ? { kind: 'form', draft: emptyDraft() } : { kind: 'choose' },
@@ -110,11 +113,12 @@ function NewFoodPage() {
   async function save(draft: FoodDraft) {
     const id = newId()
     await saveRow('foods', { id, ...foodFromDraft(draft) }, ownerId, { base })
-    await addToPantry(id, ownerId)
+    if (canEditKitchen) await addToPantry(id, ownerId)
     toast.success(base ? t('foods.new.addedToBase', { name: foodName(foodFromDraft(draft)) }) : t('foods.new.added', { name: foodName(foodFromDraft(draft)) }))
     await navigate({ to: '/foods/$foodId', params: { foodId: id }, replace: true })
   }
 
+  if (!canAdd) return <ReadOnlyPage title={t('foods.new.title')} />
   return (
     <>
       <PageHeader title={t('foods.new.title')} back />
@@ -136,7 +140,7 @@ function NewFoodPage() {
           </div>
         )}
 
-        {step.kind === 'form' && me?.isAdmin && (
+        {step.kind === 'form' && me?.isAdmin && canEditKitchen && (
           <label className="mb-4 flex items-start gap-3 rounded-2xl border bg-card p-4 text-sm lg:max-w-xl">
             <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={toBase} onChange={(e) => setToBase(e.target.checked)} />
             <span>

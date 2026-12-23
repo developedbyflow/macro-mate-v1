@@ -11,12 +11,13 @@ import { useAiStatus } from '@/hooks/use-ai-status'
 import { MacroLine } from '@/components/app/nutrients'
 import { NumberStepper } from '@/components/app/number-stepper'
 import { PageHeader } from '@/components/app/page-header'
+import { ReadOnlyPage } from '@/components/app/read-only-page'
 import { difficultyLabel, recipeSteps } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Textarea } from '@/components/ui/textarea'
 import { newId, saveRow } from '@/db/mutations'
-import { useFoodsById, useJournal, useProfile } from '@/hooks/use-data'
+import { useCanEditKitchen, useFoodsById, useJournal, useProfile } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
 import { today } from '@/lib/dates'
 import { kcal, servings } from '@/lib/format'
@@ -32,6 +33,7 @@ function GeneratePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const ownerId = useOwnerId()
+  const canEdit = useCanEditKitchen()
   const ai = useAiStatus()
   const foods = useFoodsById()
   const profile = useProfile()
@@ -89,6 +91,7 @@ function GeneratePage() {
   const blocked = !ai.online ? t('recipes.generate.offline') : !ai.configured ? t('recipes.generate.notConfigured') : null
   const draft = generate.data
 
+  if (!canEdit) return <ReadOnlyPage title={t('recipes.generate.title')} />
   return (
     <>
       <PageHeader title={t('recipes.generate.title')} back />

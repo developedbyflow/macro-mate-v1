@@ -119,7 +119,7 @@ classDiagram
 | `journal_entries` | al fiecăruia | ce ai mâncat, cu valorile copiate în momentul notării |
 | `weight_entries` | al fiecăruia | cântăririle, una pe zi |
 | `user_profiles` | al fiecăruia | ținte, obiectiv, rețete favorite, excluderi, „îmi place” |
-| `users` | — | conturile: numele, emailul, hash-ul parolei, blocarea, bucătăria contului (`kitchen_id`), arhiva lui (`archive_kitchen_id`), dacă e cont de probă (`is_demo`) și când se șterge (`demo_expires_at`) |
+| `users` | — | conturile: numele, emailul, hash-ul parolei, blocarea, bucătăria contului (`kitchen_id`), dacă o poate modifica (`can_edit_kitchen`), arhiva lui (`archive_kitchen_id`), dacă e cont de probă (`is_demo`) și când se șterge (`demo_expires_at`) |
 | `roles`, `user_roles` | — | rolurile: un rând `admin` în `roles`, iar în `user_roles` cine îl are |
 | `spring_session`, `spring_session_attributes` | — | cine e logat, pe fiecare dispozitiv (Spring Session) |
 | `email_links` | — | linkurile trimise pe email, care n-au fost folosite: hash-ul tokenului, contul, scopul, data de expirare |
@@ -199,7 +199,7 @@ WHERE name = 'Afine' AND kitchen_id IS NULL;
 Exemplu: vrei să ții la aliment și zahărul (`sugarG`).
 
 1. Adaugi câmpul în `data/Food.java`: `private Double sugarG;`. E `Double`, nu `double`, pentru că alimentele existente nu-l au.
-2. Scrii migrarea, cu următorul număr liber, de exemplu `db/migration/V5__food_sugar.sql`:
+2. Scrii migrarea, cu următorul număr liber, de exemplu `db/migration/V6__food_sugar.sql`:
    ```sql
    ALTER TABLE foods ADD COLUMN sugar_g double precision;
    ```

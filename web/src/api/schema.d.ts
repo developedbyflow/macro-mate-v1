@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/kitchen/members/{memberId}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setRole"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/me/name": {
         parameters: {
             query?: never;
@@ -600,6 +616,9 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        SetMemberRoleRequest: {
+            canEdit: boolean;
+        };
         ArchiveSummary: {
             /** Format: int64 */
             foods: number;
@@ -624,6 +643,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             displayName: string;
+            canEdit: boolean;
         };
         AccountRequestsChangeName: {
             displayName: string;
@@ -1089,6 +1109,7 @@ export interface components {
             cursor: number;
             /** Format: uuid */
             kitchenId: string;
+            canEditKitchen: boolean;
             users: components["schemas"]["SyncPullResponseMember"][];
             foods: components["schemas"]["FoodRow"][];
             recipes: components["schemas"]["RecipeRow"][];
@@ -1260,6 +1281,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    setRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetMemberRoleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KitchenInfo"];
+                };
             };
         };
     };

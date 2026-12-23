@@ -7,7 +7,7 @@ import { MacroLine } from '@/components/app/nutrients'
 import { PageHeader } from '@/components/app/page-header'
 import { Button } from '@/components/ui/button'
 import { newId, saveRow } from '@/db/mutations'
-import { useFoodsById, useMealPlans, useUsersById, useVariantsById } from '@/hooks/use-data'
+import { useCanEditKitchen, useFoodsById, useMealPlans, useUsersById, useVariantsById } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
 import { defaultMeals } from '@/lib/meals'
 import { planTotals } from '@/lib/nutrition'
@@ -20,6 +20,7 @@ function PlansPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const ownerId = useOwnerId()
+  const canEdit = useCanEditKitchen()
   const plans = useMealPlans()
   const foods = useFoodsById()
   const variants = useVariantsById()
@@ -54,9 +55,11 @@ function PlansPage() {
       <PageHeader
         title={t('plans.list.title')}
         actions={
-          <Button size="sm" onClick={() => void create()}>
-            <Plus className="size-4" /> {t('plans.list.newPlan')}
-          </Button>
+          canEdit && (
+            <Button size="sm" onClick={() => void create()}>
+              <Plus className="size-4" /> {t('plans.list.newPlan')}
+            </Button>
+          )
         }
       />
       <main className="mx-auto max-w-2xl space-y-2 px-4 pt-4 lg:mx-0 lg:grid lg:max-w-none lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:px-8 lg:pb-8 xl:grid-cols-3 2xl:grid-cols-4">
@@ -77,9 +80,11 @@ function PlansPage() {
                 </div>
                 <ChevronRight className="size-4 text-muted-foreground" />
               </Link>
-              <Button variant="ghost" size="icon" aria-label={t('plans.list.copyLabel', { name: plan.name })} onClick={() => void duplicate(plan)}>
-                <Copy className="size-4" />
-              </Button>
+              {canEdit && (
+                <Button variant="ghost" size="icon" aria-label={t('plans.list.copyLabel', { name: plan.name })} onClick={() => void duplicate(plan)}>
+                  <Copy className="size-4" />
+                </Button>
+              )}
             </div>
           )
         })}

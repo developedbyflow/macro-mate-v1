@@ -304,6 +304,114 @@ class KitchenTest extends ApiTest {
         assertThat(uuid(kitchen(bob).get("ownerId"))).isEqualTo(bobId);
     }
 
+    private static Response setCanEdit(ApiClient owner, UUID memberId, boolean canEdit) {
+        return owner.put("/api/kitchen/members/" + memberId + "/role", Map.of("canEdit", canEdit));
+    }
+
+    @Test
+    void aReaderSeesTheKitchenButChangesOnlyTheirOwnThings() {
+        var ana = newUser("Ana");
+        var bob = newUser("Bob");
+        ok(accept(bob, invite(ana), true));
+        var general = uuid(bob.pull(0).at("/foods/0/id"));
+        UUID food = UUID.randomUUID(), recipe = addRecipe(ana, "Omletă"), day = UUID.randomUUID();
+        assertThat(ana.push(upsert("foods", food, Map.of("name", "Iaurt", "category", "dairy", "kcal", 60)))).isEmpty();
+
+        var members = ok(setCanEdit(ana, memberId(ana, "Bob"), false)).get("members");
+
+        assertThat(list(members).stream().map(m -> m.get("displayName").asString() + " " + m.get("canEdit").asBoolean())).containsExactly("Ana true", "Bob false");
+        var before = bob.pull(0);
+        assertThat(before.get("canEditKitchen").asBoolean()).isFalse();
+        assertThat(ana.pull(0).get("canEditKitchen").asBoolean()).isTrue();
+        assertThat(all(before.get("recipes"), "name")).containsExactly("Omletă");
+
+        var pantry = PantryIds.of(uuid(before.get("kitchenId")), general);
+        var changes = List.of(
+                upsert("recipes", recipe, Map.of("name", "Schimbată")),
+                delete("foods", food),
+                upsert("foods", UUID.randomUUID(), Map.of("name", "Unt", "category", "dairy", "kcal", 700)),
+                upsert("recipes", UUID.randomUUID(), Map.of("name", "Nouă")),
+                upsert("recipeVariants", UUID.randomUUID(), Map.of("recipeId", recipe, "name", "400 kcal")),
+                upsert("mealPlans", UUID.randomUUID(), Map.of("name", "Luni")),
+                upsert("shoppingLists", UUID.randomUUID(), Map.of("name", "Săptămâna")),
+                upsert("pantryItems", pantry, Map.of("foodId", general)));
+        var refused = bob.push(changes.toArray());
+        assertThat(refused).hasSize(changes.size());
+        assertThat(refused.values()).containsOnly("read-only");
+        assertThat(bob.push(upsert("dayPlans", day, Map.of("date", "2026-12-23")))).isEmpty();
+        assertThat(all(ana.pull(0).get("recipes"), "name")).containsExactly("Omletă");
+
+        ok(setCanEdit(ana, memberId(ana, "Bob"), true));
+        assertThat(bob.push(upsert("recipes", recipe, Map.of("name", "Schimbată")))).isEmpty();
+    }
+
+    @Test
+    void onlyTheOwnerDecidesWhoCanEdit() {
+        var ana = newUser("Ana");
+        var bob = newUser("Bob");
+        ok(accept(bob, invite(ana), true));
+        UUID anaId = memberId(ana, "Ana"), bobId = memberId(ana, "Bob");
+
+        assertThat(setCanEdit(bob, anaId, false).status()).isEqualTo(403);
+        assertThat(setCanEdit(bob, bobId, false).status()).isEqualTo(400);
+        assertThat(setCanEdit(ana, anaId, false).status()).isEqualTo(400);
+        assertThat(setCanEdit(newUser("Ion"), bobId, false).status()).isEqualTo(404);
+        assertThat(setCanEdit(guest(), bobId, false).status()).isEqualTo(401);
+        assertThat(list(kitchen(ana).get("members"))).allMatch(m -> m.get("canEdit").asBoolean());
+    }
+
+    @Test
+    void aReaderCannotInviteNorBringTheirArchiveIn() {
+        var ana = newUser("Ana");
+        var bob = newUser("Bob");
+        addRecipe(bob, "Ciorbă");
+        ok(accept(bob, invite(ana), false));
+        var bobsLink = invite(bob);
+        ok(setCanEdit(ana, memberId(ana, "Bob"), false));
+
+        assertThat(bob.post("/api/kitchen/invites", null).status()).isEqualTo(403);
+        assertThat(bob.post("/api/kitchen/archive/restore", null).detail()).isEqualTo("Ești cititor în bucătăria asta: o vezi, dar nu o poți modifica.");
+        assertThat(guest().get("/api/invites/" + bobsLink).status()).isEqualTo(410);
+        assertThat(ana.pull(0).get("recipes")).isEmpty();
+
+        ok(bob.post("/api/kitchen/leave", null));
+        assertThat(bob.pull(0).get("canEditKitchen").asBoolean()).isTrue();
+        ok(bob.post("/api/kitchen/archive/restore", null));
+        assertThat(all(bob.pull(0).get("recipes"), "name")).containsExactly("Ciorbă");
+    }
+
+    @Test
+    void aRemovedMemberCannotComeBackWithTheirOwnLink() {
+        var ana = newUser("Ana");
+        var bob = newUser("Bob");
+        ok(accept(bob, invite(ana), false));
+        var bobsLink = invite(bob);
+
+        ok(ana.post("/api/kitchen/members/" + memberId(ana, "Bob") + "/remove", null));
+
+        assertThat(accept(bob, bobsLink, false).status()).isEqualTo(410);
+    }
+
+    @Test
+    void anEditorInheritsTheKitchenBeforeAReader() {
+        var ana = newUser("Ana");
+        var others = List.of(newUser("Bob"), newUser("Cora"), newUser("Dan"));
+        for (var other : others) {
+            ok(accept(other, invite(ana), false));
+        }
+        UUID bob = memberId(ana, "Bob"), cora = memberId(ana, "Cora"), dan = memberId(ana, "Dan");
+        ok(setCanEdit(ana, bob, false));
+        ok(setCanEdit(ana, dan, false));
+
+        ok(ana.post("/api/kitchen/leave", null));
+        assertThat(uuid(kitchen(others.get(1)).get("ownerId"))).isEqualTo(cora);
+
+        ok(others.get(1).post("/api/kitchen/leave", null));
+        var left = kitchen(others.get(0));
+        assertThat(uuid(left.get("ownerId"))).isIn(bob, dan);
+        assertThat(list(left.get("members")).stream().filter(m -> m.get("canEdit").asBoolean()).map(m -> m.get("id"))).containsExactly(left.get("ownerId"));
+    }
+
     @Test
     void whenTheOwnerLeavesARemainingMemberBecomesTheOwner() {
         var ana = newUser("Ana");

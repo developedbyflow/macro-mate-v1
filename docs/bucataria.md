@@ -65,6 +65,7 @@ flowchart TD
 - **Proprietarul** bucătăriei e cine a creat-o. Doar el poate scoate un membru; ceilalți pot doar să plece. Cine a fost invitat nu-l poate scoate pe cel care l-a invitat.
 - Dacă proprietarul pleacă, rolul trece la unul dintre membrii rămași.
 - Dacă un membru e scos de proprietar, pentru el e la fel ca o plecare.
+- Proprietarul alege pentru fiecare membru dacă e **editor** (vede și modifică bucătăria) sau **cititor** (doar o vede). Jurnalul, greutatea și țintele rămân ale fiecăruia, oricare ar fi rolul.
 
 ## Partajarea în afara bucătăriei
 

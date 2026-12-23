@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/app/page-header'
 import { Button } from '@/components/ui/button'
 import { newId, saveRow } from '@/db/mutations'
-import { useMealPlansById, useShoppingLists } from '@/hooks/use-data'
+import { useCanEditKitchen, useMealPlansById, useShoppingLists } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
 import { locale } from '@/i18n'
 
@@ -16,6 +16,7 @@ function ShoppingPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const ownerId = useOwnerId()
+  const canEdit = useCanEditKitchen()
   const lists = useShoppingLists()
   const plans = useMealPlansById()
 
@@ -31,9 +32,11 @@ function ShoppingPage() {
       <PageHeader
         title={t('nav.shopping')}
         actions={
-          <Button size="sm" onClick={() => void create()}>
-            <Plus className="size-4" /> {t('shopping.list.newList')}
-          </Button>
+          canEdit && (
+            <Button size="sm" onClick={() => void create()}>
+              <Plus className="size-4" /> {t('shopping.list.newList')}
+            </Button>
+          )
         }
       />
       <main className="mx-auto max-w-2xl space-y-2 px-4 pt-4 lg:mx-0 lg:grid lg:max-w-none lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:px-8 lg:pb-8 xl:grid-cols-3 2xl:grid-cols-4">

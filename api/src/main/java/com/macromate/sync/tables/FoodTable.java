@@ -96,4 +96,9 @@ public class FoodTable extends SyncTable<Food, FoodRow> {
         food.setCreatedBy(actor.userId());
         food.setKitchenId(actor.isAdmin() && row.kitchenId() == null ? null : actor.kitchenId());
     }
+
+    @Override
+    protected boolean isReadOnly(Food food, SyncActor actor) {
+        return food.getKitchenId() != null && !actor.canEditKitchen();
+    }
 }

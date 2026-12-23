@@ -34,6 +34,7 @@ Pe server, clasele sunt în `api/src/main/java/com/macromate/data/`: `Kitchen.ja
 |---|---|
 | `kitchens` | `id`, `owner_id` (proprietarul), `created_at` |
 | `users.kitchen_id` | bucătăria în care e contul acum |
+| `users.can_edit_kitchen` | `false` pentru un cititor (explicat mai jos) |
 | `users.archive_kitchen_id` | arhiva contului, dacă are una (explicată mai jos) |
 | `kitchen_invites` | `token`, bucătăria, cine a invitat, `expires_at` (după 7 zile), `used_at` |
 | `pantry_items` | cămara: un rând pentru fiecare aliment din cămara unei bucătării |
@@ -83,11 +84,11 @@ La scriere, clasele din `sync/tables/` au câte o regulă pe fel de tabel, în `
 
 | Tabelul | Poți modifica un rând dacă… |
 |---|---|
-| alimente (`FoodTable`) | e în bucătăria ta; dacă e în baza generală, doar dacă ești admin |
-| rețete, variante, planuri, liste, cămară (`KitchenTable`) | rândul e în bucătăria ta |
+| alimente (`FoodTable`) | e în bucătăria ta și ești editor; dacă e în baza generală, doar dacă ești admin |
+| rețete, variante, planuri, liste, cămară (`KitchenTable`) | rândul e în bucătăria ta și ești editor |
 | jurnal, planul zilei, greutate, profil (`PersonalTable`) | rândul e al tău |
 
-Altfel, rândul e respins cu `not-owner`. Un rând nou de bucătărie primește automat bucătăria ta: ce trimite telefonul în `kitchenId` se ignoră. La alimente, la fel, cu o excepție: un admin poate lăsa `kitchenId` gol, ca alimentul să intre în baza generală. Rolul de admin și regula completă sunt în [capitolul 15](15-conturi-si-roluri.md).
+Altfel, rândul e respins cu `not-owner`, iar dacă ești cititor, cu `read-only`. Un rând nou de bucătărie primește automat bucătăria ta: ce trimite telefonul în `kitchenId` se ignoră. La alimente, la fel, cu o excepție: un admin poate lăsa `kitchenId` gol, ca alimentul să intre în baza generală. Rolul de admin și regula completă sunt în [capitolul 15](15-conturi-si-roluri.md).
 
 ## Cămara
 
@@ -217,26 +218,51 @@ Dacă ai o arhivă, după plecare apare **„Aduci înapoi și ce aveai înainte
 - Dacă proprietarul pleacă sau își șterge contul, rolul trece la unul dintre membrii rămași.
 
 ```java
-if (!ownerId.equals(kitchen(kitchenId).getOwnerId())) {
-    throw new ApiException(HttpStatus.FORBIDDEN, "OnlyOwnerCanRemove");
-}
+memberOf(ownerId, memberId, "OnlyOwnerCanRemove");
+deleteUnusedInvitesOf(memberId);
 return leave(memberId, stamp);
 ```
 
-`throw` oprește metoda și anulează tot ce s-a scris în tranzacția ei. `ApiException` devine răspunsul 403, cu textul cheii `OnlyOwnerCanRemove`.
+`memberOf` verifică întâi că ești proprietarul și că persoana e în bucătăria ta. Altfel aruncă `ApiException`, care oprește metoda, anulează tot ce s-a scris în tranzacția ei și devine răspunsul 403, cu textul cheii `OnlyOwnerCanRemove`. `deleteUnusedInvitesOf` șterge linkurile de invitație nefolosite ale celui scos: altfel ar putea reveni cu unul făcut de el.
+
+## Editor și cititor
+
+Fiecare membru are un rol, pe care îl alege proprietarul din Profil, lângă numele lui:
+
+| Rolul | Ce poate |
+|---|---|
+| **editor** | vede și modifică tot ce e în bucătărie. Așa intră oricine e invitat |
+| **cititor** | vede tot, dar nu modifică nimic din bucătărie: nici cămara, nici bifele de pe lista de cumpărături. Nu poate invita și nu-și poate aduce arhiva aici |
+
+Cititorul își folosește mai departe lucrurile personale: jurnalul, planul zilei, greutatea, țintele, favoritele și excluderile. Proprietarul e mereu editor. Când pleacă, bucătăria trece la un editor, dacă e vreunul; altfel, la un cititor, care devine editor.
+
+Rolul e `users.can_edit_kitchen` și se schimbă cu `PUT /api/kitchen/members/{id}/role`. Regula o aplică serverul, la fiecare rând primit, în `KitchenTable`:
+
+```java
+@Override
+protected boolean isReadOnly(E entity, SyncActor actor) {
+    return !actor.canEditKitchen();
+}
+```
+
+Telefonul află rolul la fiecare sincronizare, din câmpul `canEditKitchen`, și ascunde butoanele de modificare (`useCanEditKitchen` din `web/src/hooks/use-data.ts`).
+
+Dacă cineva devine cititor cât are modificări netrimise, serverul le refuză cu `read-only`. Telefonul ia din nou bucătăria de pe server și îi spune că ultimele modificări nu s-au salvat (`pushOutbox` din `web/src/db/sync.ts`).
+
+Cine devine cititor își pierde linkurile de invitație nefolosite. La plecare, primește o copie în bucătăria lui, unde e proprietar.
 
 ## Arhiva
 
 **Arhiva** e o bucătărie fără membri, care ține ce aveai înainte să spui „Nu”. Profilul arată ce e în ea, de exemplu „3 alimente, 2 rețete, 5 alimente în cămară”, și butonul **„Adu tot înapoi”**.
 
-`restoreArchive` mută tot din arhivă în bucătăria în care ești acum, odată, și golește `archive_kitchen_id`. Alimentele care sunt deja în cămară nu se dublează.
+`restoreArchive` mută tot din arhivă în bucătăria în care ești acum, odată, și golește `archive_kitchen_id`. Un cititor nu are butonul: întâi iese din bucătărie. Alimentele care sunt deja în cămară nu se dublează.
 
 ## Unde e codul
 
 | Ce | Fișier |
 |---|---|
 | tabelele | `data/Kitchen.java`, `KitchenInvite.java`, `PantryItem.java`, `User.java` |
-| plecarea, scoaterea, proprietarul, arhiva | `kitchens/KitchenService.java` |
+| plecarea, scoaterea, proprietarul, rolurile, arhiva | `kitchens/KitchenService.java` |
 | invitația și intrarea | `kitchens/InviteService.java` |
 | mutarea și copierea conținutului unei bucătării | `kitchens/KitchenContents.java` |
 | endpoint-urile `/api/kitchen/*` și `/api/invites/*` | `kitchens/KitchenController.java`, `InviteController.java` |
@@ -247,4 +273,4 @@ return leave(memberId, stamp);
 | cămara în telefon | `web/src/lib/pantry.ts` |
 | testele | `api/src/test/java/com/macromate/kitchens/KitchenTest.java` |
 
-Testele au nume care spun regula, de exemplu `joiningWithNoArchivesYourThingsAndLeavingOffersThemBack`, `onlyTheOwnerCanRemoveAMember` și `oneLinkLetsInOnlyOneOfSeveralPeopleAtOnce`. Copierea la plecare o verifică `theOneWhoLeavesGetsCopiesThatPointAtEachOther`.
+Testele au nume care spun regula, de exemplu `joiningWithNoArchivesYourThingsAndLeavingOffersThemBack`, `onlyTheOwnerCanRemoveAMember`, `aReaderSeesTheKitchenButChangesOnlyTheirOwnThings` și `oneLinkLetsInOnlyOneOfSeveralPeopleAtOnce`. Copierea la plecare o verifică `theOneWhoLeavesGetsCopiesThatPointAtEachOther`.

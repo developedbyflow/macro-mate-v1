@@ -450,7 +450,7 @@ Cât merge contul de probă (24 de ore) e în cod: `LIFETIME` din `DemoAccounts.
 | banda contului de probă | `DemoBanner` din `web/src/routes/_app.tsx` |
 | „Șterge contul” | `web/src/components/app/account-section.tsx` |
 | „Raportează o greșeală”, fișa fără editare | `web/src/routes/_app/foods/$foodId/index.tsx` |
-| cine poate edita, în telefon | `canEditFood` din `web/src/hooks/use-data.ts` |
+| cine poate edita, în telefon | `useCanEditFood` din `web/src/hooks/use-data.ts` |
 | testele | `accounts/`, `admin/` și `commands/` din `api/src/test/java/com/macromate/` |
 
 Testele au nume care spun regula, de exemplu `aNewAccountWorksOnlyAfterTheEmailedLinkIsOpened`, `theGeneralBaseIsChangedOnlyByAdmins`, `theLastAdminKeepsTheRole` și `aDemoAccountHas5RequestsADay`.

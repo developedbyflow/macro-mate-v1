@@ -10,7 +10,7 @@ import { Photo } from '@/components/app/photo'
 import { difficultyLabel, recipeSteps } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { deleteRow } from '@/db/mutations'
-import { useFoodsById, useProfile, useRecipe, useRecipeVariants, useUsersById } from '@/hooks/use-data'
+import { useCanEditKitchen, useFoodsById, useProfile, useRecipe, useRecipeVariants, useUsersById } from '@/hooks/use-data'
 import { servings } from '@/lib/format'
 import { variantGrades, variantTotals } from '@/lib/nutrition'
 import { inProfile, toggleInProfile } from '@/lib/profile'
@@ -25,6 +25,7 @@ function RecipePage() {
   const { t } = useTranslation()
   const { recipeId } = Route.useParams()
   const navigate = useNavigate()
+  const canEdit = useCanEditKitchen()
   const recipe = useRecipe(recipeId)
   const variants = useRecipeVariants(recipeId)
   const foods = useFoodsById()
@@ -55,9 +56,11 @@ function RecipePage() {
             <Button variant="ghost" size="icon" aria-label={favorite ? t('recipes.detail.removeFavorite') : t('recipes.detail.addFavorite')} onClick={() => void toggleInProfile(profile, 'favoriteRecipeIds', recipe.id)}>
               <Star className={cn('size-5', favorite && 'fill-carbs text-carbs')} />
             </Button>
-            <Button variant="ghost" size="icon" aria-label={t('recipes.detail.edit')} nativeButton={false} render={<Link to="/recipes/$recipeId/edit" params={{ recipeId }} />}>
-              <Pencil className="size-5" />
-            </Button>
+            {canEdit && (
+              <Button variant="ghost" size="icon" aria-label={t('recipes.detail.edit')} nativeButton={false} render={<Link to="/recipes/$recipeId/edit" params={{ recipeId }} />}>
+                <Pencil className="size-5" />
+              </Button>
+            )}
           </>
         }
       />
@@ -80,9 +83,11 @@ function RecipePage() {
           <section className="space-y-2">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold">{t('recipes.detail.variants')}</h2>
-              <Button size="sm" variant="secondary" nativeButton={false} render={<Link to="/recipes/$recipeId/variants/$variantId" params={{ recipeId, variantId: 'new' }} />}>
-                <Plus className="size-4" /> {t('recipes.detail.addVariant')}
-              </Button>
+              {canEdit && (
+                <Button size="sm" variant="secondary" nativeButton={false} render={<Link to="/recipes/$recipeId/variants/$variantId" params={{ recipeId, variantId: 'new' }} />}>
+                  <Plus className="size-4" /> {t('recipes.detail.addVariant')}
+                </Button>
+              )}
             </div>
             {variants.length === 0 && (
               <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
@@ -157,20 +162,22 @@ function RecipePage() {
             >
               <Ban className="size-4" /> {excluded ? t('recipes.detail.excludedUndo') : t('recipes.detail.exclude')}
             </Button>
-            <ConfirmDelete
-              title={t('recipes.detail.deleteTitle', { name: recipe.name })}
-              description={t('recipes.detail.deleteDescription')}
-              onConfirm={async () => {
-                for (const v of variants) await deleteRow('recipeVariants', v.id)
-                await deleteRow('recipes', recipe.id)
-                await navigate({ to: '/recipes' })
-              }}
-              trigger={
-                <Button variant="ghost" className="text-destructive">
-                  <Trash2 className="size-4" /> {t('recipes.detail.delete')}
-                </Button>
-              }
-            />
+            {canEdit && (
+              <ConfirmDelete
+                title={t('recipes.detail.deleteTitle', { name: recipe.name })}
+                description={t('recipes.detail.deleteDescription')}
+                onConfirm={async () => {
+                  for (const v of variants) await deleteRow('recipeVariants', v.id)
+                  await deleteRow('recipes', recipe.id)
+                  await navigate({ to: '/recipes' })
+                }}
+                trigger={
+                  <Button variant="ghost" className="text-destructive">
+                    <Trash2 className="size-4" /> {t('recipes.detail.delete')}
+                  </Button>
+                }
+              />
+            )}
           </div>
         </div>
       </main>

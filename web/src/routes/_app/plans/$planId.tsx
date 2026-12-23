@@ -12,9 +12,9 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { deleteRow, newId, saveRow } from '@/db/mutations'
-import { useFoodsById, useMealPlan, useProfile, useRecipesById, useVariantsById } from '@/hooks/use-data'
+import { useCanEditKitchen, useFoodsById, useMealPlan, useProfile, useRecipesById, useVariantsById } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
-import { kcal } from '@/lib/format'
+import { kcal, servings } from '@/lib/format'
 import { entryName, pickedToMealItem } from '@/lib/journal'
 import { mealLabel } from '@/lib/meals'
 import { mealItemNutrients, planTotals } from '@/lib/nutrition'
@@ -44,6 +44,7 @@ function PlanEditor({ plan }: { plan: MealPlan }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const ownerId = useOwnerId()
+  const canEdit = useCanEditKitchen()
   const foods = useFoodsById()
   const variants = useVariantsById()
   const recipes = useRecipesById()
@@ -85,13 +86,13 @@ function PlanEditor({ plan }: { plan: MealPlan }) {
       <PageHeader title={plan.name} subtitle={t('plans.editor.kcalPerDay', { value: kcal(totals.total.kcal) })} back />
       <main className="mx-auto max-w-2xl space-y-4 px-4 pt-4 pb-8 lg:mx-0 lg:grid lg:max-w-none lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0 lg:px-8">
         <div className="space-y-4 lg:sticky lg:top-[4.5rem]">
-          <Input
+          {canEdit && <Input
             aria-label={t('plans.editor.nameLabel')}
             value={name}
             onChange={(e) => setName(e.target.value)}
             onBlur={() => name.trim() && name !== plan.name && void save({ name: name.trim() })}
             className="h-11 text-base font-semibold"
-          />
+          />}
 
           <DaySummary eaten={totals.total} target={target} />
         </div>
@@ -100,9 +101,9 @@ function PlanEditor({ plan }: { plan: MealPlan }) {
           {plan.meals.map((meal, index) => (
             <section key={meal.id} className="overflow-hidden rounded-2xl border bg-card">
               <div className="flex items-center gap-2 border-b px-3 py-2">
-                <MealLabel meal={meal} onRename={(label) => void updateMeal(meal.id, (m) => ({ ...m, label }))} />
+                {canEdit ? <MealLabel meal={meal} onRename={(label) => void updateMeal(meal.id, (m) => ({ ...m, label }))} /> : <h2 className="min-w-0 flex-1 truncate px-1 py-1 font-semibold">{mealLabel(meal.label)}</h2>}
                 <span className="text-sm text-muted-foreground tabular-nums">{kcal(totals.meals[index].kcal)} kcal</span>
-                <DropdownMenu>
+                {canEdit && <DropdownMenu>
                   <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t('plans.editor.mealOptions', { meal: mealLabel(meal.label) })} />}>
                     <MoreHorizontal className="size-4" />
                   </DropdownMenuTrigger>
@@ -117,7 +118,7 @@ function PlanEditor({ plan }: { plan: MealPlan }) {
                       <Trash2 className="size-4" /> {t('plans.editor.deleteMeal')}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
-                </DropdownMenu>
+                </DropdownMenu>}
               </div>
               <ul className="divide-y">
                 {meal.items.map((item) => {
@@ -129,16 +130,17 @@ function PlanEditor({ plan }: { plan: MealPlan }) {
                           <div className="truncate text-sm font-medium">{entryName(item, foods, variants, recipeName)}</div>
                           <MacroLine n={n} />
                         </div>
-                        <Button
+                        {!canEdit && <span className="text-sm font-medium tabular-nums">{item.kind === 'food' ? `${Math.round(item.grams ?? 0)} g` : servings(item.servings ?? 0)}</span>}
+                        {canEdit && <Button
                           variant="ghost"
                           size="icon-sm"
                           aria-label={t('plans.editor.removeItem')}
                           onClick={() => void updateMeal(meal.id, (m) => ({ ...m, items: m.items.filter((i) => i.id !== item.id) }))}
                         >
                           <X className="size-4" />
-                        </Button>
+                        </Button>}
                       </div>
-                      {item.kind === 'food' ? (
+                      {!canEdit ? null : item.kind === 'food' ? (
                         <NumberStepper
                           value={item.grams ?? 100}
                           onChange={(grams) => void updateItem(meal.id, item.id, { grams })}
@@ -166,17 +168,17 @@ function PlanEditor({ plan }: { plan: MealPlan }) {
                   )
                 })}
               </ul>
-              <button
+              {canEdit && <button
                 type="button"
                 onClick={() => setPickingFor(meal.id)}
                 className="flex w-full items-center gap-2 border-t px-4 py-2.5 text-sm font-medium text-primary active:bg-muted"
               >
                 <Plus className="size-4" /> {t('plans.editor.addItem')}
-              </button>
+              </button>}
             </section>
           ))}
 
-          {plan.meals.length < 5 && (
+          {canEdit && plan.meals.length < 5 && (
             <Button
               variant="outline"
               className="h-11 w-full border-dashed"
@@ -186,7 +188,7 @@ function PlanEditor({ plan }: { plan: MealPlan }) {
             </Button>
           )}
 
-          <ConfirmDelete
+          {canEdit && <ConfirmDelete
             title={t('plans.editor.deleteTitle', { name: plan.name })}
             description={t('plans.editor.deleteDescription')}
             onConfirm={async () => {
@@ -198,7 +200,7 @@ function PlanEditor({ plan }: { plan: MealPlan }) {
                 <Trash2 className="size-4" /> {t('plans.editor.deletePlan')}
               </Button>
             }
-          />
+          />}
         </div>
       </main>
 

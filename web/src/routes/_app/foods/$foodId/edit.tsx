@@ -30,7 +30,7 @@ function EditFoodPage() {
   return (
     <>
       <PageHeader title={food ? t('foods.edit.title', { name: foodName(food) }) : t('foods.edit.action')} back />
-      <main className="mx-auto max-w-2xl px-4 pt-4 pb-8 lg:mx-0 lg:max-w-none lg:px-8">{food && (canEdit ? <FoodForm initial={draftFromFood(food)} submitLabel={t('common.save')} onSubmit={save} /> : <p className="py-8 text-center text-sm text-muted-foreground">{t('foods.edit.notAllowed')}</p>)}</main>
+      <main className="mx-auto max-w-2xl px-4 pt-4 pb-8 lg:mx-0 lg:max-w-none lg:px-8">{food && (canEdit ? <FoodForm initial={draftFromFood(food)} submitLabel={t('common.save')} onSubmit={save} /> : <p className="py-8 text-center text-sm text-muted-foreground">{t(food.kitchenId == null ? 'foods.edit.notAllowed' : 'profile.kitchen.readerNote')}</p>)}</main>
     </>
   )
 }

@@ -184,20 +184,21 @@ Numără `ai/AiQuota.java`, chiar înainte de cererea spre DeepSeek. O cerere gr
 | Date | Cine le vede | Unde e regula |
 |---|---|---|
 | alimentele din baza generală | toate conturile; le modifică doar adminii | `FoodTable` |
-| alimentele unei bucătării | membrii bucătăriei; tot ei le modifică | `FoodTable` |
-| rețete, variante, planuri, liste, cămară | membrii bucătăriei | `KitchenTable` |
+| alimentele unei bucătării | membrii bucătăriei; le modifică doar editorii | `FoodTable` |
+| rețete, variante, planuri, liste, cămară | membrii bucătăriei; le modifică doar editorii | `KitchenTable` |
 | jurnal, planul zilei, greutate, profil | doar proprietarul | `PersonalTable` |
 | lista de conturi (numele, pentru „adăugat de”) | membrii bucătăriei tale | `findByKitchenId`, în `pull` din `SyncService` |
 | pozele | doar cine e logat | `SecurityConfig`: `anyRequest().authenticated()` |
 | pagina Administrare: conturile, rapoartele, cererea de alimente | doar adminii | `SecurityConfig`: `/api/admin/**` |
 
-Clasele `…Table` sunt în `sync/tables/`. Fiecare are două metode: `visibleRows`, pentru citire, și `isOwnedBy`, pentru scriere.
+Clasele `…Table` sunt în `sync/tables/`. Fiecare are `visibleRows`, pentru citire, și `isOwnedBy`, pentru scriere. Cele ale bucătăriei au și `isReadOnly`: un cititor vede, dar nu modifică ([capitolul 10](10-bucataria.md)).
 
 `anyRequest().authenticated()` înseamnă că orice adresă cere login, în afară de cele trecute explicit ca publice (login, contul nou, invitația). Un endpoint nou e deci închis din start.
 
 Testele verifică regulile:
 - `personalRowsStayWithTheirOwner`: jurnalul tău nu ajunge la altcineva, iar o încercare de a-ți modifica o intrare primește `not-owner`;
 - `recipesStayInsideTheirKitchen`: o rețetă nu ajunge la un cont din altă bucătărie;
+- `aReaderSeesTheKitchenButChangesOnlyTheirOwnThings`: modificările unui cititor primesc `read-only`;
 - `aFoodWrittenByAUserStaysInTheirKitchen`: un aliment al unei bucătării rămâne la ea;
 - `theGeneralBaseIsChangedOnlyByAdmins`: un aliment din baza generală îl modifică doar un admin;
 - `onlyAdminsGetIn` și `theLastAdminKeepsTheRole`: `/api/admin/*` răspunde 403 unui cont fără rol, iar ultimul admin își păstrează rolul.

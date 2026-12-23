@@ -47,7 +47,7 @@ class SyncService {
                 .mapToLong(SyncRow::version)
                 .max()
                 .orElse(since);
-        return new SyncPullResponse(cursor, actor.kitchenId(), members, foods, recipes, variants, plans, lists, pantry, days, journal, profiles, weights);
+        return new SyncPullResponse(cursor, actor.kitchenId(), actor.canEditKitchen(), members, foods, recipes, variants, plans, lists, pantry, days, journal, profiles, weights);
     }
 
     SyncPushResponse push(UUID userId, List<SyncChange> changes) {
@@ -81,6 +81,6 @@ class SyncService {
 
     private SyncActor actor(UUID userId) {
         var user = users.getLoggedIn(userId);
-        return new SyncActor(userId, user.getKitchenId(), users.isAdmin(userId));
+        return new SyncActor(userId, user.getKitchenId(), user.isCanEditKitchen(), users.isAdmin(userId));
     }
 }

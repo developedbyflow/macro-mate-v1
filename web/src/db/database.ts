@@ -36,6 +36,7 @@ export type MetaEntry =
   | { key: 'lastSyncAt'; value: string }
   | { key: 'recentFoods'; value: string[] }
   | { key: 'kitchenId'; value: string }
+  | { key: 'canEditKitchen'; value: boolean }
 
 export class MacroMateDb extends Dexie {
   foods!: EntityTable<Food, 'id'>

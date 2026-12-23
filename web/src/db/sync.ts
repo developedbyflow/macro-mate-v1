@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { toast } from 'sonner'
 import { api, ApiError, OfflineError, type SyncChange } from '@/api/client'
 import type { SyncPullResponse } from '@/api/types'
 import { db, getMeta, resetKitchenData, setMeta, syncedTables } from './database'
@@ -96,11 +97,20 @@ async function pushOutbox() {
       data: entry.op === 'upsert' ? entry.data : undefined,
     }))
     const result = await api.push(changes)
-    if (result.rejected.length > 0) {
-      console.warn('Modificări respinse de server', result.rejected)
-      setState({ rejected: state.rejected + result.rejected.length })
+    // They became a reader while they still had changes to send: the kitchen goes back to how the server has it.
+    const readOnly = result.rejected.some((change) => change.reason === 'read-only')
+    const kitchen = readOnly ? await api.pull(0) : null
+    const refused = result.rejected.filter((change) => change.reason !== 'read-only')
+    if (refused.length > 0) {
+      console.warn('Modificări respinse de server', refused)
+      setState({ rejected: state.rejected + refused.length })
     }
     await db.outbox.bulkDelete(batch.map((entry) => entry.seq!))
+    if (kitchen) {
+      await resetKitchenData(kitchen.kitchenId)
+      await applyPull(kitchen)
+      toast(i18n.t('sync.becameReader'))
+    }
   }
 }
 
@@ -128,6 +138,7 @@ export async function applyPull(response: SyncPullResponse) {
     await db.users.bulkPut(response.users)
     await setMeta({ key: 'cursor', value: response.cursor })
     await setMeta({ key: 'kitchenId', value: response.kitchenId })
+    await setMeta({ key: 'canEditKitchen', value: response.canEditKitchen })
   })
 }
 

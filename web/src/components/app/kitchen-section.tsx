@@ -23,6 +23,7 @@ import { useOnline } from '@/hooks/use-online'
 import i18n from '@/i18n'
 import { longDate } from '@/lib/dates'
 import { ConfirmDelete } from './confirm-delete'
+import { NativeSelect } from './native-select'
 
 function archiveText(archive: NonNullable<KitchenInfo['archive']>) {
   const parts = [
@@ -88,6 +89,12 @@ export function KitchenSection() {
     onError: (error) => toast.error(errorText(error)),
   })
 
+  const setRole = useMutation({
+    mutationFn: ({ id, canEdit }: { id: string; canEdit: boolean }) => api.setMemberRole(id, canEdit),
+    onSuccess: (info) => refresh(info),
+    onError: (error) => toast.error(errorText(error)),
+  })
+
   async function copy() {
     if (!invite) return
     if (navigator.share) {
@@ -99,7 +106,8 @@ export function KitchenSection() {
   }
 
   const data = kitchen.data
-  const archive = data?.archive
+  const canEdit = data?.members.find((member) => member.id === me?.id)?.canEdit ?? true
+  const archive = canEdit ? data?.archive : null
   const archiveItems = archive ? archiveText(archive) : ''
 
   return (
@@ -121,7 +129,20 @@ export function KitchenSection() {
                     {member.displayName}
                     {member.id === me?.id && <span className="text-muted-foreground"> {t('profile.kitchen.you')}</span>}
                     {member.id === data.ownerId && <span className="text-muted-foreground"> · {t('profile.kitchen.owner')}</span>}
+                    {!member.canEdit && data.ownerId !== me?.id && <span className="text-muted-foreground"> · {t('profile.kitchen.reader')}</span>}
                   </span>
+                  {member.id !== me?.id && data.ownerId === me?.id && (
+                    <NativeSelect
+                      className="w-28 shrink-0"
+                      aria-label={t('profile.kitchen.roleOf', { name: member.displayName })}
+                      value={member.canEdit ? 'editor' : 'reader'}
+                      disabled={setRole.isPending}
+                      onChange={(e) => setRole.mutate({ id: member.id, canEdit: e.target.value === 'editor' })}
+                    >
+                      <option value="editor">{t('profile.kitchen.editor')}</option>
+                      <option value="reader">{t('profile.kitchen.reader')}</option>
+                    </NativeSelect>
+                  )}
                   {member.id !== me?.id && data.ownerId === me?.id && (
                     <ConfirmDelete
                       title={t('profile.kitchen.removeTitle', { name: member.displayName })}
@@ -135,7 +156,10 @@ export function KitchenSection() {
               ))}
             </ul>
 
-            {invite ? (
+            {data.ownerId === me?.id && data.members.length > 1 && <p className="text-xs text-muted-foreground">{t('profile.kitchen.rolesNote')}</p>}
+            {!canEdit && <p>{t('profile.kitchen.readerNote')}</p>}
+
+            {!canEdit ? null : invite ? (
               <div className="space-y-2">
                 <div className="flex gap-2">
                   <Input readOnly value={invite.url} className="h-10 font-mono text-xs" onFocus={(e) => e.target.select()} />

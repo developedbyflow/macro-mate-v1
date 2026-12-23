@@ -53,6 +53,11 @@ public abstract class SyncTable<E extends SyncEntity, R extends SyncRow> {
         return true;
     }
 
+    /** For a row that is theirs, or that they are creating. */
+    protected boolean isReadOnly(E entity, SyncActor actor) {
+        return false;
+    }
+
     protected boolean canRevive() {
         return false;
     }
@@ -75,6 +80,9 @@ public abstract class SyncTable<E extends SyncEntity, R extends SyncRow> {
         var existing = entities.find(entityType, change.id());
         if (existing != null && !isOwnedBy(existing, actor)) {
             return "not-owner";
+        }
+        if (existing != null && isReadOnly(existing, actor)) {
+            return "read-only";
         }
         return switch (change.op()) {
             case "delete" -> delete(existing, stamp);
@@ -114,6 +122,9 @@ public abstract class SyncTable<E extends SyncEntity, R extends SyncRow> {
             created.setId(change.id());
             created.setCreatedAt(stamp.now());
             setOwner(created, row, actor);
+            if (isReadOnly(created, actor)) {
+                return "read-only";
+            }
             copy(row, created);
             mark(created, stamp);
             entities.persist(created);

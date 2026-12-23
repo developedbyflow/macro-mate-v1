@@ -51,6 +51,43 @@
         }
       }
     },
+    "/api/kitchen/members/{memberId}/role" : {
+      "put" : {
+        "tags" : [ "kitchen-controller" ],
+        "operationId" : "setRole",
+        "parameters" : [ {
+          "name" : "memberId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetMemberRoleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/KitchenInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/me/name" : {
       "put" : {
         "tags" : [ "account-controller" ],
@@ -933,6 +970,14 @@
   },
   "components" : {
     "schemas" : {
+      "SetMemberRoleRequest" : {
+        "properties" : {
+          "canEdit" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "canEdit" ]
+      },
       "ArchiveSummary" : {
         "properties" : {
           "foods" : {
@@ -992,9 +1037,12 @@
           },
           "displayName" : {
             "type" : "string"
+          },
+          "canEdit" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "displayName", "id" ]
+        "required" : [ "canEdit", "displayName", "id" ]
       },
       "AccountRequestsChangeName" : {
         "properties" : {
@@ -2116,6 +2164,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "canEditKitchen" : {
+            "type" : "boolean"
+          },
           "users" : {
             "type" : "array",
             "items" : {
@@ -2183,7 +2234,7 @@
             }
           }
         },
-        "required" : [ "cursor", "dayPlans", "foods", "journalEntries", "kitchenId", "mealPlans", "pantryItems", "recipeVariants", "recipes", "shoppingLists", "userProfiles", "users", "weightEntries" ]
+        "required" : [ "canEditKitchen", "cursor", "dayPlans", "foods", "journalEntries", "kitchenId", "mealPlans", "pantryItems", "recipeVariants", "recipes", "shoppingLists", "userProfiles", "users", "weightEntries" ]
       },
       "SyncPullResponseMember" : {
         "properties" : {

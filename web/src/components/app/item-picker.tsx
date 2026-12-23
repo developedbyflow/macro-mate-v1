@@ -7,7 +7,7 @@ import type { Food, Recipe, RecipeVariant } from '@/api/types'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import {
+import { useCanAddFood,
   useExclusions,
   useFoods,
   useFoodsById,
@@ -57,6 +57,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
   const profile = useProfile()
   const exclusions = useExclusions()
   const recent = useRecentFoodIds()
+  const canAdd = useCanAddFood()
 
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState<Tab>('recent')
@@ -113,7 +114,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
     if (food) choose({ kind: 'food', food, grams: food.unitWeightG ?? 100 })
     else
       toast(t('foods.picker.notInDatabase'), {
-        action: { label: t('foods.picker.addIt'), onClick: () => void navigate({ to: '/foods/new', search: { barcode: code } }) },
+        action: canAdd && { label: t('foods.picker.addIt'), onClick: () => void navigate({ to: '/foods/new', search: { barcode: code } }) },
       })
   }
 

@@ -8,7 +8,7 @@ import { PageHeader } from '@/components/app/page-header'
 import { Photo } from '@/components/app/photo'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useExclusions, useFoods, usePantryFoodIds } from '@/hooks/use-data'
+import { useCanAddFood, useExclusions, useFoods, usePantryFoodIds } from '@/hooks/use-data'
 import { useDesktop } from '@/hooks/use-desktop'
 import { categoryCodes, categoryLabel } from '@/lib/categories'
 import { kcal, num } from '@/lib/format'
@@ -25,6 +25,7 @@ type Filter = { category: string | null; glycemic: string | null; protein: strin
 
 function FoodsPage() {
   const { t } = useTranslation()
+  const canAdd = useCanAddFood()
   const foods = useFoods()
   const exclusions = useExclusions()
   const desktop = useDesktop()
@@ -57,9 +58,11 @@ function FoodsPage() {
         title={t('nav.foods')}
         subtitle={t('foods.list.shownOfTotal', { shown: visible.length, total: foods.length })}
         actions={
-          <Button size="sm" nativeButton={false} render={<Link to="/foods/new" />}>
-            <Plus className="size-4" /> {t('common.add')}
-          </Button>
+          canAdd && (
+            <Button size="sm" nativeButton={false} render={<Link to="/foods/new" />}>
+              <Plus className="size-4" /> {t('common.add')}
+            </Button>
+          )
         }
       />
       <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 border-b border-border/60 bg-background/90 backdrop-blur-md lg:static lg:border-b-0">

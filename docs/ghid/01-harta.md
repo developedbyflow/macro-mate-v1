@@ -144,7 +144,7 @@ Fișierele Java sunt în `api/src/main/java/com/macromate/`.
 | schimbi un text din aplicație | aceeași cheie în `web/src/i18n/ro/` și în `web/src/i18n/en/` |
 | schimbi un mesaj al API-ului sau textul unui email | aceeași cheie în `messages.properties` și `messages_en.properties`, din `api/src/main/resources/` |
 | schimbi limitele de cereri | `rate-limits` din `application.yml`; pe server, variabilele din [capitolul 5](05-login-si-securitate.md) |
-| schimbi cine poate modifica un aliment | `sync/tables/FoodTable.java` și `canEditFood` din `web/src/hooks/use-data.ts` |
+| schimbi cine poate modifica un aliment | `sync/tables/FoodTable.java` și `useCanEditFood` din `web/src/hooks/use-data.ts` |
 | schimbi ce face pagina Administrare | `admin/AdminController.java` și clasele de lângă și `web/src/routes/_app/admin.tsx` |
 | schimbi datele contului de probă | `accounts/DemoData.java` |
 | schimbi regulile bucătăriei | `kitchens/KitchenService.java` |

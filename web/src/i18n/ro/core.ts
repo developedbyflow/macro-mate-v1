@@ -34,6 +34,7 @@ export const core = {
     failedGeneric: 'Sincronizarea a eșuat.',
     pending: '{{pending}} de trimis',
     done: 'Sincronizat',
+    becameReader: 'Ești acum cititor în bucătărie. Ultimele tale modificări la ea nu s-au salvat.',
   },
   errors: {
     offline: 'Nu ai internet.',

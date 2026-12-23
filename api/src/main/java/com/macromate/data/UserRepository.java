@@ -35,7 +35,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     List<User> findByKitchenIdOrderByDisplayName(UUID kitchenId);
 
-    Optional<User> findFirstByKitchenIdAndIdNotOrderById(UUID kitchenId, UUID id);
+    /** Another member, one who can edit if there is any. */
+    Optional<User> findFirstByKitchenIdAndIdNotOrderByCanEditKitchenDescIdAsc(UUID kitchenId, UUID id);
 
     int countByKitchenId(UUID kitchenId);
 

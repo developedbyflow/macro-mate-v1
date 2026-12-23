@@ -7,6 +7,7 @@ import java.util.UUID;
 record SyncPullResponse(
         long cursor,
         UUID kitchenId,
+        boolean canEditKitchen,
         List<Member> users,
         List<FoodRow> foods,
         List<RecipeRow> recipes,
