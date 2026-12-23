@@ -43,8 +43,14 @@ export function useFoods(): Food[] {
   return useLiveQuery(async () => alive(await db.foods.toArray()).sort((a, b) => foodName(a).localeCompare(foodName(b), locale()))) ?? empty
 }
 
+/** When the id changes, `useLiveQuery` still gives the previous row for a moment, and a form would start from it. */
+function useRow<T extends { id: string }>(read: () => Promise<T | undefined>, id: string) {
+  const row = useLiveQuery(read, [id])
+  return row?.id === id ? row : undefined
+}
+
 export function useFood(id: string) {
-  return useLiveQuery(() => db.foods.get(id), [id])
+  return useRow(() => db.foods.get(id), id)
 }
 
 export function useFoodsById() {
@@ -57,7 +63,7 @@ export function useRecipes(): Recipe[] {
 }
 
 export function useRecipe(id: string) {
-  return useLiveQuery(() => db.recipes.get(id), [id])
+  return useRow(() => db.recipes.get(id), id)
 }
 
 export function useRecipesById() {
@@ -81,7 +87,7 @@ export function useRecipeVariants(recipeId: string): RecipeVariant[] {
 }
 
 export function useVariant(id: string) {
-  return useLiveQuery(() => db.recipeVariants.get(id), [id])
+  return useRow(() => db.recipeVariants.get(id), id)
 }
 
 export function useMealPlans(): MealPlan[] {
@@ -89,7 +95,7 @@ export function useMealPlans(): MealPlan[] {
 }
 
 export function useMealPlan(id: string) {
-  return useLiveQuery(() => db.mealPlans.get(id), [id])
+  return useRow(() => db.mealPlans.get(id), id)
 }
 
 export function useMealPlansById() {
@@ -102,7 +108,7 @@ export function useSavedMeals(): SavedMeal[] {
 }
 
 export function useSavedMeal(id: string) {
-  return useLiveQuery(() => db.savedMeals.get(id), [id])
+  return useRow(() => db.savedMeals.get(id), id)
 }
 
 export function useShoppingLists(): ShoppingList[] {
@@ -110,7 +116,7 @@ export function useShoppingLists(): ShoppingList[] {
 }
 
 export function useShoppingList(id: string) {
-  return useLiveQuery(() => db.shoppingLists.get(id), [id])
+  return useRow(() => db.shoppingLists.get(id), id)
 }
 
 export function useProfile(): UserProfile | undefined {
