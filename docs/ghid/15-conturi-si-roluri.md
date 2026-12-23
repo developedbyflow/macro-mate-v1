@@ -10,7 +10,7 @@ Până acum, un cont se făcea doar cu `create-user` pe server sau dintr-o invit
 - **ștergerea contului**, din Profil;
 - **contul de probă**: „Încearcă fără cont”.
 
-Codul nou e în `api/MacroMate.Api/Features/Auth/SignupEndpoints.cs`, `Features/Admin/AdminEndpoints.cs` și `Features/Ai/AiQuota.cs`. Tabelele noi vin din migrarea `AddAccountsAndRoles`.
+Codul e în `accounts/`, `admin/` și `ai/AiQuota.java`. Căile către fișierele Java din capitolul ăsta pornesc din `api/src/main/java/com/macromate/`.
 
 ## Contul nou
 
@@ -36,33 +36,36 @@ sequenceDiagram
 
 1. Telefonul trimite `POST /api/auth/register` cu numele, emailul și parola.
 2. API-ul verifică numele (1–60 de caractere), emailul și faptul că adresa nu are deja cont.
-3. Face contul cu `EmailConfirmed = false` și o **bucătărie nouă**, a lui. Răspunde 202: contul există, dar nu merge încă.
+3. Face contul cu `email_confirmed = false` și o **bucătărie nouă**, a lui. Răspunde 202: contul există, dar nu merge încă.
 4. Trimite pe adresa ta un link spre `/confirm-account?userId=…&token=…`. Linkul merge **2 ore**, ca toate linkurile din emailuri.
-5. Deschizi linkul. Pagina trimite singură `POST /api/auth/confirm-account`. API-ul cheamă `ConfirmEmailAsync`, te loghează și te duce în aplicație.
+5. Deschizi linkul. Pagina trimite singură `POST /api/auth/confirm-account`. API-ul (`confirm` din `accounts/SignupService.java`) confirmă contul și te loghează, iar pagina te duce în aplicație.
 
-`ConfirmEmailAsync` verifică tokenul de fiecare dată, și la un cont deja confirmat. Fără un token bun, răspunsul e 400 și nu te loghează. Linkul deschis a doua oară, în cele 2 ore, merge din nou: tokenul e tot valabil.
+Linkul merge **o singură dată**. Deschis a doua oară, sau cu un token greșit, răspunsul e 400, „Linkul nu mai e valabil. Cere altul.”, și nu te loghează. Contul rămâne confirmat, deci intri cu parola.
 
-Tokenul îl face Identity, cu `GenerateEmailConfirmationTokenAsync`, la fel ca pe cel de la „Am uitat parola”. E semnat cu cheile din `/data/keys`.
+Tokenul îl face `EmailLinks`, la fel ca pe cel de la „Am uitat parola”. Cum funcționează e în [capitolul 12](12-contul-si-emailurile.md).
 
 | Răspuns la `register` | Când |
 |---|---|
 | 202 | contul e făcut, emailul a plecat |
 | 400 | numele, emailul sau parola nu trec. Ex.: „Scrie un nume de cel mult 60 de caractere.” |
 | 409 | adresa are deja cont: „Există deja un cont cu adresa asta.” |
-| 503 | în producție, fără `Email:PublicUrl`: „Trimiterea de emailuri nu e configurată pe server.” Contul nu se face |
+| 503 | fără `PUBLIC_URL` pe server: „Trimiterea de emailuri nu e configurată pe server.” Contul nu se face |
 
 La 409, API-ul spune că adresa are deja cont. „Am uitat parola” nu spune asta niciodată.
 
 ### Login-ul unui cont neconfirmat
 
-În `AuthEndpoints.cs`, înainte de verificarea obișnuită:
+În `auth/LoginService.java`, înainte de verificarea obișnuită:
 
-```csharp
-if (!user.EmailConfirmed)
-    return await users.CheckPasswordAsync(user, request.Password)
-        ? Results.Problem(messages["EmailNotConfirmed"], statusCode: StatusCodes.Status403Forbidden)
-        : Results.Problem(messages["InvalidCredentials"], statusCode: StatusCodes.Status401Unauthorized);
+```java
+if (!user.isEmailConfirmed()) {
+    return passwords.matches(request.password(), user.getPasswordHash())
+            ? new Result.EmailNotConfirmed()
+            : new Result.WrongCredentials();
+}
 ```
+
+`auth/AuthController.java` face din rezultat răspunsul:
 
 - Parola bună: 403, „Contul nu e confirmat încă. Deschide linkul din emailul de confirmare.” Sub mesaj apare butonul **„Retrimite emailul de confirmare”**.
 - Parola greșită: 401, „Email sau parolă greșită.”, ca la orice cont.
@@ -71,7 +74,7 @@ Așa, cine nu știe parola nu află dacă un cont e confirmat sau nu.
 
 ### Retrimiterea emailului
 
-`POST /api/auth/resend-confirmation` cu emailul. Răspunde mereu 204. Trimite emailul doar dacă adresa are un cont neconfirmat. Butonul e pe pagina de după înregistrare și pe login, după un 403.
+`POST /api/auth/resend-confirmation` cu emailul. Răspunde mereu 204, la fel pentru orice adresă. Trimite emailul doar dacă adresa are un cont neconfirmat. Butonul e pe pagina de după înregistrare și pe login, după un 403.
 
 ### Ce conturi sunt confirmate direct
 
@@ -83,34 +86,30 @@ Așa, cine nu știe parola nu află dacă un cont e confirmat sau nu.
 | conturile de test de pe laptop (`DevSeed`) | direct |
 | contul de probă | direct |
 
-Toate trec prin `KitchenService.CreateUserAsync`, care primește acum `emailConfirmed`. Migrarea `AddAccountsAndRoles` a marcat confirmate toate conturile care existau deja:
-
-```sql
-UPDATE users SET email_confirmed = true;
-```
+Toate trec prin `auth/AccountService.java`, care face contul confirmat. Doar `signUp` din `SignupService.java` îl marchează apoi neconfirmat, până deschizi linkul.
 
 ## Rolurile: user și admin
 
-Un **rol** e un nume pus pe un cont, după care serverul decide ce are voie contul să facă. ASP.NET Core Identity are rolurile incluse. Le pornește `.AddRoles<IdentityRole<Guid>>()` din `Program.cs`.
+Un **rol** e un nume pus pe un cont, după care serverul decide ce are voie contul să facă.
 
 MacroMate are un singur rol, `admin`. Un cont fără rol e un utilizator obișnuit: „user” nu e un rând în bază, e lipsa rolului.
 
-Rolurile stau în două tabele Identity, care existau din prima migrare, dar erau goale:
+Rolurile stau în două tabele:
 
 | Tabel | Ce ține |
 |---|---|
 | `roles` | rolurile: un rând, `admin` |
 | `user_roles` | perechi cont–rol: cine e admin |
 
-Rândul `admin` din `roles` îl face API-ul la fiecare pornire, dacă lipsește (`Data/AppRoles.cs`):
+Rândul `admin` din `roles` îl face o migrare, `V3__admin_role.sql`:
 
-```csharp
-public static async Task EnsureAsync(RoleManager<IdentityRole<Guid>> roles)
-{
-    if (!await roles.RoleExistsAsync(Admin))
-        await roles.CreateAsync(new IdentityRole<Guid>(Admin) { Id = Guid.NewGuid() });
-}
+```sql
+INSERT INTO roles (id, name, normalized_name)
+VALUES (gen_random_uuid(), 'admin', 'ADMIN')
+ON CONFLICT (normalized_name) DO NOTHING;
 ```
+
+Rolul îl dă și îl ia `auth/AdminRole.java`, oricine îl cere: pagina Administrare, comanda de pe server sau pornirea pe laptop.
 
 ### Ce face un admin în plus
 
@@ -126,34 +125,30 @@ Un admin **nu** vede rețetele, planurile sau jurnalul altor conturi. Nici nu mo
 
 Răspunsul de la login și de la `GET /api/auth/me` (`MeResponse`) are acum trei câmpuri noi: `isAdmin`, `isDemo`, `demoExpiresAt`. Telefonul îl ține în Dexie, ca până acum. Ecranele ascund butoanele pe care contul nu le poate folosi.
 
-Serverul nu se bazează pe ce ascunde telefonul. Endpoint-urile `/api/admin/*` trec printr-un filtru care verifică rolul în bază la fiecare cerere:
+Serverul nu se bazează pe ce ascunde telefonul. O singură regulă din `auth/SecurityConfig.java` păzește tot ce e sub `/api/admin`:
 
-```csharp
-public sealed class AdminOnly(AppDbContext db, CurrentUser me) : IEndpointFilter
-{
-    public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next) =>
-        await AppRoles.IsAdminAsync(db, me.Id, context.HttpContext.RequestAborted) ? await next(context) : Results.StatusCode(StatusCodes.Status403Forbidden);
-}
+```java
+.requestMatchers("/api/admin/**").access((login, _) -> new AuthorizationDecision(isAdmin(login.get(), users)))
 ```
 
-Un **filtru de endpoint** (`IEndpointFilter`) e o funcție care rulează înaintea endpoint-ului și poate opri cererea. Aici: dacă nu ești admin, răspunde 403 și endpoint-ul nu mai rulează.
+**Spring Security**, partea din Spring care decide cine are voie unde, o aplică înainte ca cererea să ajungă la endpoint. Dacă nu ești admin, răspunde 403 și endpoint-ul nu mai rulează. Rolul se citește din bază la fiecare cerere, deci un rol luat nu mai merge imediat.
 
 ### Cum dai rolul
 
 **Primul admin**, pe server. După primul deploy cu versiunea asta, nimeni nu e admin. Îți dai rolul contului tău:
 
 ```bash
-cd /opt/macromate/deploy && docker compose -f compose.prod.yaml exec api dotnet MacroMate.Api.dll set-role --email adresa-ta@exemplu.com --role admin
+cd /opt/macromate/deploy && docker compose -f compose.prod.yaml exec api java -jar app.jar set-role --email adresa-ta@exemplu.com --role admin
 ```
 
-Caută: `Contul adresa-ta@exemplu.com are acum rolul admin.` Dacă scrie `Nu există contul …`, adresa e greșită.
+Caută: `Contul adresa-ta@exemplu.com are acum rolul admin.` Răspunsul vine în câteva secunde. Dacă scrie `Nu există contul …`, adresa e greșită.
 
-Comanda e programul API-ului, cu `set-role` ca prim argument, la fel ca `create-user` și `seed-foods` (`Admin/AdminCommands.cs`). Reîncarci aplicația: la deschidere, ea cere `GET /api/auth/me`, primește `isAdmin: true` și arată „Administrare”.
+Comanda e programul API-ului, cu `set-role` ca prim argument, la fel ca `create-user` și `seed-foods` (`commands/ServerCommands.java`). Reîncarci aplicația: la deschidere, ea cere `GET /api/auth/me`, primește `isAdmin: true` și arată „Administrare”.
 
 Ca să iei rolul cuiva, de pe server:
 
 ```bash
-cd /opt/macromate/deploy && docker compose -f compose.prod.yaml exec api dotnet MacroMate.Api.dll set-role --email adresa@exemplu.com --role user
+cd /opt/macromate/deploy && docker compose -f compose.prod.yaml exec api java -jar app.jar set-role --email adresa@exemplu.com --role user
 ```
 
 Caută: `Contul adresa@exemplu.com are acum rolul user.`
@@ -168,20 +163,20 @@ Caută: adresa ta în coloana `email`, apoi `(1 row)`.
 
 **Din aplicație**, după ce ești admin: Administrare → **Utilizatori**. Lângă fiecare cont e o bifă **Admin**. Lista nu arată conturile de probă, iar lângă un cont care nu și-a deschis încă linkul scrie „neconfirmat”.
 
-**Ultimul admin rămâne admin.** Dacă ești singurul admin și îți scoți bifa, API-ul răspunde 409: „Ești singurul admin. Dă întâi rolul de admin altcuiva.” Aceeași regulă oprește ștergerea contului și comanda `set-role --role user` de pe server, care scrie atunci „E singurul admin. Dă întâi rolul de admin altui cont.”
+**Ultimul admin rămâne admin.** Dacă ești singurul admin și îți scoți bifa, API-ul răspunde 409: „Ești singurul admin. Dă întâi rolul de admin altcuiva.” Aceeași regulă (`requireAnother` din `AdminRole.java`) oprește ștergerea contului și comanda `set-role --role user` de pe server. Doi admini care își iau rolul unul altuia în același moment sunt puși pe rând, deci unul rămâne admin.
 
-**Pe laptop**, primul cont de test din `appsettings.Development.json` (Florin) primește rolul la fiecare pornire, din `DevSeed.cs`. Al doilea cont (`cont2@macromate.local`) e utilizator obișnuit, deci pe același laptop încerci ambele feluri de cont.
+**Pe laptop**, primul cont de test din `application-dev.yml` (Florin) primește rolul la fiecare pornire, din `dev/DevSeed.java`. Al doilea cont (`cont2@macromate.local`) e utilizator obișnuit, deci pe același laptop încerci ambele feluri de cont.
 
 ## Alimentele: baza generală și alimentele bucătăriei
 
-Tabelul `foods` are o coloană nouă, `kitchen_id`:
+Coloana `kitchen_id` din tabelul `foods` spune al cui e un aliment:
 
 | `kitchen_id` | Ce e alimentul | Cine îl vede | Cine îl modifică și îl șterge |
 |---|---|---|---|
 | gol (`null`) | din **baza generală** | toate conturile | doar adminii |
 | id-ul unei bucătării | al **bucătăriei** | doar membrii ei | doar membrii ei |
 
-Toate alimentele care existau înainte de migrare au `kitchen_id` gol, deci sunt în baza generală. Tot acolo intră cele 75 de alimente de start.
+Cele 75 de alimente de start sunt în baza generală.
 
 ```mermaid
 flowchart TD
@@ -194,22 +189,22 @@ flowchart TD
   SAME -->|nu| NO
 ```
 
-Regula e în `FoodTable` din `Features/Sync/SyncTables.cs`:
+Regula e în `sync/tables/FoodTable.java`:
 
-```csharp
-protected override Task<bool> IsOwnedByAsync(AppDbContext db, Food food, SyncActor actor, CancellationToken ct) =>
-    Task.FromResult(food.KitchenId is { } kitchenId ? kitchenId == actor.KitchenId : actor.IsAdmin);
+```java
+protected boolean isOwnedBy(Food food, SyncActor actor) {
+    return food.getKitchenId() == null ? actor.isAdmin() : food.getKitchenId().equals(actor.kitchenId());
+}
 
-protected override void SetOwner(Food food, SyncActor actor)
-{
-    food.CreatedBy = actor.UserId;
-    food.KitchenId = actor.IsAdmin && food.KitchenId is null ? null : actor.KitchenId;
+protected void setOwner(Food food, FoodRow row, SyncActor actor) {
+    food.setCreatedBy(actor.userId());
+    food.setKitchenId(actor.isAdmin() && row.kitchenId() == null ? null : actor.kitchenId());
 }
 ```
 
-- `IsOwnedByAsync` decide cine poate modifica un aliment care există deja.
-- `SetOwner` rulează la un aliment nou. Un utilizator obișnuit primește mereu bucătăria lui, orice ar trimite telefonul. Doar un admin poate lăsa `kitchen_id` gol.
-- La o modificare, `kitchen_id` rămâne cel din bază (`Food.KeepServerFieldsFrom`). Un aliment nu trece din bucătărie în baza generală prin editare.
+- `isOwnedBy` decide cine poate modifica un aliment care există deja.
+- `setOwner` rulează la un aliment nou. Un utilizator obișnuit primește mereu bucătăria lui, orice ar trimite telefonul. Doar un admin poate lăsa `kitchen_id` gol.
+- La o modificare, `kitchen_id` rămâne cel din bază: `copy` din `FoodTable` nu îl atinge. Un aliment nu trece din bucătărie în baza generală prin editare.
 
 ### Un aliment nou
 
@@ -224,21 +219,22 @@ Fișa nu are creionul de editare și nici butonul de ștergere. În locul lor sc
 
 ### Ce primește telefonul
 
-În `SyncEndpoints.cs`, citirea ia baza generală plus alimentele bucătăriei tale:
+La sincronizare, citirea ia baza generală plus alimentele bucătăriei tale. Condiția e tot în `FoodTable.java`:
 
-```csharp
-var users = await db.Users.AsNoTracking().Where(u => u.KitchenId == kitchenId).Select(u => new SyncUser(u.Id, u.DisplayName)).ToListAsync(ct);
-var foods = await db.Foods.AsNoTracking().Where(x => (x.KitchenId == null || x.KitchenId == kitchenId) && x.Version > since).ToListAsync(ct);
+```java
+protected String visibleRows() {
+    return "(e.kitchenId is null or e.kitchenId = :kitchenId)";
+}
 ```
 
-Și lista de conturi din răspuns s-a schimbat: are doar membrii bucătăriei tale, nu toate conturile. Din ea, aplicația scrie „adăugat de Florin”.
+Lista de conturi din răspuns are doar membrii bucătăriei tale. Din ea, aplicația scrie „adăugat de Florin”.
 
 **AI-ul** primește aceeași listă: la rețeta generată și la scanarea farfuriei, API-ul trimite la DeepSeek doar alimentele din baza generală și din bucătăria ta.
 
 ### Plecarea și intrarea în bucătărie
 
 Alimentele bucătăriei se mută și se copiază la fel ca rețetele:
-- **la plecare**, alimentele bucătăriei comune se copiază în bucătăria ta nouă, cu id-uri noi. Rețetele, variantele, planurile, cămara, jurnalul tău și listele tale „îmi place” și „exclud” arată apoi spre copii;
+- **la plecare**, alimentele bucătăriei comune se copiază în bucătăria ta nouă, cu id-uri noi. Rețetele, variantele, planurile, cămara, jurnalul și listele din profilul tău arată apoi spre copii;
 - **la intrare** cu „Da, aduc tot”, alimentele bucătăriei tale intră în bucătăria comună. Cu „Nu”, rămân în arhivă;
 - arhiva arată și câte alimente are, de exemplu „3 alimente”.
 
@@ -258,18 +254,16 @@ Tabul arată ce alimente adaugă utilizatorii în bucătăriile lor, ca să ști
 4. Pune semnul **„deja în bază”** dacă un aliment din baza generală are același cod de bare sau același nume.
 5. Ordinea: întâi cele care nu sunt în bază, apoi după numărul de bucătării. Arată cel mult 100 de rânduri.
 
-Numele se aduc la aceeași formă cu `NormalizeName`:
+Numele se aduc la aceeași formă cu `normalize`, din `admin/FoodDemands.java`:
 
-```csharp
-var decomposed = name.Trim().ToLowerInvariant().Normalize(NormalizationForm.FormD);
-foreach (var c in decomposed)
-    if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
-        builder.Append(char.IsWhiteSpace(c) ? ' ' : c);
+```java
+var letters = ACCENTS.matcher(Normalizer.normalize(name.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)).replaceAll("");
+return SPACES.matcher(letters).replaceAll(" ").strip();
 ```
 
-`Normalize(NormalizationForm.FormD)` desparte fiecare literă de semnul ei: „â” devine „a” plus „^”. Bucla păstrează literele și aruncă semnele.
+`Normalizer.normalize(…, NFD)` desparte fiecare literă de semnul ei: „â” devine „a” plus „^”. `ACCENTS` găsește semnele, care se șterg. `SPACES` face din mai multe spații unul singur.
 
-**„Pune în bază”** (`POST /api/admin/food-demand/{foodId}/promote`) face o **copie** a alimentului în baza generală, cu id nou și cu tine ca autor. Alimentele din bucătării rămân neatinse: cine le avea vede de acum și copia din baza generală.
+**„Pune în bază”** (`POST /api/admin/food-demand/{foodId}/promote`) face o **copie** a alimentului în baza generală, cu id nou și cu tine ca autor. Alimentele din bucătării rămân neatinse: cine le avea vede de acum și copia din baza generală. Dacă alimentul e deja în bază, de exemplu l-a pus alt admin între timp, nu se mai face o copie.
 
 ### Rapoarte
 
@@ -286,12 +280,12 @@ Pe un aliment din baza generală, un utilizator apasă **„Raportează o greșe
 - Telefonul trimite `POST /api/foods/{foodId}/reports`. Cere internet.
 - Mesajul are între 3 și 500 de caractere. Altfel: 400, „Scrie ce e greșit, între 3 și 500 de caractere.”
 - Se poate raporta doar un aliment din baza generală. La alimentele bucătăriei tale nu e nevoie: le corectezi singur.
-- Endpoint-ul e sub limita `auth`: 10 cereri pe minut de la o adresă IP.
+- Endpoint-ul e sub aceeași limită ca login-ul: 10 cereri pe minut de la o adresă IP.
 - Raportul ajunge în tabelul `food_reports` și în tabul **Rapoarte**.
 
 ## Limita zilnică la AI
 
-Pe lângă limita veche, 30 de cereri la 10 minute pe cont, AI-ul are acum o limită pe zi. Ea apără tokenii DeepSeek de conturi noi făcute în serie.
+Pe lângă limita de 30 de cereri la 10 minute pe cont, AI-ul are o limită pe zi. Ea apără tokenii DeepSeek de conturi noi făcute în serie.
 
 | Cine | Limita pe zi |
 |---|---|
@@ -304,32 +298,35 @@ Contează cele trei endpoint-uri care cheamă DeepSeek: completarea alimentului,
 
 **Ziua** e ziua UTC. În România, contorul pornește de la zero la 3 noaptea vara și la 2 noaptea iarna.
 
-Numărătoarea stă în tabelul `ai_usage`: un rând pe cont și pe zi, cu `count`. Un filtru de endpoint, `AiQuotaFilter` din `Features/Ai/AiQuota.cs`, rulează înaintea fiecărui endpoint de AI:
+Numărătoarea stă în tabelul `ai_usage`: un rând pe cont și pe zi, cu `count`. `ai/AiQuota.java` o crește și o verifică. O cheamă `ask` din `ai/DeepSeek.java`, singurul drum spre AI, deci nicio întrebare nu pleacă nenumărată:
 
 ```mermaid
 flowchart TD
   R[Cerere spre AI] --> A{Ești admin?}
   A -->|da| E
-  A -->|nu| U{Ai atins limita ta?}
+  A -->|nu| C[Crește numărul de azi]
+  C --> U{Ai trecut de limita ta?}
   U -->|da| X1[429: limita ta]
-  U -->|nu| T{Aplicația a atins 300?}
+  U -->|nu| T{Aplicația a trecut de 300?}
   T -->|da| X2[429: limita aplicației]
-  T -->|nu| C
-  C --> E[Endpoint-ul cheamă DeepSeek]
+  T -->|nu| E[Întrebarea pleacă la DeepSeek]
 ```
 
 Creșterea e un singur SQL, ca două cereri în același timp să nu piardă una:
 
 ```sql
-INSERT INTO ai_usage (user_id, day, count) VALUES (@user, @day, 1)
-ON CONFLICT (user_id, day) DO UPDATE SET count = ai_usage.count + 1
+insert into ai_usage (user_id, day, count) values (:userId, :today, 1)
+on conflict (user_id, day) do update set count = ai_usage.count + 1
+returning count
 ```
 
-`ON CONFLICT` înseamnă: dacă rândul pentru ziua asta există deja, crește-l; altfel, fă-l.
+`on conflict` înseamnă: dacă rândul pentru ziua asta există deja, crește-l; altfel, fă-l. `returning count` întoarce numărul nou.
+
+Întâi crește, apoi verifică: așa, mai multe cereri trimise deodată nu pot trece împreună de limită. Un refuz anulează tranzacția, deci și creșterea.
 
 Câteva lucruri care decurg din cod:
-- cererea se numără **înainte** să ruleze endpoint-ul. Una pe care endpoint-ul o respinge apoi, de exemplu o poză prea mare, se numără și ea;
-- o cerere oprită de limita de 30 la 10 minute nu se numără: limitatorul o oprește înainte de filtru;
+- o cerere respinsă de verificările noastre, de exemplu una fără text sau cu o poză prea mare, nu se numără. Una la care DeepSeek dă eroare se numără;
+- o cerere oprită de limita de 30 la 10 minute nu se numără: e oprită mai devreme;
 - cererile adminilor nu se numără deloc, deci nu intră nici în totalul de 300.
 
 Mesajele:
@@ -342,24 +339,24 @@ Vezi cât s-a folosit azi, pe server:
 cd /opt/macromate/deploy && docker compose -f compose.prod.yaml exec db psql -U macromate macromate -c "select u.email, a.count from ai_usage a join users u on u.id = a.user_id where a.day = (now() at time zone 'utc')::date order by a.count desc;"
 ```
 
-Caută: câte cereri are fiecare cont azi. `(now() at time zone 'utc')::date` e ziua UTC, aceeași ca în filtru.
+Caută: câte cereri are fiecare cont azi. `(now() at time zone 'utc')::date` e ziua UTC, aceeași ca în `AiQuota`.
 
 ## Ștergerea contului
 
 Profil → Contul tău → **„Șterge contul”**. Scrii parola, confirmi „Șterge definitiv”. Telefonul trimite `POST /api/auth/me/delete`. Contul de probă nu cere parola.
 
-`AccountService.DeleteAsync` face totul într-o tranzacție: ori se șterge tot, ori nimic.
+`delete` din `accounts/AccountDeletion.java` face totul într-o tranzacție: ori se șterge tot, ori nimic.
 
 1. Șterge datele tale: jurnalul, planurile de zi, greutățile, profilul, rapoartele trimise, rândurile din `ai_usage`, invitațiile făcute de tine.
 2. Bucătăria:
    - dacă ești **singur** în ea, o șterge cu tot: alimentele ei, rețetele, variantele, planurile, listele, cămara, invitațiile;
    - dacă mai sunt membri, bucătăria rămâne la ei. Dacă erai proprietarul, rolul trece la alt membru.
 3. Dacă ai o arhivă, o șterge.
-4. Șterge contul din Identity (`users.DeleteAsync`), cu rolurile lui.
+4. Șterge contul, cu rolurile lui, apoi îl scoate de pe toate dispozitivele.
 
 Telefonul golește apoi Dexie și te duce la login.
 
-Rândurile se șterg de tot (`ExecuteDeleteAsync`), nu doar se marchează cu `deleted_at`. E ștergerea cerută de GDPR: datele tale nu mai rămân pe server. Excepție: copiile de rezervă. Cele din `deploy/backups` le mai au până se rotesc, după 14 zile; cele luate pe laptop, până le ștergi.
+Rândurile se șterg de tot, nu doar se marchează cu `deleted_at`. E ștergerea cerută de GDPR: datele tale nu mai rămân pe server. Excepție: copiile de rezervă. Cele din `deploy/backups` le mai au până se rotesc, după 14 zile; cele luate pe laptop, până le ștergi.
 
 | Răspuns | Când |
 |---|---|
@@ -374,14 +371,14 @@ Pe login, sub formular, e butonul **„Încearcă fără cont”**. Cine vrea s�
 `POST /api/auth/demo`:
 1. Verifică câte conturi de probă există. La 200 răspunde 503: „Conturile de probă sunt ocupate acum. Încearcă mai târziu.”
 2. Face un cont `demo-<32 de caractere>@demo.invalid`, cu numele „Vizitator”, o parolă aleatoare pe care n-o știe nimeni, `is_demo = true` și `demo_expires_at` = peste 24 de ore. Contul are bucătăria lui.
-3. Pune date de exemplu (`DemoData.cs`), din alimentele de start:
+3. Pune date de exemplu (`accounts/DemoData.java`), din alimentele de start:
    - profilul, cu ținta de 1800 kcal și 150 g proteine;
    - trei rețete: omletă cu spanac, pui cu orez și broccoli, iaurt cu afine și ovăz;
    - planul „Zi obișnuită”, cu patru mese;
    - ultimele 7 zile cu planul ales și jurnalul completat. Azi are doar micul dejun;
    - opt cântăriri, la 3 zile una, de la 78 kg în jos;
    - alimentele folosite, în cămară.
-4. Te loghează cu un cookie de sesiune, fără `expires`: browserul îl uită când îl închizi.
+4. Te loghează, ca la un cont obișnuit.
 
 Dacă alimentele de start lipsesc din bază, contul pornește doar cu profilul și cântăririle.
 
@@ -398,13 +395,13 @@ Alimentele adăugate de conturile de probă nu intră în tabul Cerere.
 
 ### Ștergerea automată
 
-`DemoCleanup` din `Features/Auth/DemoCleanup.cs` e un **serviciu de fundal** (`BackgroundService`): o clasă pe care .NET o pornește odată cu API-ul și o lasă să ruleze alături de cereri. La pornire și apoi la fiecare 30 de minute, șterge conturile de probă expirate, cu același `AccountService.DeleteAsync` ca la ștergerea din Profil. Un cont de probă dispare deci între 24 de ore și 24 de ore și jumătate după ce a fost făcut.
+`deleteExpired` din `accounts/DemoAccounts.java` are adnotarea `@Scheduled(fixedDelay = 30, timeUnit = TimeUnit.MINUTES)`: Spring o cheamă singur, la pornire și apoi la fiecare 30 de minute, alături de cereri. Ea șterge conturile de probă expirate, cu același `delete` ca la ștergerea din Profil. Un cont de probă dispare deci între 24 de ore și 24 de ore și jumătate după ce a fost făcut.
 
 ```bash
-cd /opt/macromate/deploy && docker compose -f compose.prod.yaml logs api | grep -i "demo accounts"
+cd /opt/macromate/deploy && docker compose -f compose.prod.yaml logs api | grep -i "expired demo account"
 ```
 
-Caută: `Deleted 3 expired demo accounts`. Rândul apare doar când s-a șters ceva. `Deleting expired demo accounts failed` înseamnă o eroare: rândurile de sub el spun care.
+Caută: `Deleted the expired demo account …`, câte un rând de cont șters. `Deleting the expired demo account … failed` înseamnă o eroare: în logul întreg, rândurile de sub el spun care.
 
 Vezi câte conturi de probă sunt acum:
 
@@ -416,36 +413,36 @@ Caută: numărul din coloana `count`. Peste 200 nu urcă.
 
 ## Setările
 
-Toate sunt în `RateLimitOptions` din `Features/Security/RateLimiting.cs`. Pe server le adaugi în `deploy/compose.prod.yaml`, la `api` → `environment`.
+Toate sunt în `api/src/main/resources/application.yml`, la `rate-limits`. Le schimbi acolo, apoi faci un deploy.
 
 | Setare | Implicit | Ce e |
 |---|---|---|
-| `RateLimits__AiPerUserPerDay` | 20 | cereri AI pe zi pentru un utilizator |
-| `RateLimits__AiPerDemoPerDay` | 5 | cereri AI pe zi pentru un cont de probă |
-| `RateLimits__AiTotalPerDay` | 300 | cereri AI pe zi pentru toată aplicația |
-| `RateLimits__DemoMaxActive` | 200 | câte conturi de probă pot exista în același timp |
-| `RateLimits__AiPerTenMinutes` | 30 | limita veche, pe cont, la 10 minute |
-| `RateLimits__AuthPerMinute` | 10 | limita veche, pe adresă IP, la login și cont |
+| `ai-per-user-per-day` | 20 | cereri AI pe zi pentru un utilizator |
+| `ai-per-demo-per-day` | 5 | cereri AI pe zi pentru un cont de probă |
+| `ai-total-per-day` | 300 | cereri AI pe zi pentru toată aplicația |
+| `demo-max-active` | 200 | câte conturi de probă pot exista în același timp |
+| `ai-per-ten-minutes` | 30 | cereri AI de pe un cont, la 10 minute |
+| `auth-per-minute` | 10 | cereri pe minut de la o adresă IP, la login și cont |
 
-Cât merge contul de probă (24 de ore) e în cod: `SignupEndpoints.DemoLifetime`.
+Cât merge contul de probă (24 de ore) e în cod: `LIFETIME` din `DemoAccounts.java`.
 
 ## Unde e codul
 
 | Ce | Fișier |
 |---|---|
-| contul nou, confirmarea, retrimiterea, contul de probă, ștergerea | `api/MacroMate.Api/Features/Auth/SignupEndpoints.cs` |
-| ștergerea datelor unui cont | `api/MacroMate.Api/Features/Auth/AccountService.cs` |
-| datele de exemplu ale contului de probă | `api/MacroMate.Api/Features/Auth/DemoData.cs` |
-| ștergerea automată a conturilor de probă | `api/MacroMate.Api/Features/Auth/DemoCleanup.cs` |
-| login-ul unui cont neconfirmat | `api/MacroMate.Api/Features/Auth/AuthEndpoints.cs` |
-| rolul `admin` | `api/MacroMate.Api/Data/AppRoles.cs` |
-| comanda `set-role` | `api/MacroMate.Api/Admin/AdminCommands.cs` |
-| endpoint-urile `/api/admin/*` | `api/MacroMate.Api/Features/Admin/AdminEndpoints.cs` |
-| raportarea unei greșeli | `api/MacroMate.Api/Features/Foods/FoodReportEndpoints.cs`, `Data/FoodReport.cs` |
-| limita zilnică la AI | `api/MacroMate.Api/Features/Ai/AiQuota.cs`, `Data/AiUsage.cs` |
-| cine modifică un aliment | `FoodTable` din `api/MacroMate.Api/Features/Sync/SyncTables.cs` |
-| migrarea | `api/MacroMate.Api/Data/Migrations/20261004173155_AddAccountsAndRoles.cs` |
-| textele mesajelor și ale emailului | `api/MacroMate.Api/Resources/Messages.resx`, `Messages.en.resx` |
+| contul nou, confirmarea, retrimiterea | `accounts/SignupController.java`, `SignupService.java` |
+| contul de probă și ștergerea lui automată | `accounts/DemoAccounts.java` |
+| datele de exemplu ale contului de probă | `accounts/DemoData.java` |
+| ștergerea unui cont și a datelor lui | `accounts/AccountDeletion.java` |
+| login-ul unui cont neconfirmat | `auth/LoginService.java`, `AuthController.java` |
+| rolul `admin` | `auth/AdminRole.java` |
+| cine intră la `/api/admin/*` | `auth/SecurityConfig.java` |
+| comanda `set-role` | `commands/ServerCommands.java` |
+| endpoint-urile `/api/admin/*` | `admin/AdminController.java` |
+| raportarea unei greșeli | `admin/FoodReportController.java`, `FoodReports.java` |
+| limita zilnică la AI | `ai/AiQuota.java` |
+| cine modifică un aliment | `sync/tables/FoodTable.java` |
+| textele mesajelor și ale emailului | `api/src/main/resources/messages.properties`, `messages_en.properties` |
 | pagina de cont nou | `web/src/routes/register.tsx` |
 | pagina din linkul de confirmare | `web/src/routes/confirm-account.tsx` |
 | pagina Administrare | `web/src/routes/_app/admin.tsx` |
@@ -454,6 +451,6 @@ Cât merge contul de probă (24 de ore) e în cod: `SignupEndpoints.DemoLifetime
 | „Șterge contul” | `web/src/components/app/account-section.tsx` |
 | „Raportează o greșeală”, fișa fără editare | `web/src/routes/_app/foods/$foodId/index.tsx` |
 | cine poate edita, în telefon | `canEditFood` din `web/src/hooks/use-data.ts` |
-| testele | `api/MacroMate.Api.Tests/AccountsAndRolesTests.cs` |
+| testele | `accounts/`, `admin/` și `commands/` din `api/src/test/java/com/macromate/` |
 
-Testele au nume care spun regula, de exemplu `A_new_account_works_only_after_the_emailed_link_is_opened`, `Base_foods_are_read_only_for_users_and_editable_by_admins`, `Leaving_a_kitchen_copies_its_foods_and_points_the_copied_recipes_at_them` și `A_demo_account_has_a_small_daily_ai_limit`.
+Testele au nume care spun regula, de exemplu `aNewAccountWorksOnlyAfterTheEmailedLinkIsOpened`, `theGeneralBaseIsChangedOnlyByAdmins`, `theLastAdminKeepsTheRole` și `aDemoAccountHas5RequestsADay`.

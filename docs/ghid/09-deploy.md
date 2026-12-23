@@ -13,19 +13,19 @@ Pe server rulează trei containere Docker, pornite împreună de Docker Compose:
 ```mermaid
 flowchart LR
   T[Telefoane] -->|HTTPS 443| C[web: Caddy]
-  C -->|/api| A[api: .NET]
+  C -->|/api| A[api: Java]
   A --> D[(db: Postgres)]
-  A --> V[(app-data: chei, poze)]
+  A --> V[(app-data: poze)]
   D --> VD[(db-data: baza)]
   A --> R[Resend: emailuri]
   A --> DS[DeepSeek]
 ```
 
 - **web**: Caddy, cu fișierele aplicației înăuntru. E singurul container deschis spre internet, pe porturile 80 și 443.
-- **api**: API-ul .NET. Nu are port deschis în afară; primește cereri doar de la Caddy.
+- **api**: API-ul Java. Nu are port deschis în afară; primește cereri doar de la Caddy.
 - **db**: Postgres. Nici el nu are port deschis în afară.
 
-Datele stau pe **volume** Docker: foldere de pe disc care rămân și când containerele se refac la un deploy. Sunt patru: `db-data` (baza), `app-data` (cheile și pozele), `caddy-data` și `caddy-config` (certificatele HTTPS).
+Datele stau pe **volume** Docker: foldere de pe disc care rămân și când containerele se refac la un deploy. Sunt patru: `db-data` (baza), `app-data` (pozele), `caddy-data` și `caddy-config` (certificatele HTTPS).
 
 Fișierele sunt în `deploy/`:
 - `compose.prod.yaml`: cele trei containere și volumele;
@@ -249,14 +249,15 @@ Salvezi cu `Ctrl+O`, Enter, și ieși cu `Ctrl+X`.
 
 ```yaml
 environment:
-  ConnectionStrings__Default: Host=db;Database=macromate;Username=macromate;Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
-  DeepSeek__ApiKey: ${DEEPSEEK_API_KEY:-}
-  Email__PublicUrl: https://${DOMAIN}
-  Email__From: ${EMAIL_FROM:-}
-  Email__ResendApiKey: ${RESEND_API_KEY:-}
+  DB_URL: jdbc:postgresql://db/macromate
+  DB_PASSWORD: ${POSTGRES_PASSWORD}
+  DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+  PUBLIC_URL: https://${DOMAIN}
+  EMAIL_FROM: ${EMAIL_FROM:-}
+  RESEND_API_KEY: ${RESEND_API_KEY:-}
 ```
 
-În .NET, setările vin din `appsettings.json` și din variabile de mediu. `__` (două liniuțe jos) desparte secțiunile: variabila `Email__PublicUrl` e setarea `Email:PublicUrl` din `appsettings.json`. **`Email__PublicUrl`** e adresa pusă în linkurile din emailuri. Se face din `DOMAIN`, deci n-o mai scrii tu.
+În Spring, setările stau în `application.yml`, iar acolo unde scrie `${NUME}` se pune variabila de mediu cu numele acela: `public-url: ${PUBLIC_URL:}`. **`PUBLIC_URL`** e adresa pusă în linkurile din emailuri. Se face din `DOMAIN`, deci n-o mai scrii tu.
 
 **Parola bazei se scrie o singură dată.** Postgres folosește `POSTGRES_PASSWORD` doar când creează baza, la prima pornire. Dacă o schimbi mai târziu în `.env`, baza păstrează parola veche, iar API-ul nu se mai poate conecta.
 
@@ -328,7 +329,7 @@ Te uiți la API:
 docker compose -f compose.prod.yaml logs api --tail 50
 ```
 
-Caută: `Now listening on: http://[::]:8080` și niciun rând cu `fail:`. La pornire, API-ul a rulat și migrările bazei.
+Caută: `Started MacroMateApplication in … seconds` și niciun rând cu `ERROR`. La pornire, API-ul a rulat și migrările bazei.
 
 Verifici tot drumul, de pe laptop:
 
@@ -349,7 +350,7 @@ Un cont se face în patru feluri:
 Creezi contul tău:
 
 ```bash
-docker compose -f compose.prod.yaml exec api dotnet MacroMate.Api.dll create-user --email adresa-ta@exemplu.com --name Florin
+docker compose -f compose.prod.yaml exec api java -jar app.jar create-user --email adresa-ta@exemplu.com --name Florin
 ```
 
 Caută: `Parola (minim 10 caractere):`. Tastezi parola (pe ecran nu apare nimic), Enter, apoi `Contul adresa-ta@exemplu.com a fost creat.`
@@ -357,27 +358,28 @@ Caută: `Parola (minim 10 caractere):`. Tastezi parola (pe ecran nu apare nimic)
 Ce face comanda, pas cu pas:
 1. `docker compose exec api` pornește o comandă nouă în containerul `api`, care rulează deja.
 2. Comanda e chiar programul API-ului, cu `create-user` ca prim argument.
-3. Programul rulează migrările, apoi vede argumentul și nu mai pornește serverul web:
-   ```csharp
-   if (AdminCommands.IsCommand(args))
-       return await AdminCommands.RunAsync(app, args);
+3. Programul vede argumentul, deci pornește fără server web. Durează câteva secunde, cât se conectează la bază:
+   ```java
+   if (CommandLine.isCommand(args)) {
+       System.exit(CommandLine.run(MacroMateApplication.class, args));
+   }
    ```
-4. `AdminCommands.cs` citește parola fără s-o afișeze și cheamă `KitchenService.CreateUserAsync`. Contul primește o bucătărie nouă, iar tu ești proprietarul ei. Contul e confirmat direct, fără email.
+4. `CommandLine.java` citește parola fără s-o afișeze, iar `ServerCommands.java` face contul. Contul primește o bucătărie nouă, iar tu ești proprietarul ei. Contul e confirmat direct, fără email.
 
 Îți dai rolul de **admin**. Fără el, nimeni nu poate modifica baza generală de alimente și nimeni nu vede pagina Administrare:
 
 ```bash
-docker compose -f compose.prod.yaml exec api dotnet MacroMate.Api.dll set-role --email adresa-ta@exemplu.com --role admin
+docker compose -f compose.prod.yaml exec api java -jar app.jar set-role --email adresa-ta@exemplu.com --role admin
 ```
 
 Caută: `Contul adresa-ta@exemplu.com are acum rolul admin.`
 
-**Dacă serverul rula deja o versiune mai veche**, comanda asta o rulezi o dată, după primul deploy cu versiunea care are rolurile. Migrarea `AddAccountsAndRoles` nu face pe nimeni admin. Apoi reîncarci aplicația în telefon: în Profil și în meniul din stânga apare „Administrare”. Rolurile sunt explicate în [capitolul 15](15-conturi-si-roluri.md).
+**Dacă serverul rula deja o versiune mai veche**, comanda asta o rulezi o dată, după primul deploy cu versiunea care are rolurile. Actualizarea nu face pe nimeni admin. Apoi reîncarci aplicația în telefon: în Profil și în meniul din stânga apare „Administrare”. Rolurile sunt explicate în [capitolul 15](15-conturi-si-roluri.md).
 
 Pui cele 75 de alimente de start, cu tine ca autor:
 
 ```bash
-docker compose -f compose.prod.yaml exec api dotnet MacroMate.Api.dll seed-foods --as adresa-ta@exemplu.com
+docker compose -f compose.prod.yaml exec api java -jar app.jar seed-foods --as adresa-ta@exemplu.com
 ```
 
 Caută: `Am adăugat 75 alimente.` Dacă o rulezi din nou, scrie `Am adăugat 0 alimente.`: id-ul fiecărui aliment de start se calculează din numele lui, deci comanda vede ce există deja. Alimentele intră în baza generală, pe care o văd toate conturile. Cămara ta pornește goală.
@@ -468,14 +470,9 @@ Telefoanele își păstrează copia lor locală. La următoarea sincronizare pri
 
 ## 11. Volumul `app-data`
 
-Containerul `api` ține pe volumul `app-data`, montat la `/data`, două foldere:
-- **`/data/keys`**: cheile **Data Protection**, adică cheile cu care .NET criptează cookie-ul de login și semnează linkurile de resetare a parolei, de confirmare a emailului și de confirmare a contului nou;
-- **`/data/photos`**: pozele alimentelor și ale rețetelor.
+Containerul `api` ține pe volumul `app-data`, montat la `/data`, pozele alimentelor și ale rețetelor, în **`/data/photos`**.
 
-Volumul trebuie să rămână de la un deploy la altul. Dacă se pierde:
-- toți sunt delogați, pentru că cookie-urile vechi nu mai pot fi citite;
-- linkurile de resetare și de confirmare trimise deja nu mai merg;
-- pozele dispar, iar alimentele și rețetele arată fără poză.
+Volumul trebuie să rămână de la un deploy la altul. Dacă se pierde, alimentele și rețetele arată fără poză. Sesiunile de login și linkurile din emailuri stau în baza de date, deci nu sunt afectate.
 
 Volumele le vezi cu:
 
@@ -485,9 +482,9 @@ docker volume ls
 
 Caută: `deploy_app-data`, `deploy_db-data`, `deploy_caddy-data`, `deploy_caddy-config`.
 
-**Nu rulezi niciodată `docker compose down -v`.** `-v` șterge volumele, adică baza, pozele, cheile și certificatele. `docker compose down`, fără `-v`, doar oprește și șterge containerele; datele rămân.
+**Nu rulezi niciodată `docker compose down -v`.** `-v` șterge volumele, adică baza, pozele și certificatele. `docker compose down`, fără `-v`, doar oprește și șterge containerele; datele rămân.
 
-`backup.sh` salvează doar baza. Pozele și cheile le salvezi cu o arhivă a volumului:
+`backup.sh` salvează doar baza. Pozele le salvezi cu o arhivă a volumului:
 
 ```bash
 docker run --rm -v deploy_app-data:/data -v /opt/macromate/deploy/backups:/backup alpine tar czf /backup/app-data-$(date +%F).tar.gz -C /data .
@@ -507,7 +504,7 @@ De mână, pe server, același lucru:
 
 Caută: `Deploying …`, apoi `Deployed …`. Fără argument pune ultimul commit de pe `main`; cu id-ul complet al unui commit, pune commit-ul acela.
 
-Migrările bazei rulează singure la pornirea API-ului (`Database.MigrateAsync()` din `Program.cs`). Pe telefoane apare „Există o versiune nouă a aplicației” → **Actualizează**. `deploy.sh` șterge singur imaginile vechi.
+Migrările bazei rulează singure la pornirea API-ului (Flyway, din `api/src/main/resources/db/migration/`). Pe telefoane apare „Există o versiune nouă a aplicației” → **Actualizează**. `deploy.sh` șterge singur imaginile vechi.
 
 Dacă ai schimbat doar `.env` (de exemplu cheia DeepSeek):
 
@@ -517,20 +514,29 @@ docker compose -f compose.prod.yaml up -d
 
 Caută: `Container deploy-api-1 Recreated` sau `Started`. Compose reface doar containerele ale căror setări s-au schimbat.
 
+### Prima trecere de la API-ul .NET la cel Java
+
+Se face singură, la primul deploy. Trebuie doar ca serverul să fi rulat înainte ultima versiune .NET, ca baza să aibă toate tabelele.
+
+- Baza și pozele rămân; se adaugă doar tabelele pentru sesiuni și pentru linkurile din emailuri.
+- Toți se loghează o dată din nou, cu aceeași parolă.
+- Linkurile de resetare și de confirmare trimise înainte nu mai merg; cereți altele.
+- Faci o copie a bazei chiar înainte: `/opt/macromate/deploy/backup.sh`.
+
 ## Când ceva nu merge
 
 | Simptom | Te uiți la | Caută | Ce faci |
 |---|---|---|---|
 | certificatul nu se emite | `docker compose -f compose.prod.yaml logs web` | `challenge failed`, `NXDOMAIN`, `timeout` | DNS-ul nu arată încă spre server (`dig +short A …`) sau un firewall blochează 80/443 (`sudo ufw status`, firewall-ul OVH). După ce repari: `docker compose -f compose.prod.yaml restart web` |
-| browserul arată 502 | `docker compose -f compose.prod.yaml ps` și `logs api --tail 100` | `api` oprit sau repornind; rânduri cu `fail:` | 502 vine de la Caddy: el merge, dar API-ul nu răspunde. Des: parola din `.env` schimbată după prima pornire |
+| browserul arată 502 | `docker compose -f compose.prod.yaml ps` și `logs api --tail 100` | `api` oprit sau repornind; rânduri cu `ERROR` | 502 vine de la Caddy: el merge, dar API-ul nu răspunde. Des: parola din `.env` schimbată după prima pornire |
 | site-ul nu se deschide deloc | `docker compose -f compose.prod.yaml ps` | toate trei cu `Up` | `up -d`; apoi logurile containerului oprit |
 | emailurile nu ajung | panoul Resend, la **Emails** | `Delivered`, `Bounced` sau nimic | Nimic în Resend: cheia lipsește (`logs api` arată `Email to …`), `EMAIL_FROM` nu e pe domeniul verificat sau domeniul nu e `Verified`. `Delivered`: folderul de spam |
-| linkurile din email lipsesc | `docker compose -f compose.prod.yaml exec api printenv Email__PublicUrl` | `https://macromate.exemplu.com` | Fără ea, API-ul scrie în log `Email:PublicUrl is not set` și nu trimite linkul |
+| linkurile din email lipsesc | `docker compose -f compose.prod.yaml exec api printenv PUBLIC_URL` | `https://macromate.exemplu.com` | Fără ea, „Ai uitat parola?” și contul nou răspund „Trimiterea de emailuri nu e configurată pe server.” |
 | AI-ul spune „lipsește cheia DeepSeek” | `deploy/.env` | `DEEPSEEK_API_KEY` completat | `docker compose -f compose.prod.yaml up -d` |
 | „Prea multe cereri” (429) | — | — | limita de cereri: aștepți cel mult un minut la login și cel mult zece minute la AI |
-| „Ai folosit cele 20 cereri AI de azi” sau „AI-ul a ajuns la limita de azi” (429) | `docker compose -f compose.prod.yaml exec db psql -U macromate macromate -c "select sum(count) from ai_usage where day = (now() at time zone 'utc')::date;"` | câte cereri AI s-au făcut azi, în total | limita zilnică: se golește la miezul nopții UTC. O ridici cu `RateLimits__AiPerUserPerDay` sau `RateLimits__AiTotalPerDay` |
+| „Ai folosit cele 20 cereri AI de azi” sau „AI-ul a ajuns la limita de azi” (429) | `docker compose -f compose.prod.yaml exec db psql -U macromate macromate -c "select sum(count) from ai_usage where day = (now() at time zone 'utc')::date;"` | câte cereri AI s-au făcut azi, în total | limita zilnică: se golește la miezul nopții UTC. O ridici cu `RATELIMITS_AIPERUSERPERDAY` sau `RATELIMITS_AITOTALPERDAY` |
 | nu vezi „Administrare” | `set-role` din pasul 9 | `Contul … are acum rolul admin.` | după comandă, reîncarci aplicația |
-| contul nou nu se poate face: „Trimiterea de emailuri nu e configurată pe server.” | `docker compose -f compose.prod.yaml exec api printenv Email__PublicUrl` | `https://macromate.exemplu.com` | fără `Email__PublicUrl`, `/register` răspunde 503 |
+| contul nou nu se poate face: „Trimiterea de emailuri nu e configurată pe server.” | `docker compose -f compose.prod.yaml exec api printenv PUBLIC_URL` | `https://macromate.exemplu.com` | fără `PUBLIC_URL`, `/register` răspunde 503 |
 
 ## Lista de verificare
 
@@ -540,15 +546,15 @@ Caută: `Container deploy-api-1 Recreated` sau `Started`. Compose reface doar co
 - [ ] DNS: A `macromate` → IPv4-ul serverului. AAAA doar dacă IPv6 merge.
 - [ ] Resend: domeniul `Verified`, cheie cu Sending access.
 - [ ] `deploy/.env` cu `DOMAIN`, `POSTGRES_PASSWORD`, `DEEPSEEK_API_KEY`, `EMAIL_FROM`, `RESEND_API_KEY`; `chmod 600`.
-- [ ] `Email__PublicUrl` = `https://` + `DOMAIN`, pus automat de `compose.prod.yaml`.
+- [ ] `PUBLIC_URL` = `https://` + `DOMAIN`, pus automat de `compose.prod.yaml`.
 - [ ] Limitele de cereri, adăugate dacă vrei altele în `compose.prod.yaml` la `api` → `environment`:
-  - `RateLimits__AuthPerMinute`: 10 cereri pe minut pe adresă IP, la login și cont;
-  - `RateLimits__AiPerTenMinutes`: 30 de cereri la 10 minute pe cont, la AI;
-  - `RateLimits__AiPerUserPerDay`: 20 de cereri AI pe zi pentru un utilizator;
-  - `RateLimits__AiPerDemoPerDay`: 5 cereri AI pe zi pentru un cont de probă;
-  - `RateLimits__AiTotalPerDay`: 300 de cereri AI pe zi pentru toată aplicația;
-  - `RateLimits__DemoMaxActive`: cel mult 200 de conturi de probă în același timp.
-- [ ] Mediul .NET e `Production` (implicit în container): fără conturile de test, fără `/openapi`.
+  - `RATELIMITS_AUTHPERMINUTE`: 10 cereri pe minut pe adresă IP, la login și cont;
+  - `RATELIMITS_AIPERTENMINUTES`: 30 de cereri la 10 minute pe cont, la AI;
+  - `RATELIMITS_AIPERUSERPERDAY`: 20 de cereri AI pe zi pentru un utilizator;
+  - `RATELIMITS_AIPERDEMOPERDAY`: 5 cereri AI pe zi pentru un cont de probă;
+  - `RATELIMITS_AITOTALPERDAY`: 300 de cereri AI pe zi pentru toată aplicația;
+  - `RATELIMITS_DEMOMAXACTIVE`: cel mult 200 de conturi de probă în același timp.
+- [ ] Profilul `dev` nu e pornit pe server (implicit în container): fără conturile de test.
 - [ ] Trei containere `Up`, certificat emis, `/api/health` răspunde `ok`.
 - [ ] Contul tău (`create-user`), rolul tău de admin (`set-role --role admin`), alimentele (`seed-foods`), invitația pentru ea.
 - [ ] Pe un server care rula o versiune mai veche: după primul deploy cu rolurile, `set-role --email adresa-ta --role admin`.

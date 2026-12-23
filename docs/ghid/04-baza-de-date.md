@@ -1,8 +1,8 @@
 # 4. Baza de date
 
-Baza e **PostgreSQL**. Nu scrii SQL de mână pentru ea: tabelele ies din clase C#, prin **EF Core**, ORM-ul din .NET. Un ORM e biblioteca care traduce între obiecte din cod și rânduri din tabele.
+Baza e **PostgreSQL**. Codul lucrează cu ea prin **Hibernate**, un ORM: biblioteca Java care traduce între obiecte din cod și rânduri din tabele. Tabelele le creezi tu, în fișiere SQL, iar **Flyway** le rulează la pornirea API-ului.
 
-## De la clasa C# la tabel
+## De la clasa Java la tabel
 
 În TypeScript, un aliment din aplicație arată așa (tipul e generat din API, în `web/src/api/schema.d.ts`):
 
@@ -17,40 +17,57 @@ type Food = {
 }
 ```
 
-Același lucru în C#, în `api/MacroMate.Api/Data/Food.cs`:
+Același lucru în Java, în `api/src/main/java/com/macromate/data/Food.java`:
 
-```csharp
-public class Food : SharedEntity
-{
-    public string Name { get; set; } = "";
-    public string? NameEn { get; set; }
-    public string Category { get; set; } = "";
-    public double Kcal { get; set; }
-    public string? GlycemicGrade { get; set; }
+```java
+@Getter
+@Setter
+@Entity
+@Table(name = "foods")
+public class Food extends SharedEntity {
+    private String name;
+    private String nameEn;
+    private String category;
+    private double kcal;
+    private String glycemicGrade;
+    // …
 }
 ```
 
-`string?` e echivalentul lui `string | null` din TypeScript: câmpul poate lipsi.
+- **`@Entity`** îi spune lui Hibernate că un obiect `Food` e un rând, iar `@Table` spune în ce tabel.
+- **`@Getter`** și **`@Setter`** sunt din Lombok, o bibliotecă ce scrie la compilare metodele `getName()`, `setName()` și restul.
+- **`double`** nu poate fi gol. **`Double`**, cu literă mare, și `String` pot fi `null`.
 
-Din clasă, EF Core scrie o **migrare**, adică un fișier C# care conține pașii pentru baza de date. La pornire, API-ul o rulează și o transformă în SQL:
+Tabelul e făcut de o **migrare**: un fișier SQL din `api/src/main/resources/db/migration/`:
 
 ```sql
 CREATE TABLE foods (
     id uuid NOT NULL,
     name character varying(200) NOT NULL,
-    name_en character varying(200),
     category character varying(40) NOT NULL,
     kcal double precision NOT NULL,
     glycemic_grade character varying(1),
+    name_en character varying(200),
     ...
 );
 ```
 
-Numele trec din `PascalCase` în `snake_case` (`GlycemicGrade` → `glycemic_grade`) prin `UseSnakeCaseNamingConvention()` din `Program.cs`. Așa se scriu de obicei numele în Postgres.
+Numele trec din `camelCase` în `snake_case` (`glycemicGrade` → `glycemic_grade`), cu regula din `data/ColumnNames.java`. Așa se scriu de obicei numele în Postgres.
+
+La pornire, Hibernate compară clasele cu tabelele (`ddl-auto: validate` din `application.yml`). Dacă o coloană lipsește, API-ul nu pornește și spune care.
+
+**Telefonul nu primește clasa `Food`**, ci `FoodRow`, din `sync/rows/`. E un **record**: o clasă Java scurtă, doar cu date. Din el se generează tipul TypeScript, iar `@Nullable` devine `null | …`.
+
+## Migrările
+
+Numele unui fișier dă ordinea: `V2__login_sessions.sql` rulează după `V1__…`. Flyway ține în tabelul `flyway_schema_history` ce a rulat deja, deci fiecare fișier rulează o singură dată.
+
+- **Un fișier care a rulat nu se mai modifică.** Flyway îi ține minte conținutul și oprește pornirea dacă s-a schimbat. O schimbare nouă înseamnă un fișier nou.
+- **`V1__schema_from_dotnet.sql`** are tabelele de la început, făcute de vechiul API .NET. O bază care le are deja e doar notată ca fiind la V1 (`baseline-on-migrate`), apoi primește fișierele de la V2 încolo.
 
 ## Clasele de bază
 
-Fiecare tabel sincronizat moștenește una din trei clase:
+Fiecare tabel sincronizat moștenește una din trei clase. Au `@MappedSuperclass`, adică dau coloanele lor tabelelor care le moștenesc, fără să fie ele însele tabele:
 
 ```mermaid
 classDiagram
@@ -65,26 +82,26 @@ classDiagram
   PersonalEntity <|-- DayPlan
   PersonalEntity <|-- UserProfile
   class SyncEntity {
-    Id
-    CreatedAt
-    UpdatedAt
-    DeletedAt
-    Version
+    id
+    createdAt
+    updatedAt
+    deletedAt
+    version
   }
   class SharedEntity {
-    CreatedBy
+    createdBy
   }
   class KitchenEntity {
-    KitchenId
+    kitchenId
   }
   class PersonalEntity {
-    UserId
+    userId
   }
 ```
 
-- **`SharedEntity`** are `CreatedBy`, adică „adăugat de”. `Food` o moștenește direct și are în plus `KitchenId`, care poate fi gol: gol înseamnă baza generală, pe care o văd toate conturile; altfel, alimentul e al unei bucătării.
-- **`KitchenEntity`** adaugă `KitchenId`: a cărei bucătării e rândul. Rețetele, variantele, planurile, listele și cămara o moștenesc. Le văd doar membrii bucătăriei.
-- **`PersonalEntity`** e pentru datele fiecăruia. `UserId` spune al cui e rândul. Serverul nu dă rândul altcuiva.
+- **`SharedEntity`** are `createdBy`, adică „adăugat de”. `Food` o moștenește direct și are în plus `kitchenId`, care poate fi gol: gol înseamnă baza generală, pe care o văd toate conturile; altfel, alimentul e al unei bucătării.
+- **`KitchenEntity`** adaugă `kitchenId`: a cărei bucătării e rândul. Rețetele, variantele, planurile, listele și cămara o moștenesc. Le văd doar membrii bucătăriei.
+- **`PersonalEntity`** e pentru datele fiecăruia. `userId` spune al cui e rândul. Serverul nu dă rândul altcuiva.
 
 ## Tabelele
 
@@ -102,12 +119,14 @@ classDiagram
 | `journal_entries` | al fiecăruia | ce ai mâncat, cu valorile copiate în momentul notării |
 | `weight_entries` | al fiecăruia | cântăririle, una pe zi |
 | `user_profiles` | al fiecăruia | ținte, obiectiv, rețete favorite, excluderi, „îmi place” |
-| `users` și `user_*` | — | conturile (ASP.NET Core Identity), plus bucătăria contului (`kitchen_id`), arhiva lui (`archive_kitchen_id`), dacă e cont de probă (`is_demo`) și când se șterge (`demo_expires_at`) |
-| `roles`, `user_roles` | — | rolurile (ASP.NET Core Identity): un rând `admin` în `roles`, iar în `user_roles` cine îl are |
+| `users` | — | conturile: numele, emailul, hash-ul parolei, blocarea, bucătăria contului (`kitchen_id`), arhiva lui (`archive_kitchen_id`), dacă e cont de probă (`is_demo`) și când se șterge (`demo_expires_at`) |
+| `roles`, `user_roles` | — | rolurile: un rând `admin` în `roles`, iar în `user_roles` cine îl are |
+| `spring_session`, `spring_session_attributes` | — | cine e logat, pe fiecare dispozitiv (Spring Session) |
+| `email_links` | — | linkurile trimise pe email, care n-au fost folosite: hash-ul tokenului, contul, scopul, data de expirare |
 | `food_reports` | — | greșelile raportate la alimentele din baza generală: alimentul, cine a raportat, mesajul (cel mult 500 de caractere), `resolved_at` când adminul apasă „Rezolvat” |
 | `ai_usage` | — | câte cereri AI a făcut un cont într-o zi UTC: cheia e perechea (`user_id`, `day`), plus `count` |
 
-`kitchens`, `kitchen_invites`, `roles`, `user_roles`, `food_reports` și `ai_usage` nu se sincronizează cu telefoanele: le citește și le scrie doar API-ul.
+Tabelele cu „—” nu se sincronizează cu telefoanele: le citește și le scrie doar API-ul. Coloanele din `users`, `roles` și `user_roles` sunt cele din pachetul de conturi al lui .NET, de unde vin și `user_claims`, `user_logins`, `user_tokens` și `role_claims`, nefolosite.
 
 ## De ce unele liste nu au tabel separat
 
@@ -121,16 +140,22 @@ select name, ingredients from recipe_variants;
  350 kcal | [{"Grams": 167, "FoodId": "2608…"}, {"Grams": 100, "FoodId": "8c1e…"}]
 ```
 
-În C#, coloana e o listă obișnuită:
+Cheile din JSON au literă mare, pentru că așa le-a scris vechiul API .NET, iar rândurile vechi sunt încă în bază.
 
-```csharp
-public List<VariantIngredient> Ingredients { get; set; } = [];
+În Java, coloana e o listă obișnuită, în `data/RecipeVariant.java`. `@JdbcTypeCode` spune că se salvează ca JSON:
+
+```java
+@JdbcTypeCode(SqlTypes.JSON)
+private List<StoredIngredient> ingredients = new ArrayList<>();
 ```
 
-În `AppDbContext.cs` scrie că lista se salvează ca JSON:
+`StoredIngredient` e un record care leagă fiecare câmp de cheia lui din bază:
 
-```csharp
-b.ComplexCollection(v => v.Ingredients, c => c.ToJson());
+```java
+public record StoredIngredient(
+        @JsonProperty("FoodId") UUID foodId,
+        @JsonProperty("Grams") double grams
+) {}
 ```
 
 **Criteriul**, cu două întrebări:
@@ -141,50 +166,49 @@ Dacă ambele răspunsuri sunt „nu”, lista stă în părinte. Câștigul: var
 
 Dacă la oricare răspunsul ar fi „da”, lista ar primi tabel separat, cu cheie străină spre părinte. Asta e regula de manual, pe care o vezi în majoritatea proiectelor.
 
-Listele de id-uri simple, de exemplu ingredientele din rețeta principală, sunt coloane `uuid[]`, adică vectori de id-uri. Postgres le are ca tip propriu, iar Npgsql le mapează direct pe `List<Guid>`.
+Listele de id-uri simple, de exemplu ingredientele din rețeta principală, sunt coloane `uuid[]`, adică vectori de id-uri. Postgres le are ca tip propriu, iar Hibernate le citește ca `List<UUID>`, cu `@JdbcTypeCode(SqlTypes.ARRAY)`.
 
 ## Secvența `sync_version`
 
 Secvența e un contor din Postgres care dă numere mereu crescătoare: `nextval('sync_version')` întoarce 41, apoi 42, apoi 43. Fiecare scriere ia un număr din ea și îl pune în coloana `version` a rândurilor scrise. Pe ea se bazează sincronizarea: fiecare telefon ține minte cel mai mare `version` primit și cere doar rândurile cu un număr mai mare.
 
-Fiecare tabel are un index pe `version`, pentru că telefonul cere mereu `where version > ...`.
+Fiecare tabel sincronizat are un index pe `version`, pentru că telefonul cere mereu `where version > ...`.
 
 ## Migrări care schimbă și date
 
-Unele migrări nu doar adaugă coloane, ci scriu și date, cu SQL. Exemplu: `AddFoodNameEn` adaugă `name_en` și o completează pentru cele 75 de alimente de start:
+O migrare poate scrie și date. `V3__admin_role.sql` adaugă rolul `admin`:
 
 ```sql
-UPDATE foods f
-SET name_en = v.name_en, version = nextval('sync_version'), updated_at = now()
-FROM (VALUES
-    ('Roșii', 'Tomatoes'),
-    ('Castravete', 'Cucumber'),
-    ...
+INSERT INTO roles (id, name, normalized_name)
+VALUES (gen_random_uuid(), 'admin', 'ADMIN')
+ON CONFLICT (normalized_name) DO NOTHING;
 ```
 
-Rândurile primesc și un `version` nou. Telefoanele cer doar `where version > cursor`. Fără `version` nou, rândurile schimbate de migrare n-ar mai ajunge niciodată la telefoane.
+`ON CONFLICT … DO NOTHING` înseamnă: dacă rolul există deja, nu face nimic.
 
-Alte migrări care scriu date:
-- `AddFoodReasonEn`: motivul notei glicemice în engleză, tot cu `version` nou;
-- `AddKitchens`: o bucătărie pentru fiecare cont, `kitchen_id` pe rețete, planuri și liste (cu `version` nou), favoritele mutate în cămară;
-- `AddKitchenOwner`: proprietarul fiecărei bucătării. Tabelul `kitchens` nu se sincronizează cu telefoanele, deci aici nu e nevoie de `version`;
-- `AddAccountsAndRoles`: adaugă `foods.kitchen_id`, `users.is_demo`, `users.demo_expires_at` și tabelele `food_reports` și `ai_usage`, apoi marchează toate conturile existente ca confirmate (`UPDATE users SET email_confirmed = true`). Alimentele existente rămân cu `kitchen_id` gol, deci în baza generală. Rândul `admin` din `roles` nu e în migrare: îl face API-ul la pornire (`AppRoles.EnsureAsync`).
+**Dacă migrarea schimbă rânduri dintr-un tabel sincronizat, le dă și un `version` nou.** Telefoanele cer doar `where version > cursor`. Fără `version` nou, rândurile schimbate n-ar mai ajunge niciodată la ele. De exemplu, dacă ai muta un aliment în altă categorie:
+
+```sql
+UPDATE foods
+SET category = 'berries', version = nextval('sync_version'), updated_at = now()
+WHERE name = 'Afine' AND kitchen_id IS NULL;
+```
 
 ## Adaugi un câmp, pas cu pas
 
-Exemplu: vrei să ții la aliment și zahărul (`SugarG`).
+Exemplu: vrei să ții la aliment și zahărul (`sugarG`).
 
-1. Adaugi proprietatea în `Data/Food.cs`: `public double? SugarG { get; set; }`.
-2. Generezi migrarea, din folderul `api/MacroMate.Api`:
-   ```bash
-   dotnet ef migrations add AddFoodSugar -o Data/Migrations
+1. Adaugi câmpul în `data/Food.java`: `private Double sugarG;`. E `Double`, nu `double`, pentru că alimentele existente nu-l au.
+2. Scrii migrarea, cu următorul număr liber, de exemplu `db/migration/V5__food_sugar.sql`:
+   ```sql
+   ALTER TABLE foods ADD COLUMN sugar_g double precision;
    ```
-   Caută în `Data/Migrations/…_AddFoodSugar.cs`: `AddColumn<double>(name: "sugar_g", table: "foods", …)`.
-3. Dacă are limite, adaugi regula în `Features/Sync/SyncRules.cs`.
-4. Regenerezi tipurile TypeScript, din `MacroMate/`:
+3. Îl adaugi în ce primește și trimite telefonul: `@Nullable Double sugarG` în `sync/rows/FoodRow.java`, apoi în `copy` și `toRow` din `sync/tables/FoodTable.java`. `copy` duce valoarea de la telefon în bază, `toRow`, din bază la telefon.
+4. Dacă are limite, adaugi regula în `validate`, tot în `FoodTable.java`.
+5. Regenerezi tipurile TypeScript, din `MacroMate/`, cu Docker pornit:
    ```bash
    pnpm --dir web gen:api
    ```
-5. Pui câmpul în formular: `web/src/lib/food-draft.ts` și `web/src/components/app/food-form.tsx`.
+6. Pui câmpul în formular: `web/src/lib/food-draft.ts` și `web/src/components/app/food-form.tsx`.
 
 La următoarea pornire, API-ul rulează singur migrarea, și pe laptop, și pe server.

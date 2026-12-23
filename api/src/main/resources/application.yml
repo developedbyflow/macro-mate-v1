@@ -1,0 +1,74 @@
+server:
+  port: ${PORT:5180}
+  # Caddy sits in front: take the visitor's address and https from its X-Forwarded-* headers.
+  forward-headers-strategy: native
+  tomcat:
+    # Read a too large upload to the end, otherwise the connection closes before the app gets the reason.
+    max-swallow-size: 32MB
+  servlet:
+    session:
+      cookie:
+        name: mm_session
+        http-only: true
+        same-site: lax
+        max-age: 90d
+
+spring:
+  application:
+    name: macromate-api
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER:macromate}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    # A database made by the old .NET API already has V1's tables: mark it as V1, then run V2 onwards.
+    baseline-on-migrate: true
+    baseline-version: 1
+  session:
+    timeout: 90d
+    jdbc:
+      initialize-schema: never
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+    always-use-message-format: true
+  mvc:
+    problemdetails:
+      enabled: true
+  threads:
+    virtual:
+      enabled: true
+
+rate-limits:
+  auth-per-minute: 10
+  demo-max-active: 200
+  # Every AI request costs money. Admins only have the first limit.
+  ai-per-ten-minutes: 30
+  ai-per-user-per-day: 20
+  ai-per-demo-per-day: 5
+  ai-total-per-day: 300
+
+deepseek:
+  # Without a key, the app says the AI isn't set up.
+  api-key: ${DEEPSEEK_API_KEY:}
+  base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+  model: ${DEEPSEEK_MODEL:deepseek-flash}
+
+email:
+  # Without a Resend key, emails are only written in the log.
+  resend-api-key: ${RESEND_API_KEY:}
+  from: ${EMAIL_FROM:}
+  # Where the app runs, for the links in emails. Without it, sign-up is refused.
+  public-url: ${PUBLIC_URL:}
+
+storage:
+  path: ${STORAGE_PATH:/data}
+
+open-food-facts:
+  # They ask every app to say who it is.
+  user-agent: ${OPEN_FOOD_FACTS_USER_AGENT:MacroMate/1.0 (personal app)}

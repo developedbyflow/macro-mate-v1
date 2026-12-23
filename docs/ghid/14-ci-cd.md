@@ -8,7 +8,7 @@ Programul ăsta e **GitHub Actions**. Pașii lui sunt scriși în `.github/workf
 
 ```mermaid
 flowchart LR
-  P[git push pe main] --> A[job api: dotnet test]
+  P[git push pe main] --> A[job api: mvn test]
   P --> W[job web: lint, test, build]
   A --> D{amândouă verzi?}
   W --> D
@@ -22,7 +22,7 @@ flowchart LR
 
 | Job | Ce face | Când |
 |---|---|---|
-| `api` | pornește un Postgres 18 lângă el și rulează `dotnet test api` | la orice push și la orice pull request spre `main` |
+| `api` | instalează Java 25 și rulează `mvn test`; testele își pornesc singure câte un Postgres 18 | la orice push și la orice pull request spre `main` |
 | `web` | `pnpm install`, `pnpm lint`, `pnpm test`, `pnpm build` (cu `tsc -b`) | la fel |
 | `deploy` | intră pe server cu SSH și rulează `deploy/deploy.sh` | doar pe `main`, doar dacă `api` și `web` au trecut |
 
@@ -40,7 +40,7 @@ docker compose -f compose.prod.yaml up -d --build --remove-orphans
 
 1. Aduce de pe GitHub commit-urile noi.
 2. Trece exact pe commit-ul care a trecut testele. GitHub îi trimite id-ul lui, cele 40 de caractere din `git log`. Dacă între timp ai mai dat un push, fiecare deploy pune commit-ul lui, în ordine.
-3. Reconstruiește imaginile și reface containerele care s-au schimbat. Migrările bazei rulează singure la pornirea API-ului.
+3. Reconstruiește imaginile și reface containerele care s-au schimbat. Migrările bazei (Flyway) rulează singure la pornirea API-ului.
 4. Întreabă API-ul `/api/health`, din containerul `web`, de cel mult 30 de ori, la 2 secunde. Dacă răspunde, șterge imaginile vechi și iese cu succes. Dacă nu, afișează ultimele 50 de rânduri din logurile API-ului și iese cu eroare, iar job-ul din GitHub devine roșu.
 
 După `deploy.sh`, GitHub mai verifică o dată `https://macromate.developedbyflow.com/api/health`, de pe internet.
@@ -160,7 +160,7 @@ Toate comenzile sunt pe **laptop**, în afară de cea marcată „pe server”.
 
 | Simptom | Te uiți la | Ce faci |
 |---|---|---|
-| X roșu la `API tests` sau `Web lint, tests and build` | logul job-ului, în Actions | repari testul pe laptop, rulezi `dotnet test api` și `pnpm --dir web test`, dai push din nou. Pe server nu s-a schimbat nimic |
+| X roșu la `API tests` sau `Web lint, tests and build` | logul job-ului, în Actions | repari testul pe laptop, rulezi testele din [README](../../README.md), dai push din nou. Pe server nu s-a schimbat nimic |
 | `Permission denied (publickey)` la deploy | rândul din `authorized_keys` de pe server, secretul `DEPLOY_SSH_KEY` | repeți pașii 1, 2 și 6 cu o cheie nouă |
 | `Host key verification failed` | secretul `DEPLOY_KNOWN_HOSTS` | apare după o reinstalare a serverului: rulezi iar comanda cu `ssh-keyscan` din pasul 6 |
 | `The API did not answer /api/health` | ultimele rânduri din logul job-ului (sunt logurile API-ului) | des: o migrare care pică. Repari, dai push; sau revii la commit-ul vechi, mai jos |

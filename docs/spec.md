@@ -43,10 +43,10 @@ flowchart LR
 | UI | shadcn/ui (pe Tailwind) | Florin |
 | PWA | vite-plugin-pwa (instalare pe telefon, merge offline) | propus |
 | Scanner | bibliotecă zxing (citește coduri de bare și QR, merge și pe iPhone) | propus |
-| API | ASP.NET Core (.NET 10), Minimal API, în C# | Florin |
+| API | Java 25, Spring Boot 4.1 (întâi a fost în .NET 10) | Florin |
 | Bază de date | PostgreSQL | Florin |
-| Acces la bază din cod | EF Core, cu providerul Npgsql pentru Postgres | propus |
-| Login | ASP.NET Core Identity (pachetul de user management din .NET), cu cookie | propus |
+| Acces la bază din cod | Hibernate (JPA); tabelele le face Flyway, din fișiere SQL | propus |
+| Login | Spring Security, cu cookie; sesiunile stau în Postgres (Spring Session) | propus |
 | Tipurile din frontend | generate automat din descrierea OpenAPI a API-ului (openapi-typescript) | propus |
 | Server | un VPS (OVH VPS-1, Varșovia), cu Docker Compose: API + Postgres + Caddy | Florin (VPS), propus (restul) |
 | HTTPS și frontend | Caddy: pune singur certificatul HTTPS, servește fișierele frontend-ului și trimite `/api` la API. Totul pe același domeniu, deci fără CORS | propus |
@@ -121,7 +121,7 @@ Reguli pentru toate tabelele sincronizate:
 | `journal_entries` | al fiecăruia | ziua, masa, ce s-a mâncat, cantitatea și valorile copiate în momentul notării |
 | `user_profiles` | al fiecăruia | datele din calculator, țintele, obiectivul, excluderile, „îmi place” |
 | `weight_entries` | al fiecăruia | ziua și greutatea; o cântărire pe zi |
-| `users`, `roles`, `user_*` | — | tabelele de login ale ASP.NET Core Identity; `user_roles` ține cine e admin; `users` are și `is_demo`, `demo_expires_at` |
+| `users`, `roles`, `user_*` | — | tabelele de login, cu forma din ASP.NET Core Identity; `user_roles` ține cine e admin; `users` are și `is_demo`, `demo_expires_at` |
 | `food_reports` | — | greșelile raportate la alimentele din baza generală, cu `resolved_at` |
 | `ai_usage` | — | câte cereri AI a făcut fiecare cont într-o zi UTC |
 
@@ -281,7 +281,7 @@ Adăugat tot pe 2026-10-04, după primul test: versiunea de desktop, notele A–
 
 Adăugat apoi, tot pe 2026-10-04:
 - **Bucătăria comună** ([bucataria.md](bucataria.md)): cămara în locul favoritelor; invitație prin link (`/invite/<token>`, o dată, 7 zile), cu cont nou sau cu „Aduci și ce ai tu?” (Da = aduci tot, Nu = arhivă); plecarea cu o copie a tot; arhiva adusă înapoi din Profil; proprietarul (`kitchens.owner_id`), singurul care scoate membri, iar la plecarea lui rolul trece la un membru rămas. Alimentele din baza generală rămân ale tuturor conturilor; cele adăugate de membri sunt ale bucătăriei (vezi mai jos).
-- **Română și engleză**: aplicația (react-i18next, limba din browser, comutator în Profil și pe login), mesajele API-ului (`Accept-Language`, `Messages.resx`), numele alimentelor și motivul notei glicemice în ambele limbi (`foods.name_en`, `foods.grades_reason_en`), răspunsurile DeepSeek în limba cererii.
+- **Română și engleză**: aplicația (react-i18next, limba din browser, comutator în Profil și pe login), mesajele API-ului (`Accept-Language`, `messages.properties`), numele alimentelor și motivul notei glicemice în ambele limbi (`foods.name_en`, `foods.grades_reason_en`), răspunsurile DeepSeek în limba cererii.
 - **Contul tău**, în Profil: nume, email cu link de confirmare pe adresa nouă, parolă cu parola actuală. „Am uitat parola” cu link pe email, valabil 2 ore. Emailurile pleacă prin Resend.
 - **Limitarea cererilor**: 10 pe minut de la o adresă IP la login, cont și invitații; 30 la 10 minute pe cont la AI (fără verificarea stării AI-ului); peste limită, 429 cu `Retry-After` și mesajul „Încearcă din nou peste N min.”.
 - **Scanarea farfuriei**: poză → DeepSeek recunoaște alimentele din bază și gramele (în starea din bază: orez uscat, carne crudă) și estimează ce nu e în bază → verifici → intră în jurnal; cele estimate fără `foodId`, marcate „estimat”.
@@ -291,7 +291,7 @@ Adăugat apoi, tot pe 2026-10-04:
 - **Țintele în Profil**: procentul din calorii lângă proteine, carbohidrați și grăsimi, plus comutatorul „Macro în: grame / procente” (se salvează tot în grame).
 - **Conturi și roluri** ([ghid/15-conturi-si-roluri.md](ghid/15-conturi-si-roluri.md)):
   - contul nou din pagina de login (`/register`), cu email de confirmare prin Resend (link `/confirm-account`, 2 ore), retrimiterea emailului și 403 la login până la confirmare; conturile vechi, cele din invitație și cele din `create-user` sunt confirmate direct;
-  - rolul `admin` (roluri ASP.NET Core Identity), dat din pagina Administrare sau cu `set-role` pe server; pe laptop, primul cont de test e admin;
+  - rolul `admin` (tabelul `user_roles`), dat din pagina Administrare sau cu `set-role` pe server; pe laptop, primul cont de test e admin;
   - `foods.kitchen_id`: alimentele adăugate de utilizatori rămân în bucătăria lor; baza generală o modifică doar adminii; la plecarea din bucătărie, alimentele ei se copiază și tot ce arăta spre ele arată spre copii; AI-ul vede doar baza generală și bucătăria ta; lista de conturi din sincronizare are doar membrii bucătăriei;
   - pagina Administrare: Cerere („Pune în bază” face o copie în baza generală), Rapoarte, Utilizatori;
   - „Raportează o greșeală” la alimentele din baza generală;

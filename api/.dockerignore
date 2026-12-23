@@ -1,4 +1,3 @@
-**/bin
-**/obj
-**/storage
-MacroMate.Api.Tests
+target
+storage
+.env

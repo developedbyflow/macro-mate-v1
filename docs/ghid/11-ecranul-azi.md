@@ -77,7 +77,7 @@ La scanarea farfuriei, alimentele recunoscute în bază intră cu `foodId`. Cele
 
 Sub mese e butonul **„Ziua e completă”**. Îl apeși după ce ai notat tot ce ai mâncat.
 
-1. Aplicația scrie în planul tău de zi (`dayPlans`) ora de acum, în `completedAt`. Pe server, coloana e `day_plans.completed_at`, adăugată de migrarea `AddDayCompleted`.
+1. Aplicația scrie în planul tău de zi (`dayPlans`) ora de acum, în `completedAt`. Pe server, coloana e `day_plans.completed_at`.
 2. Lângă dată apare o bifă.
 3. Cardul arată: „Dacă fiecare zi ar fi ca asta, în 4 săptămâni ai avea **83,0 kg** (−2,0 kg).”
 4. **„Redeschide ziua”** șterge `completedAt`.

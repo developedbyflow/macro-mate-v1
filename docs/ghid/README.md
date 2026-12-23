@@ -7,7 +7,7 @@ Ghidul te trece prin aplicație: ce piese are, cum circulă datele și unde e co
 | 1 | [Harta aplicației](01-harta.md) | Piesele, al cui e fiecare lucru, unde schimbi ce |
 | 2 | [Pornirea pe laptop](02-pornire-locala.md) | `dev.sh`, cheia DeepSeek, emailurile în consolă, două conturi pe același laptop |
 | 3 | [Drumul unei modificări](03-drumul-unei-modificari.md) | O bifă pusă în telefon, până în Postgres și până la telefonul ei |
-| 4 | [Baza de date](04-baza-de-date.md) | Tabelele, cum ies din clasele C#, de ce unele liste stau în `jsonb`, migrări care scriu date |
+| 4 | [Baza de date](04-baza-de-date.md) | Tabelele, cum ies din migrările SQL, de ce unele liste stau în `jsonb`, migrări care scriu date |
 | 5 | [Login și securitate](05-login-si-securitate.md) | Cookie-ul, cine vede ce, limitarea cererilor, ce validează serverul |
 | 6 | [Alimente, scanare și AI](06-alimente-scanare-ai.md) | Codul de bare, Open Food Facts, DeepSeek, scanarea farfuriei |
 | 7 | [Calculele](07-calcule.md) | Valori, note, alternative, ținte, ziua completă, lista de cumpărături, cu numere reale |

@@ -1,0 +1,2468 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "OpenAPI definition",
+    "version" : "v0"
+  },
+  "paths" : {
+    "/api/photos/{id}" : {
+      "get" : {
+        "tags" : [ "photo-controller" ],
+        "operationId" : "download",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "photo-controller" ],
+        "operationId" : "upload",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/auth/me/name" : {
+      "put" : {
+        "tags" : [ "account-controller" ],
+        "operationId" : "changeName",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AccountRequestsChangeName"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{userId}/role" : {
+      "put" : {
+        "tags" : [ "admin-controller" ],
+        "operationId" : "setRole_1",
+        "parameters" : [ {
+          "name" : "userId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetRoleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUser"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sync" : {
+      "get" : {
+        "tags" : [ "sync-controller" ],
+        "operationId" : "pull",
+        "parameters" : [ {
+          "name" : "since",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SyncPullResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "sync-controller" ],
+        "operationId" : "push",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SyncPushRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SyncPushResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kitchen/members/{memberId}/remove" : {
+      "post" : {
+        "tags" : [ "kitchen-controller" ],
+        "operationId" : "removeMember",
+        "parameters" : [ {
+          "name" : "memberId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/KitchenInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kitchen/leave" : {
+      "post" : {
+        "tags" : [ "kitchen-controller" ],
+        "operationId" : "leave",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeaveResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kitchen/invites" : {
+      "post" : {
+        "tags" : [ "kitchen-controller" ],
+        "operationId" : "invite",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InviteCreated"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kitchen/archive/restore" : {
+      "post" : {
+        "tags" : [ "kitchen-controller" ],
+        "operationId" : "restoreArchive",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/KitchenInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invites/{token}/register" : {
+      "post" : {
+        "tags" : [ "invite-controller" ],
+        "operationId" : "register",
+        "parameters" : [ {
+          "name" : "token",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invites/{token}/accept" : {
+      "post" : {
+        "tags" : [ "invite-controller" ],
+        "operationId" : "accept",
+        "parameters" : [ {
+          "name" : "token",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AcceptInviteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/KitchenInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/foods/{foodId}/reports" : {
+      "post" : {
+        "tags" : [ "food-report-controller" ],
+        "operationId" : "report",
+        "parameters" : [ {
+          "name" : "foodId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FoodReportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/auth/reset-password" : {
+      "post" : {
+        "tags" : [ "account-controller" ],
+        "operationId" : "resetPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AccountRequestsResetPassword"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/auth/resend-confirmation" : {
+      "post" : {
+        "tags" : [ "signup-controller" ],
+        "operationId" : "resendConfirmation",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AccountRequestsResendConfirmation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/auth/register" : {
+      "post" : {
+        "tags" : [ "signup-controller" ],
+        "operationId" : "register_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AccountRequestsSignUp"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        }
+      }
+    },
+    "/api/auth/me/password" : {
+      "post" : {
+        "tags" : [ "account-controller" ],
+        "operationId" : "changePassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AccountRequestsChangePassword"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/auth/me/email" : {
+      "post" : {
+        "tags" : [ "account-controller" ],
+        "operationId" : "changeEmail",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AccountRequestsChangeEmail"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        }
+      }
+    },
+    "/api/auth/me/delete" : {
+      "post" : {
+        "tags" : [ "account-controller" ],
+        "operationId" : "deleteAccount",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AccountRequestsDeleteAccount"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/auth/logout" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "logout",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/auth/login" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/forgot-password" : {
+      "post" : {
+        "tags" : [ "account-controller" ],
+        "operationId" : "forgotPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AccountRequestsForgotPassword"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/auth/demo" : {
+      "post" : {
+        "tags" : [ "signup-controller" ],
+        "operationId" : "demo",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/confirm-email" : {
+      "post" : {
+        "tags" : [ "account-controller" ],
+        "operationId" : "confirmEmail",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AccountRequestsConfirmEmail"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/confirm-account" : {
+      "post" : {
+        "tags" : [ "signup-controller" ],
+        "operationId" : "confirmAccount",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AccountRequestsConfirmAccount"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/recipes/generate" : {
+      "post" : {
+        "tags" : [ "ai-controller" ],
+        "operationId" : "generateRecipe",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecipeGenerateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecipeDraft"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/meals/scan" : {
+      "post" : {
+        "tags" : [ "ai-controller" ],
+        "operationId" : "scanMeal",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MealScanRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MealScanResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/foods/enrich" : {
+      "post" : {
+        "tags" : [ "ai-controller" ],
+        "operationId" : "enrichFood",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FoodEnrichRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FoodEnrichResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/{reportId}/resolve" : {
+      "post" : {
+        "tags" : [ "admin-controller" ],
+        "operationId" : "resolve",
+        "parameters" : [ {
+          "name" : "reportId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/admin/food-demand/{foodId}/promote" : {
+      "post" : {
+        "tags" : [ "admin-controller" ],
+        "operationId" : "promote",
+        "parameters" : [ {
+          "name" : "foodId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PromotedFood"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kitchen" : {
+      "get" : {
+        "tags" : [ "kitchen-controller" ],
+        "operationId" : "get",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/KitchenInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invites/{token}" : {
+      "get" : {
+        "tags" : [ "invite-controller" ],
+        "operationId" : "describe",
+        "parameters" : [ {
+          "name" : "token",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InviteInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health" : {
+      "get" : {
+        "tags" : [ "health-controller" ],
+        "operationId" : "health",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HealthControllerHealth"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/barcode/{code}" : {
+      "get" : {
+        "tags" : [ "barcode-controller" ],
+        "operationId" : "find",
+        "parameters" : [ {
+          "name" : "code",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BarcodeProduct"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me" : {
+      "get" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/status" : {
+      "get" : {
+        "tags" : [ "ai-controller" ],
+        "operationId" : "status",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AiStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users" : {
+      "get" : {
+        "tags" : [ "admin-controller" ],
+        "operationId" : "users",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminUser"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports" : {
+      "get" : {
+        "tags" : [ "admin-controller" ],
+        "operationId" : "reports",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OpenReport"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/food-demand" : {
+      "get" : {
+        "tags" : [ "admin-controller" ],
+        "operationId" : "foodDemand",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FoodDemand"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "ArchiveSummary" : {
+        "properties" : {
+          "foods" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "recipes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "mealPlans" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "shoppingLists" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "pantryItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "foods", "mealPlans", "pantryItems", "recipes", "shoppingLists" ]
+      },
+      "KitchenInfo" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ownerId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "members" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/KitchenInfoMember"
+            }
+          },
+          "archive" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ArchiveSummary"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "archive", "id", "members", "ownerId" ]
+      },
+      "KitchenInfoMember" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "displayName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "id" ]
+      },
+      "AccountRequestsChangeName" : {
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName" ]
+      },
+      "MeResponse" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "isAdmin" : {
+            "type" : "boolean"
+          },
+          "isDemo" : {
+            "type" : "boolean"
+          },
+          "demoExpiresAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "demoExpiresAt", "displayName", "email", "id", "isAdmin", "isDemo" ]
+      },
+      "SetRoleRequest" : {
+        "properties" : {
+          "admin" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "admin" ]
+      },
+      "AdminUser" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "isAdmin" : {
+            "type" : "boolean"
+          },
+          "emailConfirmed" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "displayName", "email", "emailConfirmed", "id", "isAdmin" ]
+      },
+      "JsonNode" : { },
+      "SyncChange" : {
+        "properties" : {
+          "table" : {
+            "type" : "string"
+          },
+          "op" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/JsonNode"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "data", "id", "op", "table" ]
+      },
+      "SyncPushRequest" : {
+        "properties" : {
+          "changes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SyncChange"
+            }
+          }
+        },
+        "required" : [ "changes" ]
+      },
+      "SyncPushResponse" : {
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "rejected" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SyncPushResponseRejected"
+            }
+          }
+        },
+        "required" : [ "rejected", "version" ]
+      },
+      "SyncPushResponseRejected" : {
+        "properties" : {
+          "table" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "reason", "table" ]
+      },
+      "LeaveResult" : {
+        "properties" : {
+          "hasArchive" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "hasArchive" ]
+      },
+      "InviteCreated" : {
+        "properties" : {
+          "token" : {
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "expiresAt", "token" ]
+      },
+      "RegisterRequest" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "email", "password" ]
+      },
+      "AcceptInviteRequest" : {
+        "properties" : {
+          "bringMine" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "bringMine" ]
+      },
+      "FoodReportRequest" : {
+        "properties" : {
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "message" ]
+      },
+      "AccountRequestsResetPassword" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "token" : {
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "password", "token" ]
+      },
+      "AccountRequestsResendConfirmation" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "email" ]
+      },
+      "AccountRequestsSignUp" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "email", "password" ]
+      },
+      "AccountRequestsChangePassword" : {
+        "properties" : {
+          "currentPassword" : {
+            "type" : "string"
+          },
+          "newPassword" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "currentPassword", "newPassword" ]
+      },
+      "AccountRequestsChangeEmail" : {
+        "properties" : {
+          "newEmail" : {
+            "type" : "string"
+          },
+          "currentPassword" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "currentPassword", "newEmail" ]
+      },
+      "AccountRequestsDeleteAccount" : {
+        "properties" : {
+          "password" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "password" ]
+      },
+      "LoginRequest" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "password" ]
+      },
+      "AccountRequestsForgotPassword" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "email" ]
+      },
+      "AccountRequestsConfirmEmail" : {
+        "properties" : {
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "token" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "token", "userId" ]
+      },
+      "AccountRequestsConfirmAccount" : {
+        "properties" : {
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "token" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "token", "userId" ]
+      },
+      "RecipeGenerateRequest" : {
+        "properties" : {
+          "prompt" : {
+            "type" : "string"
+          },
+          "maxKcalPerServing" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "remaining" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/RecipeGenerateRequestMacroBudget"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "maxKcalPerServing", "prompt", "remaining" ]
+      },
+      "RecipeGenerateRequestMacroBudget" : {
+        "properties" : {
+          "kcal" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "proteinG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "carbsG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "fatG" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "carbsG", "fatG", "kcal", "proteinG" ]
+      },
+      "RecipeDraft" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "instructions" : {
+            "type" : "string"
+          },
+          "prepTimeMin" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "difficulty" : {
+            "type" : "string"
+          },
+          "servings" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ingredients" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RecipeDraftIngredient"
+            }
+          },
+          "missing" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RecipeDraftMissing"
+            }
+          }
+        },
+        "required" : [ "difficulty", "ingredients", "instructions", "missing", "name", "prepTimeMin", "servings" ]
+      },
+      "RecipeDraftIngredient" : {
+        "properties" : {
+          "foodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "grams" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "foodId", "grams" ]
+      },
+      "RecipeDraftMissing" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "grams" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "grams", "name" ]
+      },
+      "MealScanRequest" : {
+        "properties" : {
+          "imageDataUrl" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "imageDataUrl" ]
+      },
+      "MealScanResult" : {
+        "properties" : {
+          "foods" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MealScanResultKnown"
+            }
+          },
+          "estimated" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MealScanResultEstimated"
+            }
+          },
+          "note" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "estimated", "foods", "note" ]
+      },
+      "MealScanResultEstimated" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "grams" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "kcal" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "proteinG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "carbsG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "fatG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "fiberG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "sodiumMg" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "carbsG", "fatG", "fiberG", "grams", "kcal", "name", "proteinG", "sodiumMg" ]
+      },
+      "MealScanResultKnown" : {
+        "properties" : {
+          "foodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "grams" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "servedGrams" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "foodId", "grams", "servedGrams" ]
+      },
+      "FoodEnrichRequest" : {
+        "properties" : {
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "nameEn" : {
+            "type" : [ "string", "null" ]
+          },
+          "brand" : {
+            "type" : [ "string", "null" ]
+          },
+          "values" : {
+            "$ref" : "#/components/schemas/NutritionValues"
+          },
+          "labelImageDataUrl" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "brand", "labelImageDataUrl", "name", "nameEn", "values" ]
+      },
+      "NutritionValues" : {
+        "properties" : {
+          "kcal" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "proteinG" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "carbsG" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "fatG" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "fiberG" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "sodiumMg" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        },
+        "required" : [ "carbsG", "fatG", "fiberG", "kcal", "proteinG", "sodiumMg" ]
+      },
+      "FoodEnrichResponse" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "nameEn" : {
+            "type" : "string"
+          },
+          "kcal" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "proteinG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "carbsG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "fatG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "fiberG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "sodiumMg" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "estimatedFields" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "glycemicGrade" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "reasonEn" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "carbsG", "category", "estimatedFields", "fatG", "fiberG", "glycemicGrade", "kcal", "name", "nameEn", "proteinG", "reason", "reasonEn", "sodiumMg" ]
+      },
+      "PromotedFood" : {
+        "properties" : {
+          "foodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "foodId" ]
+      },
+      "DayPlanRow" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "mealPlanId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "completedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "completedAt", "createdAt", "date", "deletedAt", "id", "mealPlanId", "updatedAt", "userId", "version" ]
+      },
+      "FoodRow" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nameEn" : {
+            "type" : [ "string", "null" ]
+          },
+          "brand" : {
+            "type" : [ "string", "null" ]
+          },
+          "barcode" : {
+            "type" : [ "string", "null" ]
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "kcal" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "proteinG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "carbsG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "fatG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "fiberG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "sodiumMg" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "unitWeightG" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "glycemicGrade" : {
+            "type" : [ "string", "null" ]
+          },
+          "gradesReason" : {
+            "type" : [ "string", "null" ]
+          },
+          "gradesReasonEn" : {
+            "type" : [ "string", "null" ]
+          },
+          "estimatedFields" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "photoId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "createdBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kitchenId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "barcode", "brand", "carbsG", "category", "createdAt", "createdBy", "deletedAt", "estimatedFields", "fatG", "fiberG", "glycemicGrade", "gradesReason", "gradesReasonEn", "id", "kcal", "kitchenId", "name", "nameEn", "photoId", "proteinG", "sodiumMg", "source", "unitWeightG", "updatedAt", "version" ]
+      },
+      "JournalEntryRow" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "mealLabel" : {
+            "type" : "string"
+          },
+          "mealItemId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "variantId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "servings" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "foodId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "grams" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "kcal" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "proteinG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "carbsG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "fatG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "fiberG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "sodiumMg" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "carbsG", "createdAt", "date", "deletedAt", "fatG", "fiberG", "foodId", "grams", "id", "kcal", "kind", "mealItemId", "mealLabel", "name", "proteinG", "servings", "sodiumMg", "updatedAt", "userId", "variantId", "version" ]
+      },
+      "MealPlanRow" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "meals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MealPlanRowMeal"
+            }
+          },
+          "createdBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kitchenId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "createdAt", "createdBy", "deletedAt", "id", "kitchenId", "meals", "name", "updatedAt", "version" ]
+      },
+      "MealPlanRowItem" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "variantId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "servings" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "foodId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "grams" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        },
+        "required" : [ "foodId", "grams", "id", "kind", "servings", "variantId" ]
+      },
+      "MealPlanRowMeal" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MealPlanRowItem"
+            }
+          }
+        },
+        "required" : [ "id", "items", "label" ]
+      },
+      "PantryItemRow" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "foodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kitchenId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "createdAt", "createdBy", "deletedAt", "foodId", "id", "kitchenId", "updatedAt", "version" ]
+      },
+      "RecipeRow" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "instructions" : {
+            "type" : "string"
+          },
+          "prepTimeMin" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "difficulty" : {
+            "type" : "string"
+          },
+          "photoId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "ingredientFoodIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "createdBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kitchenId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "createdAt", "createdBy", "deletedAt", "difficulty", "id", "ingredientFoodIds", "instructions", "kitchenId", "name", "photoId", "prepTimeMin", "updatedAt", "version" ]
+      },
+      "RecipeVariantRow" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recipeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "servings" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ingredients" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RecipeVariantRowIngredient"
+            }
+          },
+          "createdBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kitchenId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "createdAt", "createdBy", "deletedAt", "id", "ingredients", "kitchenId", "name", "recipeId", "servings", "updatedAt", "version" ]
+      },
+      "RecipeVariantRowIngredient" : {
+        "properties" : {
+          "foodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "grams" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "foodId", "grams" ]
+      },
+      "ShoppingListRow" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "plans" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ShoppingListRowListPlan"
+            }
+          },
+          "checkedKeys" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "createdBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kitchenId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "checkedKeys", "createdAt", "createdBy", "deletedAt", "id", "kitchenId", "name", "plans", "updatedAt", "version" ]
+      },
+      "ShoppingListRowListPlan" : {
+        "properties" : {
+          "mealPlanId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "days" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "days", "mealPlanId" ]
+      },
+      "SyncPullResponse" : {
+        "properties" : {
+          "cursor" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "kitchenId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "users" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SyncPullResponseMember"
+            }
+          },
+          "foods" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FoodRow"
+            }
+          },
+          "recipes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RecipeRow"
+            }
+          },
+          "recipeVariants" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RecipeVariantRow"
+            }
+          },
+          "mealPlans" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MealPlanRow"
+            }
+          },
+          "shoppingLists" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ShoppingListRow"
+            }
+          },
+          "pantryItems" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PantryItemRow"
+            }
+          },
+          "dayPlans" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DayPlanRow"
+            }
+          },
+          "journalEntries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/JournalEntryRow"
+            }
+          },
+          "userProfiles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UserProfileRow"
+            }
+          },
+          "weightEntries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WeightEntryRow"
+            }
+          }
+        },
+        "required" : [ "cursor", "dayPlans", "foods", "journalEntries", "kitchenId", "mealPlans", "pantryItems", "recipeVariants", "recipes", "shoppingLists", "userProfiles", "users", "weightEntries" ]
+      },
+      "SyncPullResponseMember" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "displayName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "id" ]
+      },
+      "UserProfileRow" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sex" : {
+            "type" : [ "string", "null" ]
+          },
+          "birthYear" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "heightCm" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "weightKg" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "activityLevel" : {
+            "type" : [ "string", "null" ]
+          },
+          "goal" : {
+            "type" : [ "string", "null" ]
+          },
+          "goalWeightKg" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "weeklyRateKg" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "goalStartWeightKg" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "goalStartDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "targetKcal" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "targetProteinG" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "targetCarbsG" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "targetFatG" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "targetFiberG" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "targetSodiumMg" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "favoriteRecipeIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "excludedFoodIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "excludedCategories" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "excludedRecipeIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "likedFoodIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "activityLevel", "birthYear", "createdAt", "deletedAt", "excludedCategories", "excludedFoodIds", "excludedRecipeIds", "favoriteRecipeIds", "goal", "goalStartDate", "goalStartWeightKg", "goalWeightKg", "heightCm", "id", "likedFoodIds", "sex", "targetCarbsG", "targetFatG", "targetFiberG", "targetKcal", "targetProteinG", "targetSodiumMg", "updatedAt", "userId", "version", "weeklyRateKg", "weightKg" ]
+      },
+      "WeightEntryRow" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "weightKg" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "createdAt", "date", "deletedAt", "id", "updatedAt", "userId", "version", "weightKg" ]
+      },
+      "InviteInfo" : {
+        "properties" : {
+          "members" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "expiresAt", "members" ]
+      },
+      "HealthControllerHealth" : {
+        "properties" : {
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "BarcodeProduct" : {
+        "properties" : {
+          "barcode" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "brand" : {
+            "type" : [ "string", "null" ]
+          },
+          "values" : {
+            "$ref" : "#/components/schemas/NutritionValues"
+          }
+        },
+        "required" : [ "barcode", "brand", "name", "values" ]
+      },
+      "AiStatus" : {
+        "properties" : {
+          "configured" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "configured" ]
+      },
+      "OpenReport" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "foodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "foodName" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "reporterName" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "createdAt", "foodId", "foodName", "id", "message", "reporterName" ]
+      },
+      "FoodDemand" : {
+        "properties" : {
+          "foodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nameEn" : {
+            "type" : [ "string", "null" ]
+          },
+          "brand" : {
+            "type" : [ "string", "null" ]
+          },
+          "barcode" : {
+            "type" : [ "string", "null" ]
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "kitchens" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "inBase" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "barcode", "brand", "category", "foodId", "inBase", "kitchens", "name", "nameEn" ]
+      }
+    }
+  }
+}

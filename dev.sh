@@ -12,5 +12,6 @@ cleanup() {
 }
 trap cleanup EXIT
 
-dotnet run --project api/MacroMate.Api &
+export JAVA_HOME="$(/usr/libexec/java_home -v 25)"
+mvn -q -f api/pom.xml spring-boot:run -Dspring-boot.run.profiles=dev &
 pnpm --dir web dev

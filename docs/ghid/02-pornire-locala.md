@@ -5,13 +5,17 @@ Pe laptop rulează aceleași trei piese ca pe server, dar fiecare pornită de ti
 ```mermaid
 flowchart LR
   B[Browser :5173] --> V[Vite :5173]
-  V -->|/api| API[dotnet run :5180]
+  V -->|/api| API[API Java :5180]
   API --> PG[(Postgres în Docker :5491)]
 ```
 
 - **Vite** e serverul de dezvoltare al frontend-ului. Dă fișierele aplicației și reîncarcă pagina când salvezi un fișier. Cererile care încep cu `/api` le trimite mai departe la API. Așa, și pe laptop totul pare că vine de pe același domeniu, exact ca în producție, unde face asta Caddy.
-- **`dotnet run`** pornește API-ul.
+- **API-ul** rulează prin **Maven** (`mvn`), programul care descarcă bibliotecile Java, compilează codul și îl pornește.
 - **Postgres** rulează într-un container Docker, ca să nu-l instalezi pe Mac.
+
+## Ce îți trebuie
+
+Docker, JDK 25 (pachetul cu care se compilează și se rulează Java), Maven, Node 22 și pnpm.
 
 ## Pornirea dintr-o comandă
 
@@ -21,7 +25,7 @@ Din folderul `MacroMate/`:
 ./dev.sh
 ```
 
-Caută: `Now listening on: http://localhost:5180` (API-ul) și `Local: http://localhost:5173/` (Vite). `dev.sh` pornește Postgres și așteaptă să fie gata, apoi pornește API-ul și Vite. `Ctrl+C` le oprește pe toate trei.
+Caută: `Tomcat started on port 5180` (API-ul) și `Local: http://localhost:5173/` (Vite). `dev.sh` pornește Postgres și așteaptă să fie gata, apoi pornește API-ul și Vite. `Ctrl+C` le oprește pe toate trei.
 
 ## Pornirea pe rând
 
@@ -36,13 +40,15 @@ Caută: `Container macromate-db-1 Healthy` sau `Started`. Postgres ascultă acum
 Pornești API-ul:
 
 ```bash
-dotnet run --project api/MacroMate.Api
+JAVA_HOME=$(/usr/libexec/java_home -v 25) mvn -f api/pom.xml spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-Caută: `Now listening on: http://localhost:5180`. La prima pornire, API-ul face singur trei lucruri:
-1. creează tabelele, rulând migrările din `Data/Migrations`;
-2. creează două conturi de test, din `appsettings.Development.json`, la `DevSeed`, fiecare cu bucătăria lui. Primul (Florin) primește rolul de admin, al doilea e utilizator obișnuit;
-3. adaugă cele 75 de alimente din `Seed/foods.json`.
+`JAVA_HOME` îi spune lui Maven ce versiune de Java să folosească. `profiles=dev` alege **profilul** `dev`: Spring citește `application.yml`, apoi și `application-dev.yml`, cu setările pentru laptop.
+
+Caută: `Tomcat started on port 5180`, apoi `Started MacroMateApplication`. La prima pornire, API-ul face singur trei lucruri:
+1. creează tabelele, rulând migrările din `api/src/main/resources/db/migration`;
+2. creează două conturi de test, din `application-dev.yml`, la `dev-seed`, fiecare cu bucătăria lui. Primul (Florin) primește rolul de admin, al doilea e utilizator obișnuit;
+3. adaugă cele 75 de alimente din `seed/foods.json`.
 
 Instalezi pachetele frontend-ului, o singură dată:
 
@@ -56,29 +62,28 @@ Pornești frontend-ul:
 pnpm --dir web dev
 ```
 
-Caută: `Local: http://localhost:5173/`. Deschizi adresa și intri cu un cont de test. Email-ul și parola sunt în `api/MacroMate.Api/appsettings.Development.json`.
+Caută: `Local: http://localhost:5173/`. Deschizi adresa și intri cu un cont de test. Email-ul și parola sunt în `api/src/main/resources/application-dev.yml`, la `dev-seed`.
 
 Pe laptop, aplicația merge fără service worker: Vite îl pornește doar în build-ul de producție. Offline-ul pentru date (Dexie, coada) merge însă la fel.
 
 ## Cheia DeepSeek pe laptop
 
-Fără cheie, aplicația merge, dar butoanele de AI arată „AI-ul nu e configurat: lipsește cheia DeepSeek pe server.”. Pe laptop, cheia stă în **user-secrets**: un fișier cu setări secrete pe care .NET îl ține în folderul tău de utilizator, în afara proiectului. Așa cheia nu ajunge niciodată în git.
+Fără cheie, aplicația merge, dar butoanele de AI arată „AI-ul nu e configurat: lipsește cheia DeepSeek pe server.”. Pe laptop, cheia stă în fișierul `api/.env`. Fișierul e trecut în `api/.gitignore`, deci cheia nu ajunge niciodată în git.
 
-Comanda te întreabă cheia; o lipești și apeși Enter:
+Comanda te întreabă cheia; o lipești și apeși Enter. Fișierul se scrie din nou cu fiecare rulare:
 
 ```bash
-read -rs "KEY?Cheia DeepSeek: " && dotnet user-secrets set DeepSeek:ApiKey "$KEY" --project api/MacroMate.Api; unset KEY
+read -rs "KEY?Cheia DeepSeek: " && printf 'DEEPSEEK_API_KEY=%s\n' "$KEY" > api/.env; unset KEY
 ```
 
-Caută: `Successfully saved DeepSeek:ApiKey to the secret store.` Repornești API-ul.
+Repornești API-ul. Caută: în aplicație, butoanele de AI nu mai arată mesajul de mai sus.
 
 ## Emailurile pe laptop
 
 Pe laptop nu e cheie Resend, așa că API-ul nu trimite emailuri. Le scrie în terminalul în care rulează (`LogEmailSender`). Când ceri „Am uitat parola”, schimbi emailul sau faci un cont nou din `/register`, linkul îl găsești acolo:
 
 ```
-warn: MacroMate.Api.Features.Email.LogEmailSender[0]
-      Email to cont2@macromate.local: Resetează parola MacroMate
+WARN … c.m.email.LogEmailSender : Email to cont2@macromate.local: Resetează parola MacroMate
 ```
 
 Caută: rândul `Email to`, apoi linkul `http://localhost:5173/reset-password?…` (la un cont nou, `…/confirm-account?…`) câteva rânduri mai jos.
@@ -94,13 +99,21 @@ Login-ul are o limită: cel mult 10 cereri pe minut de la aceeași adresă. Dac�
 
 ## Testele
 
-Testele API-ului pornesc tot API-ul, dar pe o bază separată, `macromate_test`, pe care o șterg și o refac la fiecare rulare. Au nevoie de Postgres-ul din Docker pornit. Nu cheamă DeepSeek.
+Testele API-ului pornesc tot API-ul, pe un Postgres temporar, făcut de ele într-un container (**Testcontainers**) și șters la final. Baza ta nu e atinsă. Au nevoie doar de Docker pornit. În locul lui DeepSeek pun un server fals (`FakeDeepSeek`), deci nu costă nimic.
 
 ```bash
-dotnet test api
+JAVA_HOME=$(/usr/libexec/java_home -v 25) mvn -f api/pom.xml test -DforkCount=3
 ```
 
-Caută: `Passed!` și `Failed: 0`. Numărul de teste crește odată cu aplicația.
+`forkCount=3` le împarte pe trei procese, ca să termine mai repede.
+
+Caută: `BUILD SUCCESS` și `Failures: 0, Errors: 0`. Numărul de teste crește odată cu aplicația.
+
+Unul din teste, `ApiContractTest`, compară API-ul cu `web/src/api/openapi.json`, fișierul din care ies tipurile TypeScript. Dacă ai schimbat ce trimite API-ul, testul pică până le regenerezi, cu Docker pornit:
+
+```bash
+pnpm --dir web gen:api
+```
 
 Testele frontend-ului verifică calculele (`web/src/lib/*.test.ts`) și textele în cele două limbi (`web/src/i18n/i18n.test.ts`). Nu au nevoie de nimic pornit.
 

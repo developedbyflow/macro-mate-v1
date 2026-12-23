@@ -1,0 +1,23 @@
+# Local development: the Postgres from ../compose.yaml.
+spring:
+  config:
+    # Your own keys, for example DEEPSEEK_API_KEY. Not in git.
+    import: "optional:file:.env[.properties]"
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5491/macromate}
+    password: ${DB_PASSWORD:macromate}
+
+email:
+  public-url: ${PUBLIC_URL:http://localhost:5173}
+
+storage:
+  path: ${STORAGE_PATH:storage}
+
+# The test accounts, made at the first start.
+dev-seed:
+  password: "macromate-dev-2026"
+  users:
+    - email: "florin@macromate.local"
+      name: "Florin"
+    - email: "cont2@macromate.local"
+      name: "Cont 2"
