@@ -77,7 +77,7 @@ Cât timp `DEPLOY_HOST` nu e setată, job-ul `deploy` e sărit (`skipped`), iar 
 
 ## Configurarea, o singură dată
 
-Toate comenzile sunt pe **laptop**, în afară de cea marcată „pe server”.
+Toate comenzile sunt pe **laptop**, în afară de cea marcată „pe server”. `IP_SERVER` e adresa IPv4 a serverului tău.
 
 1. Faci cheia de deploy, fără parolă (GitHub n-are cine s-o tasteze):
 
@@ -90,7 +90,7 @@ Toate comenzile sunt pe **laptop**, în afară de cea marcată „pe server”.
 2. Pui partea publică pe server, cu `command=` și `restrict`:
 
    ```bash
-   ssh ubuntu@57.131.199.95 "echo 'command=\"/opt/macromate/deploy/deploy.sh\",restrict $(cat ~/.ssh/macromate_deploy.pub)' >> ~/.ssh/authorized_keys && tail -1 ~/.ssh/authorized_keys"
+   ssh ubuntu@IP_SERVER "echo 'command=\"/opt/macromate/deploy/deploy.sh\",restrict $(cat ~/.ssh/macromate_deploy.pub)' >> ~/.ssh/authorized_keys && tail -1 ~/.ssh/authorized_keys"
    ```
 
    Caută: un rând care începe cu `command="/opt/macromate/deploy/deploy.sh",restrict ssh-ed25519` și se termină cu `github-actions-deploy`.
@@ -106,7 +106,7 @@ Toate comenzile sunt pe **laptop**, în afară de cea marcată „pe server”.
 4. Încerci cheia de pe laptop, ca GitHub:
 
    ```bash
-   ssh -i ~/.ssh/macromate_deploy -o IdentitiesOnly=yes ubuntu@57.131.199.95
+   ssh -i ~/.ssh/macromate_deploy -o IdentitiesOnly=yes ubuntu@IP_SERVER
    ```
 
    Caută: `Deploying …`, mesajele lui compose, apoi `Deployed …`. Conexiunea se închide singură.
@@ -122,15 +122,15 @@ Toate comenzile sunt pe **laptop**, în afară de cea marcată „pe server”.
 6. Pui cele trei setări:
 
    ```bash
-   gh secret set DEPLOY_SSH_KEY --repo developedbyflow/macro-mate < ~/.ssh/macromate_deploy
+   gh secret set DEPLOY_SSH_KEY --repo developedbyflow/macro-mate-v1 < ~/.ssh/macromate_deploy
    ```
 
    ```bash
-   ssh-keyscan -t ed25519 57.131.199.95 | gh secret set DEPLOY_KNOWN_HOSTS --repo developedbyflow/macro-mate
+   ssh-keyscan -t ed25519 IP_SERVER | gh secret set DEPLOY_KNOWN_HOSTS --repo developedbyflow/macro-mate-v1
    ```
 
    ```bash
-   gh variable set DEPLOY_HOST --repo developedbyflow/macro-mate --body 57.131.199.95
+   gh variable set DEPLOY_HOST --repo developedbyflow/macro-mate-v1 --body IP_SERVER
    ```
 
    Caută: `✓ Set Actions secret …` și `✓ Created variable DEPLOY_HOST`.
@@ -144,7 +144,7 @@ Toate comenzile sunt pe **laptop**, în afară de cea marcată „pe server”.
 8. Pornești workflow-ul de mână, prima dată:
 
    ```bash
-   gh workflow run ci-cd.yml --repo developedbyflow/macro-mate && sleep 5 && gh run watch --repo developedbyflow/macro-mate
+   gh workflow run ci-cd.yml --repo developedbyflow/macro-mate-v1 && sleep 5 && gh run watch --repo developedbyflow/macro-mate-v1
    ```
 
    Caută: `✓ API tests`, `✓ Web lint, tests and build`, `✓ Deploy to production`.
@@ -154,7 +154,7 @@ Toate comenzile sunt pe **laptop**, în afară de cea marcată „pe server”.
 - Pe GitHub, tab-ul **Actions**: fiecare rulare, cu pașii și logurile lor.
 - La fiecare commit, lângă mesaj: o bifă verde sau un X roșu.
 - Pe pagina repo-ului, în dreapta, **Deployments → production**: ce commit e acum pe server.
-- În terminal: `gh run list --repo developedbyflow/macro-mate`.
+- În terminal: `gh run list --repo developedbyflow/macro-mate-v1`.
 
 ## Când ceva nu merge
 
@@ -164,7 +164,7 @@ Toate comenzile sunt pe **laptop**, în afară de cea marcată „pe server”.
 | `Permission denied (publickey)` la deploy | rândul din `authorized_keys` de pe server, secretul `DEPLOY_SSH_KEY` | repeți pașii 1, 2 și 6 cu o cheie nouă |
 | `Host key verification failed` | secretul `DEPLOY_KNOWN_HOSTS` | apare după o reinstalare a serverului: rulezi iar comanda cu `ssh-keyscan` din pasul 6 |
 | `The API did not answer /api/health` | ultimele rânduri din logul job-ului (sunt logurile API-ului) | des: o migrare care pică. Repari, dai push; sau revii la commit-ul vechi, mai jos |
-| `deploy` apare `skipped` | variabila `DEPLOY_HOST` | `gh variable list --repo developedbyflow/macro-mate` |
+| `deploy` apare `skipped` | variabila `DEPLOY_HOST` | `gh variable list --repo developedbyflow/macro-mate-v1` |
 
 ## Revii la o versiune veche
 

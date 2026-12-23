@@ -1,3 +1,6 @@
+# The name keeps this app's containers and volumes apart from the other apps on the server.
+name: macromate-prod
+
 services:
   db:
     image: postgres:18
@@ -20,12 +23,16 @@ services:
       DB_URL: jdbc:postgresql://db/macromate
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
-      PUBLIC_URL: https://${DOMAIN}
+      PUBLIC_URL: https://${DOMAIN:?setează DOMAIN în .env}
       EMAIL_FROM: ${EMAIL_FROM:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       OPEN_FOOD_FACTS_USER_AGENT: MacroMate/1.0 (${DOMAIN})
     volumes:
       - app-data:/data
+    networks:
+      default:
+        aliases:
+          - macromate-api
     depends_on:
       db:
         condition: service_healthy
@@ -35,20 +42,19 @@ services:
       context: ..
       dockerfile: deploy/web.Dockerfile
     restart: unless-stopped
-    environment:
-      DOMAIN: ${DOMAIN:?setează DOMAIN în .env}
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - caddy-data:/data
-      - caddy-config:/config
+    # No ports: the server's shared Caddy (deploy/proxy) sends the visitors here, at http://macromate.
+    networks:
+      default:
+      proxy:
+        aliases:
+          - macromate
     depends_on:
       - api
 
 volumes:
   db-data:
   app-data:
-  caddy-data:
-  caddy-config:
+
+networks:
+  proxy:
+    external: true

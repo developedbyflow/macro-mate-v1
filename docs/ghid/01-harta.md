@@ -36,7 +36,7 @@ flowchart LR
 | Ecranele React | Paginile pe care le vezi: Azi, Planuri, Rețete, Alimente, Cumpărături, Progres, Profil, plus Administrare pentru admini | `web/src/routes/` |
 | Dexie | O bibliotecă peste IndexedDB, adică peste baza de date pe care o are fiecare browser. Ține în telefon o copie a datelor tale și coada de modificări netrimise. | `web/src/db/` |
 | Service worker | Un script pe care browserul îl ține instalat după prima vizită. Dă fișierele aplicației din cache, deci aplicația se deschide și fără internet. | generat din `web/vite.config.ts` |
-| Caddy | Serverul web din fața API-ului. Pune singur certificatul HTTPS, dă fișierele aplicației și trimite tot ce începe cu `/api` la API. | `deploy/Caddyfile` |
+| Caddy | Serverul web din fața API-ului. Dă fișierele aplicației și trimite tot ce începe cu `/api` la API. În fața lui, un al doilea Caddy, comun aplicațiilor de pe server, ține certificatul HTTPS. | `deploy/Caddyfile`, `deploy/proxy/` |
 | API Java | Primește modificările, le verifică și le scrie în Postgres. Tot el vorbește cu DeepSeek, cu Open Food Facts și cu Resend. | `api/src/main/java/com/macromate/` |
 | Postgres | Baza de date comună a tuturor conturilor | tabelele: `data/` din codul API-ului și `api/src/main/resources/db/migration/` |
 

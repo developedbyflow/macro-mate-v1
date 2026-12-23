@@ -1,4 +1,11 @@
-{$DOMAIN} {
+{
+	# The shared Caddy sits in front: keep the visitor's address it passes on.
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
 	encode zstd gzip
 
 	header {
@@ -9,7 +16,7 @@
 	}
 
 	handle /api/* {
-		reverse_proxy api:8080
+		reverse_proxy macromate-api:8080
 	}
 
 	handle {

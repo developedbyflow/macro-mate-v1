@@ -1,0 +1,2 @@
+# One file for each app, in sites/.
+import sites/*.caddy
