@@ -49,14 +49,14 @@ flowchart LR
 | Acces la bază din cod | Hibernate (JPA); tabelele le face Flyway, din fișiere SQL | propus |
 | Login | Spring Security, cu cookie; sesiunile stau în Postgres (Spring Session) | propus |
 | Tipurile din frontend | generate automat din descrierea OpenAPI a API-ului (openapi-typescript) | propus |
-| Server | un VPS (OVH VPS-1, Varșovia), cu Docker Compose: API + Postgres + Caddy | Florin (VPS), propus (restul) |
+| Server | un VPS (Contabo Cloud VPS 4, UE), cu Docker Compose: API + Postgres + Caddy, în spatele unui Caddy comun mai multor aplicații | Florin (VPS), propus (restul) |
 | HTTPS și frontend | Caddy: pune singur certificatul HTTPS, servește fișierele frontend-ului și trimite `/api` la API. Totul pe același domeniu, deci fără CORS | propus |
 | Poze | pe discul VPS-ului, servite de API (doar celor logați) | propus |
 | Copii de rezervă | backup-ul automat al VPS-ului (o copie pe zi) + `pg_dump` zilnic | propus |
 | Produse după cod de bare | Open Food Facts (bază publică, gratuită) | propus |
 | AI | DeepSeek API, modelul `deepseek-flash` (primește și imagini), apelat din API | Florin |
 
-**Costuri**: VPS-ul costă cam 4–6 €/lună, plus backup-ul automat (aproximativ încă 1 €/lună).
+**Costuri**: VPS-ul costă cam 8 €/lună, plus backup-ul automat (încă 2 €/lună).
 Pentru HTTPS îți trebuie un domeniu (ex. `macromate.ro`), cam 10 €/an. Fără HTTPS, browserul nu dă voie la cameră.
 DeepSeek se plătește din tokenii pe care îi ai deja.
 Cheia DeepSeek stă doar pe server, nu ajunge niciodată în telefon.
@@ -307,7 +307,7 @@ Adăugat apoi, tot pe 2026-10-04:
   - contul de probă: „Încearcă fără cont”, cu date de exemplu, șters automat după 24 de ore, cel mult 200 în același timp.
 
 Ce mai e de făcut:
-- **Deploy-ul pe OVH VPS-1**: după confirmarea plății și primirea IP-ului, îl faci tu, după `docs/ghid/09-deploy.md`, cu DNS-ul în Namecheap și domeniul verificat în Resend.
+- **Deploy-ul pe Contabo**: după confirmarea plății și primirea IP-ului, îl faci tu, după `docs/ghid/09-deploy.md`, cu DNS-ul în Namecheap și domeniul verificat în Resend.
 - **Primul admin pe server**: după primul deploy cu rolurile, rulezi `set-role --email adresa-ta --role admin` (`docs/ghid/09-deploy.md`, pasul 9). Până atunci, nimeni nu poate modifica baza generală.
 - **Partajarea în afara bucătăriei** (rețetă sau plan trimis ca link, „Salvează la mine”): nu e construită.
 - **Netestat cu o poză reală**: scanarea a fost verificată cu farfurii desenate (inclusiv ramura „estimat”, cu o pizza); o poză adevărată încă nu.

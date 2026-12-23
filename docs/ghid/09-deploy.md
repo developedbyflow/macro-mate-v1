@@ -1,18 +1,22 @@
-# 9. Deploy pe VPS (OVH)
+# 9. Deploy pe VPS (Contabo)
 
 **Deploy-ul** e mutarea aplicației pe un server pornit tot timpul, cu adresă publică, ca s-o deschideți de pe telefoane de oriunde.
 
-Serverul e un **VPS** (virtual private server): o mașină virtuală închiriată, cu Linux, pe care ai drepturi depline. Aici e **OVH VPS-1**:
-- centrul de date din Varșovia;
+Serverul e un **VPS** (virtual private server): o mașină virtuală închiriată, cu Linux, pe care ai drepturi depline. Aici e **Contabo Cloud VPS 4**:
+- regiunea European Union;
+- 8 GB memorie, 4 procesoare virtuale, 100 GB disc;
 - Ubuntu 24.04;
-- fără angajament;
-- cam 4,49 € + TVA pe lună.
+- 7,74 € pe lună cu TVA, pe termen de o lună (preț văzut pe 2026-12-23).
 
-Pe server rulează trei containere Docker, pornite împreună de Docker Compose:
+Pe server încap mai multe aplicații. MacroMate folosește cam 500 MB de memorie. Cum adaugi alta: [pasul 13](#13-încă-o-aplicație-pe-server).
+
+La intrare stă un singur Caddy, comun tuturor. MacroMate are trei containere Docker, pornite împreună de Docker Compose:
 
 ```mermaid
 flowchart LR
-  T[Telefoane] -->|HTTPS 443| C[web: Caddy]
+  T[Telefoane] -->|HTTPS 443| P[proxy: Caddy comun]
+  P -->|macromate.exemplu.com| C[web: Caddy]
+  P -.->|alt domeniu| X[altă aplicație]
   C -->|/api| A[api: Java]
   A --> D[(db: Postgres)]
   A --> V[(app-data: poze)]
@@ -21,43 +25,80 @@ flowchart LR
   A --> DS[DeepSeek]
 ```
 
-- **web**: Caddy, cu fișierele aplicației înăuntru. E singurul container deschis spre internet, pe porturile 80 și 443.
-- **api**: API-ul Java. Nu are port deschis în afară; primește cereri doar de la Caddy.
+- **proxy**: intrarea serverului. Ține certificatele HTTPS și trimite fiecare domeniu la aplicația lui. E singurul container deschis spre internet, pe porturile 80 și 443.
+- **web**: Caddy-ul aplicației, cu fișierele ei înăuntru. Primește cereri doar de la proxy.
+- **api**: API-ul Java. Nu are port deschis în afară; primește cereri doar de la `web`.
 - **db**: Postgres. Nici el nu are port deschis în afară.
 
-Datele stau pe **volume** Docker: foldere de pe disc care rămân și când containerele se refac la un deploy. Sunt patru: `db-data` (baza), `app-data` (pozele), `caddy-data` și `caddy-config` (certificatele HTTPS).
+Datele stau pe **volume** Docker: foldere de pe disc care rămân și când containerele se refac la un deploy. MacroMate are două: `db-data` (baza) și `app-data` (pozele). Proxy-ul are `caddy-data` și `caddy-config` (certificatele HTTPS).
 
 Fișierele sunt în `deploy/`:
 - `compose.prod.yaml`: cele trei containere și volumele;
-- `Caddyfile`: HTTPS, fișierele aplicației, trimiterea spre API;
+- `Caddyfile`: fișierele aplicației și trimiterea spre API;
+- `proxy/`: intrarea comună; se copiază o dată în `/opt/proxy`;
 - `web.Dockerfile`: construiește aplicația și o pune în imaginea Caddy;
 - `../api/Dockerfile`: construiește API-ul;
 - `.env.example`: modelul pentru setări;
 - `backup.sh`: copia de rezervă a bazei.
 
 **Înainte să începi** îți trebuie:
-- VPS-ul comandat la OVH, cu cheia ta SSH pusă la comandă;
+- VPS-ul comandat la Contabo, cu parola lui `root` salvată;
 - domeniul din Namecheap;
 - cheia DeepSeek;
 - un cont Resend (îl faci la pasul 7).
 
-Peste tot mai jos, `macromate.exemplu.com` e adresa ta și `IP_SERVER` e adresa IPv4 a VPS-ului, din emailul OVH sau din panoul OVH. Le înlocuiești cu ale tale.
+Peste tot mai jos, `macromate.exemplu.com` e adresa ta și `IP_SERVER` e adresa IPv4 a VPS-ului, din emailul Contabo sau din panoul lor. Le înlocuiești cu ale tale.
 
 ## 1. Prima intrare pe server
 
-**SSH** e programul cu care deschizi un terminal pe alt calculator, prin internet. Te recunoaște după **cheia SSH**: o pereche de fișiere de pe laptop. Partea publică (`~/.ssh/id_ed25519.pub`) ai pus-o la comanda OVH. Partea privată rămâne doar pe laptop.
+**SSH** e programul cu care deschizi un terminal pe alt calculator, prin internet. Te recunoaște după **cheia SSH**: o pereche de fișiere de pe laptop. Partea publică (`~/.ssh/id_ed25519.pub`) o pui pe server. Partea privată rămâne doar pe laptop. Dacă nu ai cheie, o faci cu `ssh-keygen -t ed25519`.
 
-Dacă nu ai cheie, o faci pe laptop cu `ssh-keygen -t ed25519`, apoi o adaugi în panoul OVH.
+La Contabo intri prima dată ca **`root`**, utilizatorul cu drepturi depline, cu parola aleasă la comandă. Apoi faci un utilizator obișnuit, `ubuntu`, care intră doar cu cheia, și închizi intrarea cu parolă. Pe internet, roboți încearcă parole la orice server, tot timpul.
 
-De pe laptop:
+De pe laptop, pui cheia pe server:
+
+```bash
+ssh-copy-id -i ~/.ssh/id_ed25519.pub root@IP_SERVER
+```
+
+Caută: la `Are you sure you want to continue connecting` scrii `yes`, apoi parola lui `root` (pe ecran nu apare nimic). La final: `Number of key(s) added: 1`.
+
+Intri:
+
+```bash
+ssh root@IP_SERVER
+```
+
+Faci utilizatorul `ubuntu`, îi dai voie să folosească `sudo` și îi copiezi cheia:
+
+```bash
+id ubuntu >/dev/null 2>&1 || adduser --disabled-password --gecos "" ubuntu
+usermod -aG sudo ubuntu && echo 'ubuntu ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/90-ubuntu && chmod 440 /etc/sudoers.d/90-ubuntu && visudo -c && install -d -m 700 -o ubuntu -g ubuntu /home/ubuntu/.ssh && install -m 600 -o ubuntu -g ubuntu /root/.ssh/authorized_keys /home/ubuntu/.ssh/authorized_keys
+```
+
+Caută: `/etc/sudoers.d/90-ubuntu: parsed OK`.
+
+**Lași fereastra asta deschisă.** În alt terminal, de pe laptop:
 
 ```bash
 ssh ubuntu@IP_SERVER
 ```
 
-Caută: prima dată, SSH întreabă `Are you sure you want to continue connecting (yes/no/[fingerprint])?`. Scrii `yes`. Apoi vezi un prompt de felul `ubuntu@vps-…:~$`.
+Caută: intri fără parolă, iar `sudo whoami` scrie `root`. **`sudo`** în fața unei comenzi o rulează ca `root`. De aici înainte lucrezi doar ca `ubuntu`.
 
-Utilizatorul de la OVH e **`ubuntu`**, nu `root`. Comenzile de administrare le scrii cu **`sudo`** în față: `sudo` rulează comanda ca `root`, adică cu drepturi depline.
+Abia acum închizi intrarea cu parolă și intrarea ca `root`:
+
+```bash
+printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\n' | sudo tee /etc/ssh/sshd_config.d/00-doar-cheie.conf && sudo sshd -t && sudo systemctl restart ssh
+```
+
+Verifici, din alt terminal de pe laptop:
+
+```bash
+ssh root@IP_SERVER
+```
+
+Caută: `Permission denied (publickey)`. `ssh ubuntu@IP_SERVER` trebuie să meargă în continuare; dacă nu, repari din fereastra rămasă deschisă.
 
 Aduci la zi pachetele instalate:
 
@@ -77,7 +118,7 @@ Caută: dacă vezi `/var/run/reboot-required`, repornești cu `sudo reboot`, aș
 
 ### Actualizările de securitate automate
 
-**unattended-upgrades** e un serviciu din Ubuntu care instalează singur, zilnic, actualizările de securitate. Pe imaginea OVH poate fi deja instalat; comanda de mai jos îl instalează, dacă lipsește, și îl pornește:
+**unattended-upgrades** e un serviciu din Ubuntu care instalează singur, zilnic, actualizările de securitate. Poate fi deja instalat; comanda de mai jos îl instalează, dacă lipsește, și îl pornește:
 
 ```bash
 sudo apt install -y unattended-upgrades && sudo dpkg-reconfigure -plow unattended-upgrades
@@ -122,11 +163,11 @@ sudo ufw status verbose
 
 Caută: `Status: active`, `Default: deny (incoming)` și câte un rând `ALLOW IN` pentru `22/tcp`, `80/tcp`, `443/tcp`, `443/udp` (plus aceleași cu `(v6)`).
 
-**Docker și ufw.** Docker scrie reguli de rețea proprii pentru porturile pe care le publică un container, iar regulile astea trec pe lângă ufw. În `compose.prod.yaml`, doar `web` publică porturi, 80 și 443, adică exact cele deschise oricum. `api` și `db` nu au `ports:`, deci nu se pot atinge din afară, cu sau fără ufw. Regula de ținut minte: nu adaugi `ports:` la `api` sau la `db`.
+**Docker și ufw.** Docker scrie reguli de rețea proprii pentru porturile pe care le publică un container, iar regulile astea trec pe lângă ufw. Doar proxy-ul publică porturi, 80 și 443, adică exact cele deschise oricum. Containerele aplicațiilor nu au `ports:`, deci nu se pot atinge din afară, cu sau fără ufw. Regula de ținut minte: nu adaugi `ports:` la nicio aplicație.
 
-**Firewall-ul OVH.** În panoul OVH, la adresa IP a serverului, există și un firewall de rețea opțional (Edge Network Firewall). Filtrează conexiunile înainte să ajungă la server. E oprit implicit. Dacă îl pornești, adaugi și acolo reguli care lasă TCP 22, 80, 443 și UDP 443. Dacă blochează 80 sau 443, Let's Encrypt nu poate da certificatul, iar site-ul nu se deschide.
+**Firewall-ul Contabo.** În panoul Contabo există și un firewall gratuit, care filtrează conexiunile înainte să ajungă la server. Nu e nevoie de el, ai ufw. Dacă îl pornești, lași și acolo TCP 22, 80, 443 și UDP 443. Dacă blochează 80 sau 443, Let's Encrypt nu poate da certificatul, iar site-ul nu se deschide.
 
-Dacă te-ai blocat afară (ai pornit ufw fără portul 22), intri din panoul OVH cu consola KVM: un terminal al serverului, deschis în browser. Acolo rulezi `sudo ufw allow 22/tcp`.
+Dacă te-ai blocat afară (ai pornit ufw fără portul 22), intri prin VNC, cu datele din panoul Contabo: VNC îți arată ecranul serverului, fără SSH. Te loghezi ca `root`, cu parola de la comandă. Acolo rulezi `sudo ufw allow 22/tcp`.
 
 ## 3. Docker
 
@@ -182,7 +223,7 @@ Caută: `Hello from Docker!`.
 
 La **Host** scrii doar partea dinaintea domeniului. Namecheap adaugă singur restul, deci `macromate` devine `macromate.exemplu.com`.
 
-**AAAA, doar dacă IPv6 merge pe server.** VPS-ul OVH are și o adresă IPv6. Verifici pe server dacă iese pe internet prin ea:
+**AAAA, doar dacă IPv6 merge pe server.** VPS-ul are și o adresă IPv6. Verifici pe server dacă iese pe internet prin ea:
 
 ```bash
 ping -6 -c 3 one.one.one.one
@@ -205,7 +246,7 @@ Nu pornești aplicația (pasul 8) până nu vezi IP-ul aici. Caddy reîncearcă 
 `/opt` e folderul din Linux pentru programele instalate de mână. Faci în el folderul aplicației, al utilizatorului `ubuntu`, și clonezi repo-ul. Repo-ul e public, deci `git` nu cere parolă.
 
 ```bash
-sudo apt install -y git && sudo mkdir -p /opt/macromate && sudo chown ubuntu:ubuntu /opt/macromate && git clone https://github.com/developedbyflow/macro-mate.git /opt/macromate
+sudo apt install -y git && sudo mkdir -p /opt/macromate && sudo chown ubuntu:ubuntu /opt/macromate && git clone https://github.com/developedbyflow/macro-mate-v1.git /opt/macromate
 ```
 
 Caută: `Cloning into '/opt/macromate'...` și niciun rând cu `fatal:`. `ls /opt/macromate` arată `api`, `deploy`, `docs`, `web`.
@@ -295,13 +336,39 @@ Caută în Resend, la domeniu: starea **Verified**, cu bifă verde lângă fieca
 
 ## 8. Pornirea
 
+### Intrarea comună, o singură dată pe server
+
+**Proxy-ul** e un Caddy care primește toate cererile și le trimite, după domeniu, la aplicația potrivită. Doar un program poate ocupa porturile 80 și 443, deci fără el ai putea ține o singură aplicație. Stă în `/opt/proxy`, separat de aplicații: poți opri MacroMate fără să le oprești pe celelalte.
+
+```bash
+sudo mkdir -p /opt/proxy && sudo chown ubuntu:ubuntu /opt/proxy && cp -r /opt/macromate/deploy/proxy/. /opt/proxy/ && mkdir -p /opt/proxy/sites
+```
+
+Îi spui unde e MacroMate, cu adresa ta în loc de `macromate.exemplu.com`:
+
+```bash
+printf 'macromate.exemplu.com {\n\treverse_proxy macromate:80\n}\n' > /opt/proxy/sites/macromate.caddy && cat /opt/proxy/sites/macromate.caddy
+```
+
+`macromate` e numele sub care containerul `web` e văzut în rețeaua Docker `proxy`. Rețeaua asta leagă intrarea de aplicații.
+
+Pornești:
+
+```bash
+cd /opt/proxy && docker compose up -d
+```
+
+Caută: `Network proxy Created` și `Container proxy-caddy-1 Started`. Până pornești MacroMate, adresa răspunde cu 502.
+
+### MacroMate
+
 ```bash
 cd /opt/macromate/deploy && docker compose -f compose.prod.yaml up -d --build
 ```
 
 Prima dată durează câteva minute: se construiesc imaginile, adică se compilează API-ul și aplicația.
 
-Caută la final: `Container deploy-db-1 Healthy`, `Container deploy-api-1 Started`, `Container deploy-web-1 Started`. `deploy` din nume vine de la folderul în care e `compose.prod.yaml`.
+Caută la final: `Container macromate-prod-db-1 Healthy`, `Container macromate-prod-api-1 Started`, `Container macromate-prod-web-1 Started`. `macromate-prod` e numele din `compose.prod.yaml`. Dacă scrie `network proxy declared as external, but could not be found`, n-ai pornit întâi proxy-ul.
 
 ```bash
 docker compose -f compose.prod.yaml ps
@@ -312,13 +379,13 @@ Caută: trei rânduri, `db`, `api`, `web`, toate cu `Up`; la `db` scrie și `(he
 Urmărești Caddy:
 
 ```bash
-docker compose -f compose.prod.yaml logs -f web
+docker logs -f proxy-caddy-1
 ```
 
 Caută: `certificate obtained successfully`, cu domeniul tău. Ieși cu `Ctrl+C`.
 
 Cum ia Caddy certificatul, pas cu pas:
-1. Caddy citește din `Caddyfile` numele `{$DOMAIN}`.
+1. Proxy-ul citește domeniul din `/opt/proxy/sites/macromate.caddy`.
 2. Caddy cere un certificat de la Let's Encrypt, o autoritate gratuită de certificate.
 3. Let's Encrypt se conectează la `macromate.exemplu.com` pe portul 80 sau 443 și verifică un răspuns pe care doar serverul tău îl poate da. Așa află că domeniul arată spre serverul tău.
 4. Let's Encrypt dă certificatul, valabil 90 de zile. Caddy îl ține pe volumul `caddy-data` și îl reînnoiește singur.
@@ -337,7 +404,7 @@ Verifici tot drumul, de pe laptop:
 curl -s https://macromate.exemplu.com/api/health
 ```
 
-Caută: `{"status":"ok"}`. Cererea a trecut prin DNS, prin Caddy cu HTTPS și a ajuns la API.
+Caută: `{"status":"ok"}`. Cererea a trecut prin DNS, prin proxy, cu HTTPS, prin `web`, și a ajuns la API.
 
 ## 9. Primele conturi
 
@@ -440,7 +507,7 @@ Caută: fișierul cu data de azi; `backup.log` gol sau fără erori.
 rsync -av ubuntu@IP_SERVER:/opt/macromate/deploy/backups/ ~/MacroMate-backups/
 ```
 
-Caută: lista fișierelor `macromate-…sql.gz` copiate, apoi `total size is …`. OVH vinde și un backup automat al întregului VPS, ca opțiune plătită; acela prinde și pozele.
+Caută: lista fișierelor `macromate-…sql.gz` copiate, apoi `total size is …`. Contabo are și **Auto Backup**, 2 € pe lună: o copie zilnică a întregului server, cu toate aplicațiile și pozele.
 
 ### Refaci baza dintr-o copie
 
@@ -449,7 +516,7 @@ Din `/opt/macromate/deploy`:
    ```bash
    docker compose -f compose.prod.yaml stop api
    ```
-   Caută: `Container deploy-api-1 Stopped`.
+   Caută: `Container macromate-prod-api-1 Stopped`.
 2. Ștergi baza și o creezi goală:
    ```bash
    docker compose -f compose.prod.yaml exec db dropdb -U macromate macromate && docker compose -f compose.prod.yaml exec db createdb -U macromate macromate
@@ -464,7 +531,7 @@ Din `/opt/macromate/deploy`:
    ```bash
    docker compose -f compose.prod.yaml start api
    ```
-   Caută: `Container deploy-api-1 Started`.
+   Caută: `Container macromate-prod-api-1 Started`.
 
 Telefoanele își păstrează copia lor locală. La următoarea sincronizare primesc ce e mai nou decât cursorul lor.
 
@@ -480,14 +547,14 @@ Volumele le vezi cu:
 docker volume ls
 ```
 
-Caută: `deploy_app-data`, `deploy_db-data`, `deploy_caddy-data`, `deploy_caddy-config`.
+Caută: `macromate-prod_app-data`, `macromate-prod_db-data`, `proxy_caddy-data`, `proxy_caddy-config`.
 
-**Nu rulezi niciodată `docker compose down -v`.** `-v` șterge volumele, adică baza, pozele și certificatele. `docker compose down`, fără `-v`, doar oprește și șterge containerele; datele rămân.
+**Nu rulezi niciodată `docker compose down -v`.** `-v` șterge volumele, adică baza și pozele. `docker compose down`, fără `-v`, doar oprește și șterge containerele; datele rămân.
 
 `backup.sh` salvează doar baza. Pozele le salvezi cu o arhivă a volumului:
 
 ```bash
-docker run --rm -v deploy_app-data:/data -v /opt/macromate/deploy/backups:/backup alpine tar czf /backup/app-data-$(date +%F).tar.gz -C /data .
+docker run --rm -v macromate-prod_app-data:/data -v /opt/macromate/deploy/backups:/backup alpine tar czf /backup/app-data-$(date +%F).tar.gz -C /data .
 ```
 
 Caută: `ls -lh /opt/macromate/deploy/backups` arată `app-data-AAAA-LL-ZZ.tar.gz`. Comanda pornește un container mic (`alpine`), care vede volumul la `/data` și folderul de copii la `/backup`, face arhiva și se șterge. Arhivele astea `backup.sh` nu le șterge; le ștergi tu pe cele vechi.
@@ -512,24 +579,58 @@ Dacă ai schimbat doar `.env` (de exemplu cheia DeepSeek):
 docker compose -f compose.prod.yaml up -d
 ```
 
-Caută: `Container deploy-api-1 Recreated` sau `Started`. Compose reface doar containerele ale căror setări s-au schimbat.
+Caută: `Container macromate-prod-api-1 Recreated` sau `Started`. Compose reface doar containerele ale căror setări s-au schimbat.
 
-### Prima trecere de la API-ul .NET la cel Java
+## 13. Încă o aplicație pe server
 
-Se face singură, la primul deploy. Trebuie doar ca serverul să fi rulat înainte ultima versiune .NET, ca baza să aibă toate tabelele.
+Fiecare aplicație are folderul ei în `/opt`, baza ei și un domeniu al ei. Proxy-ul rămâne același.
 
-- Baza și pozele rămân; se adaugă doar tabelele pentru sesiuni și pentru linkurile din emailuri.
-- Toți se loghează o dată din nou, cu aceeași parolă.
-- Linkurile de resetare și de confirmare trimise înainte nu mai merg; cereți altele.
-- Faci o copie a bazei chiar înainte: `/opt/macromate/deploy/backup.sh`.
+1. **DNS**: încă o înregistrare A în Namecheap, cu alt Host (de exemplu `altceva`) și același `IP_SERVER`.
+2. **Compose-ul aplicației noi** are nevoie de trei lucruri: un `name:` propriu, niciun `ports:` și containerul web pus în rețeaua `proxy`, cu un nume al lui:
+
+   ```yaml
+   name: altceva
+
+   services:
+     web:
+       networks:
+         default:
+         proxy:
+           aliases:
+             - altceva
+
+   networks:
+     proxy:
+       external: true
+   ```
+
+3. **Proxy-ul** află de ea dintr-un fișier nou, cu portul pe care ascultă containerul (aici 80):
+
+   ```bash
+   printf 'altceva.exemplu.com {\n\treverse_proxy altceva:80\n}\n' > /opt/proxy/sites/altceva.caddy
+   ```
+
+4. Pornești aplicația, apoi îi spui proxy-ului să recitească fișierele, fără să se oprească:
+
+   ```bash
+   docker exec proxy-caddy-1 caddy reload --config /etc/caddy/Caddyfile
+   ```
+
+   Caută: niciun rând cu `Error`. Certificatul HTTPS vine singur, ca la MacroMate.
+
+**De ce contează `name:`.** Fără el, Compose folosește numele folderului. Două aplicații cu un folder `deploy` ar fi pentru el aceeași: un deploy la una ar putea șterge containerele celeilalte.
+
+**De ce doar containerul web intră în rețeaua `proxy`.** Baza și API-ul unei aplicații n-au de ce să fie văzute de celelalte.
+
+Câtă memorie mai ai vezi cu `free -h`, la `available`.
 
 ## Când ceva nu merge
 
 | Simptom | Te uiți la | Caută | Ce faci |
 |---|---|---|---|
-| certificatul nu se emite | `docker compose -f compose.prod.yaml logs web` | `challenge failed`, `NXDOMAIN`, `timeout` | DNS-ul nu arată încă spre server (`dig +short A …`) sau un firewall blochează 80/443 (`sudo ufw status`, firewall-ul OVH). După ce repari: `docker compose -f compose.prod.yaml restart web` |
+| certificatul nu se emite | `docker logs proxy-caddy-1` | `challenge failed`, `NXDOMAIN`, `timeout` | DNS-ul nu arată încă spre server (`dig +short A …`) sau un firewall blochează 80/443 (`sudo ufw status`, firewall-ul Contabo). După ce repari: `docker restart proxy-caddy-1` |
 | browserul arată 502 | `docker compose -f compose.prod.yaml ps` și `logs api --tail 100` | `api` oprit sau repornind; rânduri cu `ERROR` | 502 vine de la Caddy: el merge, dar API-ul nu răspunde. Des: parola din `.env` schimbată după prima pornire |
-| site-ul nu se deschide deloc | `docker compose -f compose.prod.yaml ps` | toate trei cu `Up` | `up -d`; apoi logurile containerului oprit |
+| site-ul nu se deschide deloc | `docker compose -f compose.prod.yaml ps` | toate trei cu `Up`; `docker ps` arată și `proxy-caddy-1` | `up -d`; pentru proxy, din `/opt/proxy`: `docker compose up -d`. Apoi logurile containerului oprit |
 | emailurile nu ajung | panoul Resend, la **Emails** | `Delivered`, `Bounced` sau nimic | Nimic în Resend: cheia lipsește (`logs api` arată `Email to …`), `EMAIL_FROM` nu e pe domeniul verificat sau domeniul nu e `Verified`. `Delivered`: folderul de spam |
 | linkurile din email lipsesc | `docker compose -f compose.prod.yaml exec api printenv PUBLIC_URL` | `https://macromate.exemplu.com` | Fără ea, „Ai uitat parola?” și contul nou răspund „Trimiterea de emailuri nu e configurată pe server.” |
 | AI-ul spune „lipsește cheia DeepSeek” | `deploy/.env` | `DEEPSEEK_API_KEY` completat | `docker compose -f compose.prod.yaml up -d` |
@@ -540,8 +641,8 @@ Se face singură, la primul deploy. Trebuie doar ca serverul să fi rulat înain
 
 ## Lista de verificare
 
-- [ ] SSH ca `ubuntu`, cu cheie; pachetele la zi; `unattended-upgrades` pornit.
-- [ ] ufw activ, cu 22/tcp, 80/tcp, 443/tcp, 443/udp. Firewall-ul OVH oprit sau cu aceleași porturi.
+- [ ] SSH ca `ubuntu`, doar cu cheie; `ssh root@IP_SERVER` e refuzat; pachetele la zi; `unattended-upgrades` pornit.
+- [ ] ufw activ, cu 22/tcp, 80/tcp, 443/tcp, 443/udp. Firewall-ul Contabo oprit sau cu aceleași porturi.
 - [ ] Docker și `docker compose` instalate; `ubuntu` în grupul `docker`.
 - [ ] DNS: A `macromate` → IPv4-ul serverului. AAAA doar dacă IPv6 merge.
 - [ ] Resend: domeniul `Verified`, cheie cu Sending access.
@@ -555,6 +656,7 @@ Se face singură, la primul deploy. Trebuie doar ca serverul să fi rulat înain
   - `RATELIMITS_AITOTALPERDAY`: 300 de cereri AI pe zi pentru toată aplicația;
   - `RATELIMITS_DEMOMAXACTIVE`: cel mult 200 de conturi de probă în același timp.
 - [ ] Profilul `dev` nu e pornit pe server (implicit în container): fără conturile de test.
+- [ ] Proxy-ul pornit din `/opt/proxy`, cu `sites/macromate.caddy`.
 - [ ] Trei containere `Up`, certificat emis, `/api/health` răspunde `ok`.
 - [ ] Contul tău (`create-user`), rolul tău de admin (`set-role --role admin`), alimentele (`seed-foods`), invitația pentru ea.
 - [ ] Pe un server care rula o versiune mai veche: după primul deploy cu rolurile, `set-role --email adresa-ta --role admin`.
@@ -565,7 +667,8 @@ Se face singură, la primul deploy. Trebuie doar ca serverul să fi rulat înain
 
 | Ce | Cât |
 |---|---|
-| OVH VPS-1 | 4,49 € + TVA pe lună, fără angajament |
+| Contabo Cloud VPS 4 | 7,74 € pe lună cu TVA, plus 2,42 € o singură dată |
+| Contabo Auto Backup | 2 € pe lună, opțional |
 | domeniu Namecheap | plătit pe an, la Namecheap |
 | Resend | planul gratuit |
 | DeepSeek | din tokenii pe care îi ai |
