@@ -25,8 +25,8 @@ class KitchenController {
     }
 
     @PostMapping("/invites")
-    InviteCreated invite() {
-        return invites.create(me.id());
+    InviteCreated invite(@RequestBody(required = false) CreateInviteRequest request) {
+        return invites.create(me.id(), request == null || !Boolean.FALSE.equals(request.canEdit()));
     }
 
     @PostMapping("/leave")

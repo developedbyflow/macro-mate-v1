@@ -38,7 +38,7 @@ Pe server, clasele sunt în `api/src/main/java/com/macromate/data/`: `Kitchen.ja
 | `users.archive_kitchen_id` | arhiva contului, dacă are una (explicată mai jos) |
 | `kitchen_invites` | `token`, bucătăria, cine a invitat, `expires_at` (după 7 zile), `used_at` |
 | `pantry_items` | cămara: un rând pentru fiecare aliment din cămara unei bucătării |
-| `kitchen_id` pe `recipes`, `recipe_variants`, `meal_plans`, `shopping_lists` | a cărei bucătării e rândul |
+| `kitchen_id` pe `recipes`, `recipe_variants`, `meal_plans`, `saved_meals`, `shopping_lists` | a cărei bucătării e rândul |
 | `foods.kitchen_id` | gol: alimentul e în baza generală; altfel, bucătăria alimentului |
 
 În Java, tabelele de bucătărie moștenesc o clasă comună:
@@ -148,12 +148,12 @@ sequenceDiagram
   A->>P: token folosit
 ```
 
-1. În Profil → **Bucătăria** apeși **„Invită în bucătărie”**. API-ul face un **token**: 24 de octeți aleatori, scriși ca text sigur pentru adrese (`Base64.getUrlEncoder()`).
+1. În Profil → **Bucătăria** alegi la **„Invită ca”** editor sau cititor, apoi apeși **„Invită în bucătărie”**. Rolul se ține pe invitație (`kitchen_invites.can_edit`). API-ul face un **token**: 24 de octeți aleatori, scriși ca text sigur pentru adrese (`Base64.getUrlEncoder()`).
 2. Aplicația face linkul `https://…/invite/<token>`. **Trimite** deschide meniul de partajare al telefonului sau copiază linkul.
 3. Ea deschide linkul. Pagina `web/src/routes/invite.$token.tsx` cere `GET /api/invites/<token>` și arată „Te invită: Florin.”.
 4. Mai departe sunt două drumuri:
    - **nu are cont**: completează numele, emailul și parola → `POST /api/invites/<token>/register`. Contul se creează direct în bucătăria ta, fără bucătărie proprie;
-   - **e logată**: alege „Aduci și ce ai tu?” → `POST /api/invites/<token>/accept`, cu `{ "bringMine": true }` sau `false`.
+   - **e logată**: alege „Aduci și ce ai tu?” → `POST /api/invites/<token>/accept`, cu `{ "bringMine": true }` sau `false`. Un cititor nu e întrebat: ce avea trece mereu în arhiva lui.
 5. Tokenul primește `used_at`. Al doilea click pe același link primește 410, „Invitația nu mai e valabilă. Cere un link nou.”.
 
 Dacă are cont, dar nu e logată, pagina are un link spre login. Login-ul primește `?invite=<token>` și o trimite înapoi la invitație.
@@ -164,7 +164,7 @@ Dacă are cont, dar nu e logată, pagina are un link spre login. Login-ul prime�
 
 | Alegerea | Ce se întâmplă cu ce avea ea |
 |---|---|
-| **Da, aduc tot** | alimentele, rețetele, variantele, planurile și listele ei primesc `kitchen_id` = bucătăria ta. Cămara ei se adaugă la a ta; un aliment din ambele cămări rămâne o dată |
+| **Da, aduc tot** | alimentele, rețetele, variantele, planurile, mesele salvate și listele ei primesc `kitchen_id` = bucătăria ta. Cămara ei se adaugă la a ta; un aliment din ambele cămări rămâne o dată |
 | **Nu** | bucătăria ei veche devine **arhiva** ei (`archive_kitchen_id`), neatinsă, cu alimentele ei cu tot. Dacă avea deja o arhivă, lucrurile se adaugă în ea |
 
 Înainte de mutare, API-ul verifică două lucruri:
@@ -227,11 +227,11 @@ return leave(memberId, stamp);
 
 ## Editor și cititor
 
-Fiecare membru are un rol, pe care îl alege proprietarul din Profil, lângă numele lui:
+Fiecare membru are un rol. Îl alege cine invită, când face linkul, iar proprietarul îl poate schimba oricând din Profil, lângă numele membrului:
 
 | Rolul | Ce poate |
 |---|---|
-| **editor** | vede și modifică tot ce e în bucătărie. Așa intră oricine e invitat |
+| **editor** | vede și modifică tot ce e în bucătărie, și poate invita |
 | **cititor** | vede tot, dar nu modifică nimic din bucătărie: nici cămara, nici bifele de pe lista de cumpărături. Nu poate invita și nu-și poate aduce arhiva aici |
 
 Cititorul își folosește mai departe lucrurile personale: jurnalul, planul zilei, greutatea, țintele, favoritele și excluderile. Proprietarul e mereu editor. Când pleacă, bucătăria trece la un editor, dacă e vreunul; altfel, la un cititor, care devine editor.

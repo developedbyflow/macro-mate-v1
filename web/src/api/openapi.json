@@ -255,6 +255,15 @@
       "post" : {
         "tags" : [ "kitchen-controller" ],
         "operationId" : "invite",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateInviteRequest"
+              }
+            }
+          }
+        },
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -992,6 +1001,10 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "savedMeals" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
           "shoppingLists" : {
             "type" : "integer",
             "format" : "int64"
@@ -1001,7 +1014,7 @@
             "format" : "int64"
           }
         },
-        "required" : [ "foods", "mealPlans", "pantryItems", "recipes", "shoppingLists" ]
+        "required" : [ "foods", "mealPlans", "pantryItems", "recipes", "savedMeals", "shoppingLists" ]
       },
       "KitchenInfo" : {
         "properties" : {
@@ -1178,6 +1191,14 @@
         },
         "required" : [ "hasArchive" ]
       },
+      "CreateInviteRequest" : {
+        "properties" : {
+          "canEdit" : {
+            "type" : [ "boolean", "null" ]
+          }
+        },
+        "required" : [ "canEdit" ]
+      },
       "InviteCreated" : {
         "properties" : {
           "token" : {
@@ -1186,9 +1207,12 @@
           "expiresAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "canEdit" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "expiresAt", "token" ]
+        "required" : [ "canEdit", "expiresAt", "token" ]
       },
       "RegisterRequest" : {
         "properties" : {
@@ -2093,6 +2117,48 @@
         },
         "required" : [ "foodId", "grams" ]
       },
+      "SavedMealRow" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MealPlanRowItem"
+            }
+          },
+          "createdBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kitchenId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "createdAt", "createdBy", "deletedAt", "id", "items", "kitchenId", "name", "updatedAt", "version" ]
+      },
       "ShoppingListRow" : {
         "properties" : {
           "id" : {
@@ -2197,6 +2263,12 @@
               "$ref" : "#/components/schemas/MealPlanRow"
             }
           },
+          "savedMeals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SavedMealRow"
+            }
+          },
           "shoppingLists" : {
             "type" : "array",
             "items" : {
@@ -2234,7 +2306,7 @@
             }
           }
         },
-        "required" : [ "canEditKitchen", "cursor", "dayPlans", "foods", "journalEntries", "kitchenId", "mealPlans", "pantryItems", "recipeVariants", "recipes", "shoppingLists", "userProfiles", "users", "weightEntries" ]
+        "required" : [ "canEditKitchen", "cursor", "dayPlans", "foods", "journalEntries", "kitchenId", "mealPlans", "pantryItems", "recipeVariants", "recipes", "savedMeals", "shoppingLists", "userProfiles", "users", "weightEntries" ]
       },
       "SyncPullResponseMember" : {
         "properties" : {
@@ -2420,9 +2492,12 @@
           "expiresAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "canEdit" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "expiresAt", "members" ]
+        "required" : [ "canEdit", "expiresAt", "members" ]
       },
       "HealthControllerHealth" : {
         "properties" : {

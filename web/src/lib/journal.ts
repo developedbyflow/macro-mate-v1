@@ -76,14 +76,23 @@ export async function logEstimatedItem(args: { date: string; mealLabel: string; 
   return saveRow('journalEntries', entry, ownerId)
 }
 
-export function pickedToMealItem(picked: PickedItem): MealItem {
-  return picked.kind === 'food'
-    ? { id: newId(), kind: 'food', foodId: picked.food.id, grams: picked.grams, variantId: null, servings: null }
-    : { id: newId(), kind: 'variant', variantId: picked.variant.id, servings: picked.servings, foodId: null, grams: null }
+/** A saved meal gives copies of its items; a food or a recipe gives one. */
+export function pickedToMealItems(picked: PickedItem): MealItem[] {
+  switch (picked.kind) {
+    case 'food':
+      return [{ id: newId(), kind: 'food', foodId: picked.food.id, grams: picked.grams, variantId: null, servings: null }]
+    case 'variant':
+      return [{ id: newId(), kind: 'variant', variantId: picked.variant.id, servings: picked.servings, foodId: null, grams: null }]
+    case 'meal':
+      return picked.meal.items.map((item) => ({ ...item, id: newId() }))
+  }
 }
 
-export function pickedName(picked: PickedItem) {
-  return picked.kind === 'food' ? foodName(picked.food) : `${picked.recipe.name} · ${picked.variant.name}`
+/** What was logged, as items for a saved meal. An estimate from a photo has no food behind it, so it's left out. */
+export function entriesToMealItems(entries: JournalEntry[]): MealItem[] {
+  return entries
+    .filter((e) => e.foodId != null || e.variantId != null)
+    .map((e) => ({ id: newId(), kind: e.kind, foodId: e.foodId, grams: e.grams, variantId: e.variantId, servings: e.servings }))
 }
 
 export async function updateEntryQuantity(entry: JournalEntry, quantity: number, foods: FoodsById, variants: VariantsById, ownerId: string) {

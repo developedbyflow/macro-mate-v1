@@ -80,6 +80,7 @@ export const auth = {
     bringAllText: 'Your foods, pantry, recipes, plans, and lists go into the shared kitchen.',
     bringNothing: 'No',
     bringNothingText: 'What you have now moves to your archive. You can bring it back anytime, from Profile.',
+    readerText: 'You’re joining as a reader: you see everything in the kitchen, but can’t change it. What’s in your kitchen now moves to your archive, and you can bring it back when you leave.',
     moving: 'Moving your data…',
     join: 'Join the kitchen',
     name: 'Your name',

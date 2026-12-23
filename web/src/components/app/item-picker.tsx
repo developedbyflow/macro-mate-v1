@@ -3,7 +3,7 @@ import { ChevronLeft, Refrigerator, ScanBarcode, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import type { Food, Recipe, RecipeVariant } from '@/api/types'
+import type { Food, Recipe, RecipeVariant, SavedMeal } from '@/api/types'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -15,15 +15,15 @@ import { useCanAddFood,
   useProfile,
   useRecentFoodIds,
   useRecipes,
-  useVariants,
-} from '@/hooks/use-data'
+  useVariants, useSavedMeals, useVariantsById } from '@/hooks/use-data'
 import { useDesktop } from '@/hooks/use-desktop'
-import { foodGrades, forGrams, isExcluded, scale, variantTotals } from '@/lib/nutrition'
+import { foodGrades, forGrams, isExcluded, mealTotals, scale, variantTotals } from '@/lib/nutrition'
 import { search } from '@/lib/search'
 import { categoryLabel } from '@/lib/categories'
 import { num, units } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { GradeBadges } from './badges'
+import { MealItems } from './meal-items'
 import { MacroLine } from './nutrients'
 import { NumberStepper } from './number-stepper'
 import { Scanner } from './scanner'
@@ -32,6 +32,7 @@ import { foodName, foodSearchText } from '@/lib/food-name'
 export type PickedItem =
   | { kind: 'food'; food: Food; grams: number }
   | { kind: 'variant'; recipe: Recipe; variant: RecipeVariant; servings: number }
+  | { kind: 'meal'; meal: SavedMeal }
 
 type Props = {
   open: boolean
@@ -44,7 +45,7 @@ type Props = {
   startScanning?: boolean
 }
 
-type Tab = 'all' | 'recent' | 'pantry' | 'recipes'
+type Tab = 'all' | 'recent' | 'pantry' | 'recipes' | 'meals'
 
 export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = true, confirmLabel, askQuantity = true, startScanning = false }: Props) {
   const { t } = useTranslation()
@@ -56,6 +57,8 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
   const variants = useVariants()
   const profile = useProfile()
   const exclusions = useExclusions()
+  const savedMeals = useSavedMeals()
+  const variantsById = useVariantsById()
   const recent = useRecentFoodIds()
   const canAdd = useCanAddFood()
 
@@ -83,16 +86,36 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
   const pantry = usePantryFoodIds()
   const excludedRecipes = useMemo(() => new Set(profile?.excludedRecipeIds ?? []), [profile])
 
+  const visibleRecipes = useMemo(
+    () =>
+      recipes
+        .filter((r) => !excludedRecipes.has(r.id))
+        .filter((r) => !r.ingredientFoodIds.some((id) => exclusions.foodIds.has(id) || exclusions.categories.has(foodsById.get(id)?.category ?? ''))),
+    [recipes, foodsById, exclusions, excludedRecipes],
+  )
+
   const recipeRows = useMemo(() => {
-    return recipes
-      .filter((r) => !excludedRecipes.has(r.id))
-      .filter((r) => !r.ingredientFoodIds.some((id) => exclusions.foodIds.has(id) || exclusions.categories.has(foodsById.get(id)?.category ?? '')))
+    return visibleRecipes
       .flatMap((recipe) =>
         variants
           .filter((v) => v.recipeId === recipe.id)
           .map((variant) => ({ recipe, variant, perServing: variantTotals(variant, foodsById).perServing })),
       )
-  }, [recipes, variants, foodsById, exclusions, excludedRecipes])
+  }, [visibleRecipes, variants, foodsById])
+
+  const mealRows = useMemo(() => {
+    const visible = new Set(visibleRecipes.map((r) => r.id))
+    const hidden = new Set(recipes.filter((r) => !visible.has(r.id)).map((r) => r.id))
+    const allowed = savedMeals.filter(
+      (meal) =>
+        meal.items.length > 0 &&
+        !meal.items.some((item) => {
+          const food = foodsById.get(item.foodId ?? '')
+          return (food && isExcluded(food, exclusions)) || hidden.has(variantsById.get(item.variantId ?? '')?.recipeId ?? '')
+        }),
+    )
+    return search(allowed, query, (meal) => meal.name)
+  }, [savedMeals, recipes, visibleRecipes, foodsById, variantsById, exclusions, query])
 
   const foodRows = useMemo(() => {
     if (query.trim()) return search(visibleFoods, query, foodSearchText)
@@ -106,6 +129,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
     [recipeRows, query],
   )
 
+  const showMeals = allowRecipes && (effectiveTab === 'meals' || query.trim().length > 0)
   const showRecipes = allowRecipes && (effectiveTab === 'recipes' || query.trim().length > 0)
 
   function onDetected(code: string) {
@@ -134,7 +158,12 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
     { key: 'recent', label: t('foods.picker.recent') },
     { key: 'pantry', label: t('foods.pantry.title') },
     { key: 'all', label: t('foods.picker.all') },
-    ...(allowRecipes ? [{ key: 'recipes' as const, label: t('nav.recipes') }] : []),
+    ...(allowRecipes
+      ? [
+          { key: 'recipes' as const, label: t('nav.recipes') },
+          { key: 'meals' as const, label: t('plans.savedMeals.tab') },
+        ]
+      : []),
   ]
 
   return (
@@ -155,7 +184,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
                   <ChevronLeft className="size-5" />
                 </Button>
               )}
-              {selected ? (selected.kind === 'food' ? foodName(selected.food) : selected.recipe.name) : title}
+              {selected ? pickedTitle(selected) : title}
             </DrawerTitle>
           </DrawerHeader>
 
@@ -166,7 +195,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
               <div className="flex gap-2 px-4 pb-2">
                 <div className="relative flex-1">
                   <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('foods.picker.search')} className="h-10 pl-9" />
+                  <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={allowRecipes ? t('foods.picker.search') : t('foods.list.search')} className="h-10 pl-9" />
                 </div>
                 <Button variant="outline" size="icon-lg" className="size-10" aria-label={t('foods.scanBarcode')} onClick={() => setScanning(true)}>
                   <ScanBarcode className="size-5" />
@@ -190,6 +219,25 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
                 </div>
               )}
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-6">
+                {showMeals && mealRows.length > 0 && (
+                  <section>
+                    {query.trim() && <h3 className="px-2 pt-2 pb-1 text-xs font-semibold text-muted-foreground uppercase">{t('plans.savedMeals.title')}</h3>}
+                    {mealRows.map((meal) => (
+                      <button
+                        key={meal.id}
+                        type="button"
+                        className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left active:bg-muted"
+                        onClick={() => choose({ kind: 'meal', meal })}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-sm font-medium">{meal.name}</div>
+                          <MacroLine n={mealTotals(meal.items, foodsById, variantsById)} />
+                        </div>
+                        <span className="text-[11px] text-muted-foreground">{t('plans.savedMeals.itemCount', { count: meal.items.length })}</span>
+                      </button>
+                    ))}
+                  </section>
+                )}
                 {showRecipes && filteredRecipes.length > 0 && (
                   <section>
                     {query.trim() && <h3 className="px-2 pt-2 pb-1 text-xs font-semibold text-muted-foreground uppercase">{t('nav.recipes')}</h3>}
@@ -211,9 +259,11 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
                     ))}
                   </section>
                 )}
-                {effectiveTab !== 'recipes' || query.trim() ? (
+                {effectiveTab === 'meals' && !query.trim() ? (
+                  mealRows.length === 0 && <p className="px-4 py-10 text-center text-sm text-muted-foreground">{t('plans.savedMeals.empty')}</p>
+                ) : effectiveTab !== 'recipes' || query.trim() ? (
                   <section>
-                    {query.trim() && showRecipes && filteredRecipes.length > 0 && (
+                    {query.trim() && ((showRecipes && filteredRecipes.length > 0) || (showMeals && mealRows.length > 0)) && (
                       <h3 className="px-2 pt-3 pb-1 text-xs font-semibold text-muted-foreground uppercase">{t('nav.foods')}</h3>
                     )}
                     {foodRows.map((food) => (
@@ -255,6 +305,17 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
   )
 }
 
+function pickedTitle(picked: PickedItem) {
+  switch (picked.kind) {
+    case 'food':
+      return foodName(picked.food)
+    case 'variant':
+      return picked.recipe.name
+    case 'meal':
+      return picked.meal.name
+  }
+}
+
 function SelectedItem({
   selected,
   onChange,
@@ -268,6 +329,7 @@ function SelectedItem({
 }) {
   const { t } = useTranslation()
   const foodsById = useFoodsById()
+  const variantsById = useVariantsById()
 
   if (selected.kind === 'food') {
     const { food, grams } = selected
@@ -293,6 +355,22 @@ function SelectedItem({
         </div>
         <div className="rounded-xl bg-muted/60 p-3">
           <MacroLine n={forGrams(food, grams)} className="text-sm" />
+        </div>
+        <Button size="lg" className="mt-auto h-12 text-base" onClick={onConfirm}>
+          {confirmLabel}
+        </Button>
+      </div>
+    )
+  }
+
+  if (selected.kind === 'meal') {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col gap-5 px-4 pt-2 pb-6">
+        <div className="min-h-0 overflow-y-auto rounded-xl border">
+          <MealItems items={selected.meal.items} />
+        </div>
+        <div className="rounded-xl bg-muted/60 p-3">
+          <MacroLine n={mealTotals(selected.meal.items, foodsById, variantsById)} className="text-sm" />
         </div>
         <Button size="lg" className="mt-auto h-12 text-base" onClick={onConfirm}>
           {confirmLabel}

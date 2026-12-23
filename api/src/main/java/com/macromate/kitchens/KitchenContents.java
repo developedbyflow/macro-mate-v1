@@ -23,13 +23,14 @@ class KitchenContents {
                 count(Food.class, kitchenId),
                 count(Recipe.class, kitchenId),
                 count(MealPlan.class, kitchenId),
+                count(SavedMeal.class, kitchenId),
                 count(ShoppingList.class, kitchenId),
                 count(PantryItem.class, kitchenId));
     }
 
     /** The rows keep their ids, so everything that points at them stays right. */
     void move(UUID from, UUID to, SyncStamp stamp) {
-        for (var type : List.of(Food.class, Recipe.class, RecipeVariant.class, MealPlan.class, ShoppingList.class)) {
+        for (var type : List.of(Food.class, Recipe.class, RecipeVariant.class, MealPlan.class, SavedMeal.class, ShoppingList.class)) {
             entities.createQuery("""
                             update %s e set e.kitchenId = :to, e.version = :version, e.updatedAt = :now
                             where e.kitchenId = :from and e.deletedAt is null""".formatted(type.getSimpleName()))
@@ -87,6 +88,12 @@ class KitchenContents {
             });
         }
 
+        for (var meal : rows(SavedMeal.class, from)) {
+            copyRow(meal, UUID.randomUUID(), stamp, copy -> {
+                copy.setKitchenId(to);
+                copy.setItems(copyItems(meal.getItems(), foods, variants));
+            });
+        }
         for (var list : rows(ShoppingList.class, from)) {
             copyRow(list, UUID.randomUUID(), stamp, copy -> {
                 copy.setKitchenId(to);
@@ -124,7 +131,7 @@ class KitchenContents {
 
     /** The rows and the kitchen itself, for good. */
     void delete(UUID kitchenId) {
-        for (var type : List.of(PantryItem.class, ShoppingList.class, MealPlan.class, RecipeVariant.class, Recipe.class, Food.class, KitchenInvite.class)) {
+        for (var type : List.of(PantryItem.class, ShoppingList.class, SavedMeal.class, MealPlan.class, RecipeVariant.class, Recipe.class, Food.class, KitchenInvite.class)) {
             entities.createQuery("delete from %s e where e.kitchenId = :kitchenId".formatted(type.getSimpleName()))
                     .setParameter("kitchenId", kitchenId)
                     .executeUpdate();
@@ -133,10 +140,13 @@ class KitchenContents {
     }
 
     private static StoredMeal copyMeal(StoredMeal meal, Ids foods, Ids variants) {
-        var items = meal.items().stream()
+        return new StoredMeal(meal.id(), meal.label(), copyItems(meal.items(), foods, variants));
+    }
+
+    private static List<StoredMealItem> copyItems(List<StoredMealItem> items, Ids foods, Ids variants) {
+        return items.stream()
                 .map(i -> new StoredMealItem(i.id(), i.kind(), variants.of(i.variantId()), i.servings(), foods.of(i.foodId()), i.grams()))
                 .toList();
-        return new StoredMeal(meal.id(), meal.label(), items);
     }
 
     private <T extends SyncEntity> void copyRow(T original, UUID id, SyncStamp stamp, Consumer<T> change) {

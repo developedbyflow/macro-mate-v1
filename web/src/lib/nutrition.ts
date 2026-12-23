@@ -138,8 +138,12 @@ export function mealItemNutrients(item: MealItem, foods: FoodsById, variants: Va
   return zero
 }
 
+export function mealTotals(items: MealItem[], foods: FoodsById, variants: VariantsById) {
+  return sum(items.map((item) => mealItemNutrients(item, foods, variants)))
+}
+
 export function planTotals(plan: MealPlan, foods: FoodsById, variants: VariantsById) {
-  const meals = plan.meals.map((meal) => sum(meal.items.map((item) => mealItemNutrients(item, foods, variants))))
+  const meals = plan.meals.map((meal) => mealTotals(meal.items, foods, variants))
   return { meals, total: sum(meals) }
 }
 

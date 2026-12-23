@@ -627,6 +627,8 @@ export interface components {
             /** Format: int64 */
             mealPlans: number;
             /** Format: int64 */
+            savedMeals: number;
+            /** Format: int64 */
             shoppingLists: number;
             /** Format: int64 */
             pantryItems: number;
@@ -694,10 +696,14 @@ export interface components {
         LeaveResult: {
             hasArchive: boolean;
         };
+        CreateInviteRequest: {
+            canEdit: boolean | null;
+        };
         InviteCreated: {
             token: string;
             /** Format: date-time */
             expiresAt: string;
+            canEdit: boolean;
         };
         RegisterRequest: {
             email: string;
@@ -1079,6 +1085,24 @@ export interface components {
             /** Format: double */
             grams: number;
         };
+        SavedMealRow: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            items: components["schemas"]["MealPlanRowItem"][];
+            /** Format: uuid */
+            createdBy: string;
+            /** Format: uuid */
+            kitchenId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            deletedAt: string | null;
+            /** Format: int64 */
+            version: number;
+        };
         ShoppingListRow: {
             /** Format: uuid */
             id: string;
@@ -1115,6 +1139,7 @@ export interface components {
             recipes: components["schemas"]["RecipeRow"][];
             recipeVariants: components["schemas"]["RecipeVariantRow"][];
             mealPlans: components["schemas"]["MealPlanRow"][];
+            savedMeals: components["schemas"]["SavedMealRow"][];
             shoppingLists: components["schemas"]["ShoppingListRow"][];
             pantryItems: components["schemas"]["PantryItemRow"][];
             dayPlans: components["schemas"]["DayPlanRow"][];
@@ -1197,6 +1222,7 @@ export interface components {
             members: string[];
             /** Format: date-time */
             expiresAt: string;
+            canEdit: boolean;
         };
         HealthControllerHealth: {
             status: string;
@@ -1455,7 +1481,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateInviteRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

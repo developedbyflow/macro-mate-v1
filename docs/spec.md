@@ -26,6 +26,7 @@ flowchart LR
 - **Variantă**: aceeași rețetă cu gramaje (ex. „600 kcal”, „700 kcal”). Valorile se arată pe o porție.
 - **Masă**: variante de rețete și alimente simple. Ex.: „Breakfast” = omletă, 1 porție + 1 banană.
 - **Meal plan**: o zi cu 1–5 mese, fiecare cu eticheta ei.
+- **Masă salvată**: o masă făcută o dată, pusă apoi în orice plan sau în jurnal. Se copiază acolo, deci o schimbare nu atinge planurile vechi.
 - **Listă de cumpărături**: unul sau mai multe planuri, fiecare cu numărul lui de zile.
 - **Jurnalul zilei**: ce ai mâncat azi. Ecranul principal arată cât mai ai până la țintă.
 - **Progres**: media, ziua cea mai mare și cea mai mică, zilele în țintă, macro, de unde vin carbohidrații și greutatea, pe 7 / 30 / 90 de zile.
@@ -100,6 +101,7 @@ erDiagram
   foods }o--o{ recipes : "în ingredient_food_ids"
   foods }o--o{ recipe_variants : "în ingredients (jsonb)"
   recipe_variants }o--o{ meal_plans : "în meals (jsonb)"
+  recipe_variants }o--o{ saved_meals : "în items (jsonb)"
   meal_plans }o--o{ shopping_lists : "în plans (jsonb)"
 ```
 
@@ -116,6 +118,7 @@ Reguli pentru toate tabelele sincronizate:
 | `recipes` | bucătăria | nume, preparare, timp, dificultate, poză, ingredientele main (`uuid[]`, fără cantități) |
 | `recipe_variants` | bucătăria | rețeta, nume, porții, ingredientele cu grame (`jsonb`) |
 | `meal_plans` | bucătăria | nume, mesele (`jsonb`: etichetă + elemente, fiecare element e rețetă cu porții sau aliment cu grame) |
+| `saved_meals` | bucătăria | nume, elementele (`jsonb`, ca într-o masă din plan) |
 | `shopping_lists` | bucătăria | nume, planurile cu zile (`jsonb`), ce s-a bifat (`text[]`) |
 | `day_plans` | al fiecăruia | ziua și planul ales pentru ea |
 | `journal_entries` | al fiecăruia | ziua, masa, ce s-a mâncat, cantitatea și valorile copiate în momentul notării |
@@ -139,7 +142,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Sus: ținta, cât ai mâncat și cât mai ai, pentru kcal, proteine, carbohidrați, grăsimi, fibre și sodiu.
    - Jurnalul e grupat pe mesele planului zilei, cu etichetele lor.
    - **O atingere** pe o masă din plan o trece în jurnal cu tot ce are. Poți și să bifezi doar un element din ea.
-   - **„Adaugă”** la o masă deschide o căutare cu tab-urile Recente, Cămara, Toate și Rețete. Butonul de scanare e chiar acolo.
+   - **„Adaugă”** la o masă deschide o căutare cu tab-urile Recente, Cămara, Toate, Rețete și Mese. Butonul de scanare e chiar acolo.
    - **Cantitatea** se schimbă cu butoane de + și − (sau în bucăți, unde alimentul are `unit_weight_g`), fără tastatură.
    - **„Copiază de ieri”** pe o masă sau pe toată ziua (meniul ⋯ din antet; butonul apare și când ziua e goală).
    - **Scanarea** din antet deschide camera pentru masa de acum (după oră). Un cod necunoscut deschide „Aliment nou” cu codul deja căutat.
@@ -157,6 +160,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
 4. **Planuri**
    - Lista de meal plan-uri, cu buton de duplicare.
    - Editorul: 1–5 mese cu etichete. În fiecare masă pui variante și alimente. Totalul pe zi apare lângă ținta ta.
+   - **Mese salvate**: le faci aici sau le salvezi din meniul ⋯ al unei mese, din plan sau din Azi.
 5. **Cumpărături**
    - Alegi planurile și câte zile, ex. „A × 5 zile” + „B × 5 zile”.
    - Lista e grupată pe rețete, iar alimentele simple au grupul lor. Fiecare produs are bifă. Merge offline, în magazin.

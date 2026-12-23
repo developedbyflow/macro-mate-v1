@@ -21,4 +21,6 @@ public class KitchenInvite {
     private Instant expiresAt;
     private Instant usedAt;
     private UUID usedBy;
+    /** Whether the one who uses it becomes an editor or a reader. */
+    private boolean canEdit = true;
 }

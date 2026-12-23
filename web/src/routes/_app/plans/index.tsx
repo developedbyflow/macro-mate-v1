@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { CalendarRange, ChevronRight, Copy, Plus } from 'lucide-react'
+import { Bookmark, CalendarRange, ChevronRight, Copy, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import type { MealPlan } from '@/api/types'
@@ -7,10 +7,10 @@ import { MacroLine } from '@/components/app/nutrients'
 import { PageHeader } from '@/components/app/page-header'
 import { Button } from '@/components/ui/button'
 import { newId, saveRow } from '@/db/mutations'
-import { useCanEditKitchen, useFoodsById, useMealPlans, useUsersById, useVariantsById } from '@/hooks/use-data'
+import { useCanEditKitchen, useFoodsById, useMealPlans, useSavedMeals, useUsersById, useVariantsById } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
 import { defaultMeals } from '@/lib/meals'
-import { planTotals } from '@/lib/nutrition'
+import { mealTotals, planTotals } from '@/lib/nutrition'
 
 export const Route = createFileRoute('/_app/plans/')({
   component: PlansPage,
@@ -22,6 +22,7 @@ function PlansPage() {
   const ownerId = useOwnerId()
   const canEdit = useCanEditKitchen()
   const plans = useMealPlans()
+  const savedMeals = useSavedMeals()
   const foods = useFoodsById()
   const variants = useVariantsById()
   const users = useUsersById()
@@ -34,6 +35,12 @@ function PlansPage() {
       ownerId,
     )
     await navigate({ to: '/plans/$planId', params: { planId: id } })
+  }
+
+  async function createMeal() {
+    const id = newId()
+    await saveRow('savedMeals', { id, name: t('plans.savedMeals.defaultName'), items: [] }, ownerId)
+    await navigate({ to: '/plans/meals/$mealId', params: { mealId: id } })
   }
 
   async function duplicate(plan: MealPlan) {
@@ -94,6 +101,33 @@ function PlansPage() {
           </div>
         )}
       </main>
+      {(canEdit || savedMeals.length > 0) && (
+        <section className="mx-auto max-w-2xl space-y-2 px-4 pt-8 pb-4 lg:mx-0 lg:max-w-none lg:px-8 lg:pb-8">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">{t('plans.savedMeals.title')}</h2>
+            {canEdit && (
+              <Button size="sm" variant="secondary" onClick={() => void createMeal()}>
+                <Plus className="size-4" /> {t('plans.savedMeals.new')}
+              </Button>
+            )}
+          </div>
+          {savedMeals.length === 0 && <p className="text-sm text-muted-foreground">{t('plans.savedMeals.empty')}</p>}
+          <div className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 xl:grid-cols-3 2xl:grid-cols-4">
+            {savedMeals.map((meal) => (
+              <Link key={meal.id} to="/plans/meals/$mealId" params={{ mealId: meal.id }} className="flex items-center gap-3 rounded-2xl border bg-card p-3 transition-colors hover:bg-muted active:bg-muted">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+                  <Bookmark className="size-5" />
+                </span>
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="truncate font-semibold">{meal.name}</div>
+                  <MacroLine n={mealTotals(meal.items, foods, variants)} />
+                </div>
+                <ChevronRight className="size-4 text-muted-foreground" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </>
   )
 }

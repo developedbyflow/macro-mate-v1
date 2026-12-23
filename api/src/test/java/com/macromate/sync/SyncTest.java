@@ -187,6 +187,21 @@ class SyncTest extends ApiTest {
     }
 
     @Test
+    void aSavedMealNeedsANameAndItemsWithAQuantity() {
+        var ana = newUser("Ana");
+        UUID good = UUID.randomUUID(), nameless = UUID.randomUUID(), empty = UUID.randomUUID();
+        var item = Map.of("id", UUID.randomUUID(), "kind", "food", "foodId", UUID.randomUUID(), "grams", 120.5);
+
+        var rejected = ana.push(
+                upsert("savedMeals", good, Map.of("name", "Prânz rapid", "items", List.of(item))),
+                upsert("savedMeals", nameless, Map.of("name", " ", "items", List.of(item))),
+                upsert("savedMeals", empty, Map.of("name", "Prânz", "items", List.of(Map.of("id", UUID.randomUUID(), "kind", "food", "foodId", UUID.randomUUID())))));
+
+        assertThat(rejected).isEqualTo(Map.of(nameless, "name-required", empty, "invalid-meal-item"));
+        assertThat(find(ana.pull(0).get("savedMeals"), good).at("/items/0/grams").asDouble()).isEqualTo(120.5);
+    }
+
+    @Test
     void tooManyChangesAreRefused() {
         var changes = IntStream.rangeClosed(0, 2000).mapToObj(_ -> delete("recipes", UUID.randomUUID())).toList();
         var response = newUser("Ana").post("/api/sync", Map.of("changes", changes));

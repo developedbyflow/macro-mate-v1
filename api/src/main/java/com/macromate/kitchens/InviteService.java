@@ -34,7 +34,7 @@ class InviteService {
     private final SecureRandom random = new SecureRandom();
 
     @Transactional
-    InviteCreated create(UUID userId) {
+    InviteCreated create(UUID userId, boolean canEdit) {
         var user = users.getLoggedIn(userId);
         KitchenService.requireEditor(user);
         var bytes = new byte[TOKEN_BYTES];
@@ -47,18 +47,19 @@ class InviteService {
         invite.setCreatedBy(userId);
         invite.setCreatedAt(now);
         invite.setExpiresAt(now.plus(LIFETIME));
+        invite.setCanEdit(canEdit);
         entities.persist(invite);
-        return new InviteCreated(invite.getToken(), invite.getExpiresAt());
+        return new InviteCreated(invite.getToken(), invite.getExpiresAt(), canEdit);
     }
 
     @Transactional(readOnly = true)
     InviteInfo describe(String token) {
         var invite = valid(entities.find(KitchenInvite.class, token));
         var members = users.findByKitchenIdOrderByDisplayName(invite.getKitchenId()).stream().map(User::getDisplayName).toList();
-        return new InviteInfo(members, invite.getExpiresAt());
+        return new InviteInfo(members, invite.getExpiresAt(), invite.isCanEdit());
     }
 
-    /** {@code bringMine}: what they had moves to the new kitchen; otherwise it waits in their archive. */
+    /** {@code bringMine}: what they had moves to the new kitchen; otherwise, and always for a reader, it waits in their archive. */
     void accept(UUID userId, String token, boolean bringMine) {
         writer.write(stamp -> {
             var invite = validToUse(token);
@@ -71,7 +72,7 @@ class InviteService {
                 throw new ApiException(HttpStatus.CONFLICT, "LeaveSharedKitchenFirst");
             }
 
-            if (bringMine) {
+            if (bringMine && invite.isCanEdit()) {
                 contents.move(previous, invite.getKitchenId(), stamp);
             } else if (user.getArchiveKitchenId() != null) {
                 contents.move(previous, user.getArchiveKitchenId(), stamp);
@@ -80,6 +81,7 @@ class InviteService {
             }
 
             user.setKitchenId(invite.getKitchenId());
+            user.setCanEditKitchen(invite.isCanEdit());
             use(invite, userId, stamp.now());
             return null;
         });
@@ -93,6 +95,7 @@ class InviteService {
             throw new ApiException(HttpStatus.CONFLICT, "EmailAlreadyRegistered");
         }
         var user = accounts.createIn(invite.getKitchenId(), request.email(), request.displayName(), request.password());
+        user.setCanEditKitchen(invite.isCanEdit());
         use(invite, user.getId(), Instant.now());
         return user.getId();
     }

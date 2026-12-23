@@ -137,7 +137,7 @@ export const foods = {
     recent: 'Recente',
     all: 'Toate',
     backToList: 'Înapoi la listă',
-    search: 'Caută aliment sau rețetă',
+    search: 'Caută aliment, rețetă sau masă',
     perServing: '/ porție',
     pantryEmpty: 'Cămara e goală. Adaugă alimente din „Toate” sau din Alimente.',
     nothingFound: 'Nu am găsit nimic.',

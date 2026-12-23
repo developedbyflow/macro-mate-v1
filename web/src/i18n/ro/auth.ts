@@ -80,6 +80,7 @@ export const auth = {
     bringAllText: 'Alimentele, cămara, rețetele, planurile și listele tale intră în bucătăria comună.',
     bringNothing: 'Nu',
     bringNothingText: 'Ce ai acum se mută în arhiva ta. Le poți aduce oricând, din Profil.',
+    readerText: 'Intri ca cititor: vezi tot ce e în bucătărie, dar nu modifici. Ce ai acum în bucătăria ta se mută în arhivă și îl poți aduce înapoi când ieși de aici.',
     moving: 'Se mută datele…',
     join: 'Intră în bucătărie',
     name: 'Numele tău',

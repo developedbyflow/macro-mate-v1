@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
-import type { DayPlan, Food, JournalEntry, MealPlan, MeResponse, Recipe, RecipeVariant, ShoppingList, UserProfile, WeightEntry } from '@/api/types'
+import type { DayPlan, Food, JournalEntry, MealPlan, MeResponse, Recipe, RecipeVariant, SavedMeal, ShoppingList, UserProfile, WeightEntry } from '@/api/types'
 import { db } from '@/db/database'
 import type { Exclusions } from '@/lib/nutrition'
 import { foodName } from '@/lib/food-name'
@@ -95,6 +95,14 @@ export function useMealPlan(id: string) {
 export function useMealPlansById() {
   const plans = useLiveQuery(() => db.mealPlans.toArray()) ?? empty
   return useMemo(() => new Map(plans.map((p) => [p.id, p])), [plans])
+}
+
+export function useSavedMeals(): SavedMeal[] {
+  return useLiveQuery(async () => alive(await db.savedMeals.toArray()).sort((a, b) => a.name.localeCompare(b.name, 'ro'))) ?? empty
+}
+
+export function useSavedMeal(id: string) {
+  return useLiveQuery(() => db.savedMeals.get(id), [id])
 }
 
 export function useShoppingLists(): ShoppingList[] {

@@ -48,11 +48,13 @@ flowchart TD
 
 ### Invitația
 
-1. Din Profil: **„Invită în bucătărie”** dă un link.
+1. Din Profil alegi rolul (editor sau cititor), iar **„Invită în bucătărie”** dă un link.
 2. Cine îl deschide își face cont din link sau se loghează, apoi acceptă.
 3. Modalul la acceptare: **„Aduci și ce ai tu?”**, cu Da bifat implicit.
    - **Da**: cămara, rețetele, planurile și listele lui se adaugă în bucătăria comună. Un aliment pe care îl aveți amândoi în cămară apare o singură dată.
    - **Nu**: ce avea se mută în **arhiva lui**, neatins. O vede în Profil → „Arhiva mea” și poate aduce de acolo câte un lucru oricând.
+
+Un cititor nu e întrebat: ce avea se mută în arhiva lui.
 
 ### Plecarea
 

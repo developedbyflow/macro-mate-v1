@@ -8,6 +8,7 @@ export type RecipeVariant = Schemas['RecipeVariantRow']
 export type VariantIngredient = Schemas['RecipeVariantRowIngredient']
 export type MealPlan = Schemas['MealPlanRow']
 export type Meal = Schemas['MealPlanRowMeal']
+export type SavedMeal = Schemas['SavedMealRow']
 export type MealItem = Schemas['MealPlanRowItem']
 export type ShoppingList = Schemas['ShoppingListRow']
 export type ShoppingListPlan = Schemas['ShoppingListRowListPlan']
@@ -37,13 +38,14 @@ export type FoodDemand = Schemas['FoodDemand']
 export type OpenReport = Schemas['OpenReport']
 export type PromotedFood = Schemas['PromotedFood']
 
-export type SyncRow = Food | Recipe | RecipeVariant | MealPlan | ShoppingList | DayPlan | JournalEntry | UserProfile | WeightEntry | PantryItem
+export type SyncRow = Food | Recipe | RecipeVariant | MealPlan | ShoppingList | DayPlan | JournalEntry | UserProfile | WeightEntry | PantryItem | SavedMeal
 
 export type TableName =
   | 'foods'
   | 'recipes'
   | 'recipeVariants'
   | 'mealPlans'
+  | 'savedMeals'
   | 'shoppingLists'
   | 'pantryItems'
   | 'dayPlans'
@@ -56,6 +58,7 @@ export type RowOf<T extends TableName> = {
   recipes: Recipe
   recipeVariants: RecipeVariant
   mealPlans: MealPlan
+  savedMeals: SavedMeal
   shoppingLists: ShoppingList
   pantryItems: PantryItem
   dayPlans: DayPlan

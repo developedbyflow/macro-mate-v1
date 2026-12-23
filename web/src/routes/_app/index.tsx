@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { CalendarDays, Camera, ChartLine, Check, CircleCheck, ChevronLeft, ChevronRight, Copy, MoreHorizontal, Plus, ScanBarcode, Target } from 'lucide-react'
+import { Bookmark, CalendarDays, Camera, ChartLine, Check, CircleCheck, ChevronLeft, ChevronRight, Copy, MoreHorizontal, Plus, ScanBarcode, Target } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -9,6 +9,7 @@ import { NativeSelect } from '@/components/app/native-select'
 import { NumberStepper } from '@/components/app/number-stepper'
 import { DaySummary, DaySummaryBar, MacroLine } from '@/components/app/nutrients'
 import { PageHeader } from '@/components/app/page-header'
+import { SaveMealDialog } from '@/components/app/save-meal-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
@@ -16,7 +17,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { db } from '@/db/database'
 import { deleteRow, newId, saveRow } from '@/db/mutations'
-import {
+import { useCanEditKitchen,
   useDayPlan,
   useFoodsById,
   useJournal,
@@ -32,7 +33,7 @@ import { useDesktop } from '@/hooks/use-desktop'
 import { useOwnerId } from '@/hooks/use-owner'
 import { addDays, formatDay, longDate, today } from '@/lib/dates'
 import { kcal, kg, servings } from '@/lib/format'
-import { entryDisplayName, entryName, entryNutrients, logEstimatedItem, logMealItem, pickedName, pickedToMealItem, updateEntryQuantity } from '@/lib/journal'
+import { entriesToMealItems, entryDisplayName, entryName, entryNutrients, logEstimatedItem, logMealItem, pickedToMealItems, updateEntryQuantity } from '@/lib/journal'
 import { defaultMeals, extraMeal, mealLabel, mealRank, sameMeal } from '@/lib/meals'
 import { mealItemNutrients, scale, sum } from '@/lib/nutrition'
 import { maintenanceKcal, projectedWeight, targetFromProfile } from '@/lib/targets'
@@ -75,6 +76,8 @@ function TodayPage() {
   const [editing, setEditing] = useState<JournalEntry | null>(null)
   const [copying, setCopying] = useState<{ label?: string } | null>(null)
   const [scanning, setScanning] = useState(false)
+  const [saving, setSaving] = useState<MealItem[] | null>(null)
+  const canEditKitchen = useCanEditKitchen()
 
   const plan = dayPlan?.mealPlanId ? plansById.get(dayPlan.mealPlanId) : undefined
   const activePlan = plan && !plan.deletedAt ? plan : undefined
@@ -125,8 +128,9 @@ function TodayPage() {
   }
 
   async function addPicked(label: string, picked: PickedItem) {
-    const item = pickedToMealItem(picked)
-    await logMealItem({ date, mealLabel: label, item, foods, variants, name: pickedName(picked), fromPlan: false }, ownerId)
+    for (const item of pickedToMealItems(picked)) {
+      await logMealItem({ date, mealLabel: label, item, foods, variants, name: nameOf(item), fromPlan: false }, ownerId)
+    }
   }
 
   async function copyFrom(day: string, label?: string) {
@@ -280,6 +284,7 @@ function TodayPage() {
           {groups.map((group) => {
             const loggedIds = new Set(group.entries.map((e) => e.mealItemId))
             const planned = group.meal?.items.filter((i) => !loggedIds.has(i.id)) ?? []
+            const savable = group.entries.length > 0 ? entriesToMealItems(group.entries) : planned
             const groupTotal = sum(group.entries.map(entryNutrients))
             return (
               <section key={group.label} className="overflow-hidden rounded-2xl border bg-card">
@@ -304,6 +309,11 @@ function TodayPage() {
                       <DropdownMenuItem onClick={() => setCopying({ label: group.label })}>
                         <CalendarDays className="size-4" /> {t('today.copyFromDate')}
                       </DropdownMenuItem>
+                      {canEditKitchen && (
+                        <DropdownMenuItem disabled={savable.length === 0} onClick={() => setSaving(savable)}>
+                          <Bookmark className="size-4" /> {t('plans.savedMeals.save')}
+                        </DropdownMenuItem>
+                      )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
@@ -379,6 +389,8 @@ function TodayPage() {
         title={t('today.addTo', { meal: mealLabel(pickerLabel ?? '') })}
         onPick={(picked) => pickerLabel && void addPicked(pickerLabel, picked)}
       />
+
+      <SaveMealDialog items={saving} onClose={() => setSaving(null)} />
 
       <MealScan open={scanning} onOpenChange={setScanning} meals={scanMeals} defaultMeal={currentMeal()} onAdd={addScanned} />
 

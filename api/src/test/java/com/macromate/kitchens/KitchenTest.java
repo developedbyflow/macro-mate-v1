@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
@@ -148,6 +149,9 @@ class KitchenTest extends ApiTest {
                 upsert("mealPlans", plan, Map.of("name", "Luni", "meals", List.of(Map.of("id", UUID.randomUUID(), "label", "Prânz", "items", List.of(
                         Map.of("id", UUID.randomUUID(), "kind", "variant", "variantId", variant, "servings", 1),
                         Map.of("id", UUID.randomUUID(), "kind", "food", "foodId", food, "grams", 100)))))),
+                upsert("savedMeals", UUID.randomUUID(), Map.of("name", "Prânz rapid", "items", List.of(
+                        Map.of("id", UUID.randomUUID(), "kind", "variant", "variantId", variant, "servings", 1),
+                        Map.of("id", UUID.randomUUID(), "kind", "food", "foodId", food, "grams", 100)))),
                 upsert("shoppingLists", UUID.randomUUID(), Map.of("name", "Săptămâna", "plans", List.of(Map.of("mealPlanId", plan, "days", 5)))),
                 upsert("pantryItems", PantryIds.of(uuid(before.get("kitchenId")), food), Map.of("foodId", food)))).isEmpty();
         ana.push(delete("recipes", gone));
@@ -176,6 +180,8 @@ class KitchenTest extends ApiTest {
         assertThat(uuid(variantCopy.at("/ingredients/1/foodId"))).isEqualTo(general);
         assertThat(planCopy.at("/meals/0/items/0/variantId")).isEqualTo(variantCopy.get("id"));
         assertThat(planCopy.at("/meals/0/items/1/foodId")).isEqualTo(foodCopy.get("id"));
+        assertThat(mine.at("/savedMeals/0/items/0/variantId")).isEqualTo(variantCopy.get("id"));
+        assertThat(mine.at("/savedMeals/0/items/1/foodId")).isEqualTo(foodCopy.get("id"));
         assertThat(mine.at("/shoppingLists/0/plans/0/mealPlanId")).isEqualTo(planCopy.get("id"));
         assertThat(mine.at("/pantryItems/0/foodId")).isEqualTo(foodCopy.get("id"));
         assertThat(uuid(mine.at("/pantryItems/0/id"))).isEqualTo(PantryIds.of(uuid(mine.get("kitchenId")), uuid(foodCopy.get("id"))));
@@ -189,7 +195,7 @@ class KitchenTest extends ApiTest {
         assertThat(profile.at("/excludedRecipeIds/0")).isEqualTo(recipeCopy.get("id"));
 
         var anasViewAfter = ana.pull(0);
-        for (var table : List.of("foods", "recipes", "recipeVariants", "mealPlans", "shoppingLists", "pantryItems")) {
+        for (var table : List.of("foods", "recipes", "recipeVariants", "mealPlans", "savedMeals", "shoppingLists", "pantryItems")) {
             assertThat(list(anasViewAfter.get(table))).as(table).containsExactlyInAnyOrderElementsOf(list(anasView.get(table)));
         }
     }
@@ -333,6 +339,7 @@ class KitchenTest extends ApiTest {
                 upsert("recipes", UUID.randomUUID(), Map.of("name", "Nouă")),
                 upsert("recipeVariants", UUID.randomUUID(), Map.of("recipeId", recipe, "name", "400 kcal")),
                 upsert("mealPlans", UUID.randomUUID(), Map.of("name", "Luni")),
+                upsert("savedMeals", UUID.randomUUID(), Map.of("name", "Prânz rapid")),
                 upsert("shoppingLists", UUID.randomUUID(), Map.of("name", "Săptămâna")),
                 upsert("pantryItems", pantry, Map.of("foodId", general)));
         var refused = bob.push(changes.toArray());
@@ -343,6 +350,38 @@ class KitchenTest extends ApiTest {
 
         ok(setCanEdit(ana, memberId(ana, "Bob"), true));
         assertThat(bob.push(upsert("recipes", recipe, Map.of("name", "Schimbată")))).isEmpty();
+    }
+
+    @Test
+    void aReadersInviteLetsThemInAsAReader() {
+        var ana = newUser("Ana");
+        var bob = newUser("Bob");
+        addRecipe(bob, "Ciorbă");
+        Supplier<String> readersLink = () -> ok(ana.post("/api/kitchen/invites", Map.of("canEdit", false))).get("token").asString();
+        var link = readersLink.get();
+        assertThat(ok(guest().get("/api/invites/" + link)).get("canEdit").asBoolean()).isFalse();
+
+        var joined = ok(accept(bob, link, true));
+        ok(register(guest(), readersLink.get(), newEmail("Maria"), "Maria", PASSWORD));
+
+        assertThat(joined.at("/archive/recipes").asInt()).isEqualTo(1);
+        assertThat(ana.pull(0).get("recipes")).isEmpty();
+        assertThat(list(kitchen(ana).get("members")).stream().map(m -> m.get("displayName").asString() + " " + m.get("canEdit").asBoolean()))
+                .containsExactly("Ana true", "Bob false", "Maria false");
+    }
+
+    @Test
+    void aSavedMealAloneIsKeptInTheArchive() {
+        var ana = newUser("Ana");
+        var bob = newUser("Bob");
+        var food = uuid(bob.pull(0).at("/foods/0/id"));
+        assertThat(bob.push(upsert("savedMeals", UUID.randomUUID(), Map.of("name", "Prânz rapid", "items",
+                List.of(Map.of("id", UUID.randomUUID(), "kind", "food", "foodId", food, "grams", 100)))))).isEmpty();
+
+        assertThat(ok(accept(bob, invite(ana), false)).at("/archive/savedMeals").asInt()).isEqualTo(1);
+        ok(bob.post("/api/kitchen/archive/restore", null));
+
+        assertThat(all(ana.pull(0).get("savedMeals"), "name")).containsExactly("Prânz rapid");
     }
 
     @Test

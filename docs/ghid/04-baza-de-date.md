@@ -77,6 +77,7 @@ classDiagram
   SharedEntity <|-- KitchenEntity
   KitchenEntity <|-- Recipe
   KitchenEntity <|-- MealPlan
+  KitchenEntity <|-- SavedMeal
   KitchenEntity <|-- PantryItem
   PersonalEntity <|-- JournalEntry
   PersonalEntity <|-- DayPlan
@@ -100,7 +101,7 @@ classDiagram
 ```
 
 - **`SharedEntity`** are `createdBy`, adică „adăugat de”. `Food` o moștenește direct și are în plus `kitchenId`, care poate fi gol: gol înseamnă baza generală, pe care o văd toate conturile; altfel, alimentul e al unei bucătării.
-- **`KitchenEntity`** adaugă `kitchenId`: a cărei bucătării e rândul. Rețetele, variantele, planurile, listele și cămara o moștenesc. Le văd doar membrii bucătăriei.
+- **`KitchenEntity`** adaugă `kitchenId`: a cărei bucătării e rândul. Rețetele, variantele, planurile, mesele salvate, listele și cămara o moștenesc. Le văd doar membrii bucătăriei.
 - **`PersonalEntity`** e pentru datele fiecăruia. `userId` spune al cui e rândul. Serverul nu dă rândul altcuiva.
 
 ## Tabelele
@@ -111,10 +112,11 @@ classDiagram
 | `recipes` | bucătăria | rețeta principală: nume, preparare, timp, dificultate, lista de ingrediente fără cantități |
 | `recipe_variants` | bucătăria | o variantă: porții și ingrediente cu grame |
 | `meal_plans` | bucătăria | o zi: mesele și ce e în fiecare |
+| `saved_meals` | bucătăria | o masă făcută o dată: numele și ce e în ea |
 | `shopping_lists` | bucătăria | planurile cu zile, ce s-a bifat |
 | `pantry_items` | bucătăria | cămara: câte un rând pentru fiecare aliment din ea |
 | `kitchens` | — | bucătăriile: id și proprietarul (`owner_id`) |
-| `kitchen_invites` | — | invitațiile: token, bucătăria, data de expirare, când a fost folosită |
+| `kitchen_invites` | — | invitațiile: token, bucătăria, data de expirare, când a fost folosită, dacă intri ca editor sau cititor (`can_edit`) |
 | `day_plans` | al fiecăruia | ce plan ai ales pentru o zi și dacă ziua e completă (`completed_at`) |
 | `journal_entries` | al fiecăruia | ce ai mâncat, cu valorile copiate în momentul notării |
 | `weight_entries` | al fiecăruia | cântăririle, una pe zi |
@@ -199,7 +201,7 @@ WHERE name = 'Afine' AND kitchen_id IS NULL;
 Exemplu: vrei să ții la aliment și zahărul (`sugarG`).
 
 1. Adaugi câmpul în `data/Food.java`: `private Double sugarG;`. E `Double`, nu `double`, pentru că alimentele existente nu-l au.
-2. Scrii migrarea, cu următorul număr liber, de exemplu `db/migration/V6__food_sugar.sql`:
+2. Scrii migrarea, cu următorul număr liber, de exemplu `db/migration/V8__food_sugar.sql`:
    ```sql
    ALTER TABLE foods ADD COLUMN sugar_g double precision;
    ```

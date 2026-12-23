@@ -13,6 +13,7 @@ record SyncPullResponse(
         List<RecipeRow> recipes,
         List<RecipeVariantRow> recipeVariants,
         List<MealPlanRow> mealPlans,
+        List<SavedMealRow> savedMeals,
         List<ShoppingListRow> shoppingLists,
         List<PantryItemRow> pantryItems,
         List<DayPlanRow> dayPlans,

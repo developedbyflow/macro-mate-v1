@@ -46,6 +46,18 @@ Mesele fără plan se ordonează așa: întâi cele cunoscute, în ordinea zilei
 
 Fiecare card de masă are în antet totalul mesei: calorii și macro, adunate din intrările ei (`MacroLine`).
 
+## Mesele salvate
+
+O **masă salvată** e o combinație pe care o faci o dată și o pui oriunde: în orice plan sau direct în jurnal. Nu mai alegi de fiecare dată aceleași alimente.
+
+- **O salvezi** din meniul ⋯ al unei mese, din Azi sau dintr-un plan: „Salvează masa”. În Azi se salvează ce ai notat; dacă n-ai notat nimic, ce e în plan. Alimentele „estimat” nu intră, pentru că nu sunt în bază.
+- **O faci de la zero** în Planuri → „Mese salvate” → „Masă nouă”. Tot acolo o modifici sau o ștergi.
+- **O pui** cu „Adaugă”, din tab-ul „Mese” sau prin căutare. Se adaugă toate elementele ei deodată.
+
+Când o pui undeva, elementele se **copiază** (`pickedToMealItems` din `lib/journal.ts`). Dacă schimbi apoi masa salvată, planurile și jurnalul rămân cum erau.
+
+Sunt ale bucătăriei, în tabelul `saved_meals`. Un cititor le vede și le poate nota în jurnalul lui, dar nu le modifică. O masă care conține ceva exclus din profilul tău nu apare la „Adaugă”.
+
 ## Copierea dintr-o zi
 
 Lângă „Fără plan”, când ziua e goală, apar două butoane:
@@ -113,5 +125,6 @@ Dacă profilul n-are sex, an naștere, înălțime și activitate, cardul te tri
 | meniul din stânga | `web/src/components/app/side-nav.tsx` |
 | scanarea farfuriei | `web/src/components/app/meal-scan.tsx` |
 | scrierea intrărilor (aliment, rețetă, estimat) | `web/src/lib/journal.ts` |
+| mesele salvate | `web/src/components/app/save-meal-dialog.tsx`, `web/src/routes/_app/plans/meals/$mealId.tsx` |
 | numele și ordinea meselor | `web/src/lib/meals.ts` |
 | menținerea și estimarea | `maintenanceKcal`, `projectedWeight` din `web/src/lib/targets.ts` |

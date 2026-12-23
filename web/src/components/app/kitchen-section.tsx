@@ -30,6 +30,7 @@ function archiveText(archive: NonNullable<KitchenInfo['archive']>) {
     [archive.foods, 'profile.kitchen.archive.foods'],
     [archive.recipes, 'profile.kitchen.archive.recipes'],
     [archive.mealPlans, 'profile.kitchen.archive.mealPlans'],
+    [archive.savedMeals, 'profile.kitchen.archive.savedMeals'],
     [archive.shoppingLists, 'profile.kitchen.archive.shoppingLists'],
     [archive.pantryItems, 'profile.kitchen.archive.pantryItems'],
   ] as const
@@ -50,13 +51,14 @@ export function KitchenSection() {
   const queryClient = useQueryClient()
   const kitchen = useQuery({ queryKey: ['kitchen'], queryFn: api.kitchen, enabled: online })
   const [invite, setInvite] = useState<{ url: string; expiresAt: string } | null>(null)
+  const [inviteEditor, setInviteEditor] = useState(true)
   const [copied, setCopied] = useState(false)
   const [askArchive, setAskArchive] = useState(false)
 
   const refresh = (info?: KitchenInfo) => (info ? queryClient.setQueryData(['kitchen'], info) : queryClient.invalidateQueries({ queryKey: ['kitchen'] }))
 
   const createInvite = useMutation({
-    mutationFn: api.createInvite,
+    mutationFn: () => api.createInvite(inviteEditor),
     onSuccess: (created) => {
       setCopied(false)
       setInvite({ url: `${window.location.origin}/invite/${created.token}`, expiresAt: created.expiresAt })
@@ -156,9 +158,25 @@ export function KitchenSection() {
               ))}
             </ul>
 
-            {data.ownerId === me?.id && data.members.length > 1 && <p className="text-xs text-muted-foreground">{t('profile.kitchen.rolesNote')}</p>}
+            {canEdit && <p className="text-xs text-muted-foreground">{t('profile.kitchen.rolesNote')}</p>}
             {!canEdit && <p>{t('profile.kitchen.readerNote')}</p>}
 
+            {canEdit && (
+              <label className="flex items-center gap-3">
+                <span className="flex-1">{t('profile.kitchen.inviteAs')}</span>
+                <NativeSelect
+                  className="w-28 shrink-0"
+                  value={inviteEditor ? 'editor' : 'reader'}
+                  onChange={(e) => {
+                    setInviteEditor(e.target.value === 'editor')
+                    setInvite(null)
+                  }}
+                >
+                  <option value="editor">{t('profile.kitchen.editor')}</option>
+                  <option value="reader">{t('profile.kitchen.reader')}</option>
+                </NativeSelect>
+              </label>
+            )}
             {!canEdit ? null : invite ? (
               <div className="space-y-2">
                 <div className="flex gap-2">
@@ -168,7 +186,7 @@ export function KitchenSection() {
                     {copied ? t('profile.kitchen.copied') : t('profile.kitchen.send')}
                   </Button>
                 </div>
-                <p className="text-xs text-muted-foreground">{t('profile.kitchen.linkNote', { date: longDate(invite.expiresAt.slice(0, 10)) })}</p>
+                <p className="text-xs text-muted-foreground">{t('profile.kitchen.linkNote', { date: longDate(invite.expiresAt.slice(0, 10)) })} {t('profile.kitchen.linkRole', { role: inviteEditor ? t('profile.kitchen.editor') : t('profile.kitchen.reader') })}</p>
               </div>
             ) : (
               <Button variant="secondary" className="h-10 w-full" disabled={createInvite.isPending} onClick={() => createInvite.mutate()}>
