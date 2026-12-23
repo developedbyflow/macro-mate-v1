@@ -1,6 +1,4 @@
 **/node_modules
 **/dist
-**/bin
-**/obj
-api/MacroMate.Api/storage
+api
 .git

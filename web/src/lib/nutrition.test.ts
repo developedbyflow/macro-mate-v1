@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { alternativesFor, foodGrades, mealItemNutrients, proteinGrade, variantGrades, variantTotals, volumeGrade } from './nutrition'
+import { alternativesFor, foodGrades, mealItemNutrients, proteinGrade, scaleToKcal, variantGrades, variantTotals, volumeGrade } from './nutrition'
 import { food, variant } from './test-data'
 
 const egg = food({ name: 'Ou', category: 'eggs', kcal: 143, proteinG: 12.6, carbsG: 0.7, fatG: 9.5, glycemicGrade: 'A' })
@@ -24,6 +24,34 @@ describe('variantTotals', () => {
     expect(total.kcal).toBeCloseTo(286 + 88.4)
     expect(perServing.kcal).toBeCloseTo((286 + 88.4) / 2)
     expect(grams).toBe(210)
+  })
+})
+
+describe('scaleToKcal', () => {
+  const ingredients = [
+    { foodId: egg.id, grams: 200 },
+    { foodId: bread.id, grams: 100 },
+    { foodId: oil.id, grams: 10 },
+  ]
+
+  it('changes every ingredient equally, for all the servings', () => {
+    const toast = variant({ recipeId: 'r', servings: 2, ingredients })
+
+    const scaled = scaleToKcal(toast, 400, foods)
+
+    expect(scaled.map((i) => i.grams)).toEqual([250, 125, 13])
+    const { perServing } = variantTotals({ ...toast, ingredients: scaled }, foods)
+    expect(Math.abs(perServing.kcal - 400)).toBeLessThan(5)
+  })
+
+  it('never goes below 1 g of an ingredient', () => {
+    const toast = variant({ recipeId: 'r', ingredients })
+    expect(scaleToKcal(toast, 30, foods).map((i) => i.grams)).toEqual([9, 5, 1])
+  })
+
+  it('leaves the grams alone when the ingredients have no calories', () => {
+    const unknown = [{ foodId: 'deleted', grams: 50 }]
+    expect(scaleToKcal(variant({ recipeId: 'r', ingredients: unknown }), 400, foods)).toEqual(unknown)
   })
 })
 

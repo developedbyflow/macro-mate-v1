@@ -4,32 +4,15 @@
  */
 
 export interface paths {
-    "/api/health": {
+    "/api/photos/{id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        put?: never;
+        get: operations["download"];
+        put: operations["upload"];
         post?: never;
         delete?: never;
         options?: never;
@@ -37,7 +20,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/foods/{foodId}/reports": {
+    "/api/kitchen/members/{memberId}/role": {
         parameters: {
             query?: never;
             header?: never;
@@ -45,288 +28,8 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    foodId: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["FoodReportRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/barcode/{code}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    code: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["BarcodeProduct"];
-                    };
-                };
-            };
-        };
-        put?: never;
+        put: operations["setRole"];
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["LoginRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["MeResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["MeResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/forgot-password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ForgotPasswordRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/reset-password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ResetPasswordRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/confirm-email": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ConfirmEmailRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["MeResponse"];
-                    };
-                };
-            };
-        };
         delete?: never;
         options?: never;
         head?: never;
@@ -341,324 +44,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ChangeNameRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["MeResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/me/password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ChangePasswordRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/me/email": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ChangeEmailRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/register": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["SignupRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/confirm-account": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ConfirmAccountRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["MeResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/resend-confirmation": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ResendConfirmationRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/demo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["MeResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/me/delete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["DeleteAccountRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/users": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["AdminUser"][];
-                    };
-                };
-            };
-        };
-        put?: never;
+        put: operations["changeName"];
         post?: never;
         delete?: never;
         options?: never;
@@ -674,32 +60,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    userId: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["SetRoleRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["AdminUser"];
-                    };
-                };
-            };
-        };
+        put: operations["setRole_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -707,282 +68,16 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/food-demand": {
+    "/api/sync": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["FoodDemand"][];
-                    };
-                };
-            };
-        };
+        get: operations["pull"];
         put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/food-demand/{foodId}/promote": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    foodId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["PromotedFood"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/reports": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["OpenReport"][];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/reports/{reportId}/resolve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    reportId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/kitchen": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["KitchenInfo"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/kitchen/invites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["InviteCreated"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/kitchen/leave": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["LeaveResult"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/kitchen/archive/restore": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["KitchenInfo"];
-                    };
-                };
-            };
-        };
+        post: operations["push"];
         delete?: never;
         options?: never;
         head?: never;
@@ -998,72 +93,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    memberId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["KitchenInfo"];
-                    };
-                };
-            };
-        };
+        post: operations["removeMember"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/invites/{token}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    token: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["InviteInfo"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/invites/{token}/accept": {
+    "/api/kitchen/leave": {
         parameters: {
             query?: never;
             header?: never;
@@ -1072,32 +109,39 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    token: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["AcceptInviteRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["KitchenInfo"];
-                    };
-                };
-            };
+        post: operations["leave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/kitchen/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
+        get?: never;
+        put?: never;
+        post: operations["invite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/kitchen/archive/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["restoreArchive"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1113,134 +157,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    token: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["RegisterRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["MeResponse"];
-                    };
-                };
-            };
-        };
+        post: operations["register"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query: {
-                    since: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SyncPullResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["SyncPushRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SyncPushResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ai/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["AiStatus"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ai/foods/enrich": {
+    "/api/invites/{token}/accept": {
         parameters: {
             query?: never;
             header?: never;
@@ -1249,30 +173,215 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["FoodEnrichRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["FoodEnrichResponse"];
-                    };
-                };
-            };
+        post: operations["accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/foods/{foodId}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
+        get?: never;
+        put?: never;
+        post: operations["report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/resend-confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resendConfirmation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["register_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/me/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["changeEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/me/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["deleteAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["forgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["demo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/confirm-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/confirm-account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmAccount"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1288,30 +397,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["RecipeGenerateRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["RecipeDraft"];
-                    };
-                };
-            };
-        };
+        post: operations["generateRecipe"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1327,83 +413,198 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["MealScanRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["MealScanResult"];
-                    };
-                };
-            };
-        };
+        post: operations["scanMeal"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/photos/{id}": {
+    "/api/ai/foods/enrich": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
+        get?: never;
+        put?: never;
+        post: operations["enrichFood"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reports/{reportId}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
+        get?: never;
+        put?: never;
+        post: operations["resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/food-demand/{foodId}/promote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
+        get?: never;
+        put?: never;
+        post: operations["promote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/kitchen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invites/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["describe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/barcode/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["find"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["users"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/food-demand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["foodDemand"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1415,8 +616,52 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        AcceptInviteRequest: {
-            bringMine: boolean;
+        SetMemberRoleRequest: {
+            canEdit: boolean;
+        };
+        ArchiveSummary: {
+            /** Format: int64 */
+            foods: number;
+            /** Format: int64 */
+            recipes: number;
+            /** Format: int64 */
+            mealPlans: number;
+            /** Format: int64 */
+            savedMeals: number;
+            /** Format: int64 */
+            shoppingLists: number;
+            /** Format: int64 */
+            pantryItems: number;
+        };
+        KitchenInfo: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ownerId: string | null;
+            members: components["schemas"]["KitchenInfoMember"][];
+            archive: components["schemas"]["ArchiveSummary"] | null;
+        };
+        KitchenInfoMember: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+            canEdit: boolean;
+        };
+        AccountRequestsChangeName: {
+            displayName: string;
+        };
+        MeResponse: {
+            /** Format: uuid */
+            id: string;
+            email: string;
+            displayName: string;
+            isAdmin: boolean;
+            isDemo: boolean;
+            /** Format: date-time */
+            demoExpiresAt: string | null;
+        };
+        SetRoleRequest: {
+            admin: boolean;
         };
         AdminUser: {
             /** Format: uuid */
@@ -1426,84 +671,143 @@ export interface components {
             isAdmin: boolean;
             emailConfirmed: boolean;
         };
-        AiStatus: {
-            configured: boolean;
+        JsonNode: unknown;
+        SyncChange: {
+            table: string;
+            op: string;
+            /** Format: uuid */
+            id: string;
+            data: components["schemas"]["JsonNode"] | null;
         };
-        ArchiveSummary: {
-            /** Format: int32 */
-            foods: number;
-            /** Format: int32 */
-            recipes: number;
-            /** Format: int32 */
-            mealPlans: number;
-            /** Format: int32 */
-            shoppingLists: number;
-            /** Format: int32 */
-            pantryItems: number;
+        SyncPushRequest: {
+            changes: components["schemas"]["SyncChange"][];
         };
-        BarcodeProduct: {
-            barcode: string;
-            name: null | string;
-            brand: null | string;
-            values: components["schemas"]["NutritionValues"];
+        SyncPushResponse: {
+            /** Format: int64 */
+            version: number;
+            rejected: components["schemas"]["SyncPushResponseRejected"][];
         };
-        ChangeEmailRequest: {
-            newEmail: string;
-            currentPassword: string;
+        SyncPushResponseRejected: {
+            table: string;
+            /** Format: uuid */
+            id: string;
+            reason: string;
         };
-        ChangeNameRequest: {
+        LeaveResult: {
+            hasArchive: boolean;
+        };
+        CreateInviteRequest: {
+            canEdit: boolean | null;
+        };
+        InviteCreated: {
+            token: string;
+            /** Format: date-time */
+            expiresAt: string;
+            canEdit: boolean;
+        };
+        RegisterRequest: {
+            email: string;
             displayName: string;
+            password: string;
         };
-        ChangePasswordRequest: {
+        AcceptInviteRequest: {
+            bringMine: boolean;
+        };
+        FoodReportRequest: {
+            message: string;
+        };
+        AccountRequestsResetPassword: {
+            email: string;
+            token: string;
+            password: string;
+        };
+        AccountRequestsResendConfirmation: {
+            email: string;
+        };
+        AccountRequestsSignUp: {
+            email: string;
+            displayName: string;
+            password: string;
+        };
+        AccountRequestsChangePassword: {
             currentPassword: string;
             newPassword: string;
         };
-        ConfirmAccountRequest: {
-            /** Format: uuid */
-            userId: string;
-            token: string;
+        AccountRequestsChangeEmail: {
+            newEmail: string;
+            currentPassword: string;
         };
-        ConfirmEmailRequest: {
+        AccountRequestsDeleteAccount: {
+            password: string | null;
+        };
+        LoginRequest: {
+            email: string;
+            password: string;
+        };
+        AccountRequestsForgotPassword: {
+            email: string;
+        };
+        AccountRequestsConfirmEmail: {
             /** Format: uuid */
             userId: string;
             email: string;
             token: string;
         };
-        DayPlan: {
-            /** Format: date */
-            date: string;
-            /** Format: uuid */
-            mealPlanId: null | string;
-            /** Format: date-time */
-            completedAt: null | string;
+        AccountRequestsConfirmAccount: {
             /** Format: uuid */
             userId: string;
-            /** Format: uuid */
-            id: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: date-time */
-            deletedAt: null | string;
-            /** Format: int64 */
-            version: number;
+            token: string;
         };
-        DeleteAccountRequest: {
-            password: null | string;
+        RecipeGenerateRequest: {
+            prompt: string;
+            /** Format: double */
+            maxKcalPerServing: number | null;
+            remaining: components["schemas"]["RecipeGenerateRequestMacroBudget"] | null;
         };
-        DraftIngredient: {
+        RecipeGenerateRequestMacroBudget: {
+            /** Format: double */
+            kcal: number;
+            /** Format: double */
+            proteinG: number;
+            /** Format: double */
+            carbsG: number;
+            /** Format: double */
+            fatG: number;
+        };
+        RecipeDraft: {
+            name: string;
+            instructions: string;
+            /** Format: int32 */
+            prepTimeMin: number;
+            difficulty: string;
+            /** Format: int32 */
+            servings: number;
+            ingredients: components["schemas"]["RecipeDraftIngredient"][];
+            missing: components["schemas"]["RecipeDraftMissing"][];
+        };
+        RecipeDraftIngredient: {
             /** Format: uuid */
             foodId: string;
             /** Format: double */
             grams: number;
         };
-        Food: {
+        RecipeDraftMissing: {
             name: string;
-            nameEn: null | string;
-            brand: null | string;
-            barcode: null | string;
-            category: string;
+            /** Format: double */
+            grams: number;
+        };
+        MealScanRequest: {
+            imageDataUrl: string;
+        };
+        MealScanResult: {
+            foods: components["schemas"]["MealScanResultKnown"][];
+            estimated: components["schemas"]["MealScanResultEstimated"][];
+            note: string;
+        };
+        MealScanResultEstimated: {
+            name: string;
+            /** Format: double */
+            grams: number;
             /** Format: double */
             kcal: number;
             /** Format: double */
@@ -1516,48 +820,35 @@ export interface components {
             fiberG: number;
             /** Format: double */
             sodiumMg: number;
-            /** Format: double */
-            unitWeightG: null | number;
-            glycemicGrade: null | string;
-            gradesReason: null | string;
-            gradesReasonEn: null | string;
-            estimatedFields: string[];
-            source: string;
-            /** Format: uuid */
-            photoId: null | string;
-            /** Format: uuid */
-            kitchenId: null | string;
-            /** Format: uuid */
-            createdBy: string;
-            /** Format: uuid */
-            id: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: date-time */
-            deletedAt: null | string;
-            /** Format: int64 */
-            version: number;
         };
-        FoodDemand: {
+        MealScanResultKnown: {
             /** Format: uuid */
             foodId: string;
-            name: string;
-            nameEn: null | string;
-            brand: null | string;
-            barcode: null | string;
-            category: string;
-            /** Format: int32 */
-            kitchens: number;
-            inBase: boolean;
+            /** Format: double */
+            grams: number;
+            /** Format: double */
+            servedGrams: number;
         };
         FoodEnrichRequest: {
-            name: null | string;
-            nameEn: null | string;
-            brand: null | string;
+            name: string | null;
+            nameEn: string | null;
+            brand: string | null;
             values: components["schemas"]["NutritionValues"];
-            labelImageDataUrl: null | string;
+            labelImageDataUrl: string | null;
+        };
+        NutritionValues: {
+            /** Format: double */
+            kcal: number | null;
+            /** Format: double */
+            proteinG: number | null;
+            /** Format: double */
+            carbsG: number | null;
+            /** Format: double */
+            fatG: number | null;
+            /** Format: double */
+            fiberG: number | null;
+            /** Format: double */
+            sodiumMg: number | null;
         };
         FoodEnrichResponse: {
             name: string;
@@ -1580,37 +871,89 @@ export interface components {
             reason: string;
             reasonEn: string;
         };
-        FoodReportRequest: {
-            message: string;
+        PromotedFood: {
+            /** Format: uuid */
+            foodId: string;
         };
-        ForgotPasswordRequest: {
-            email: string;
-        };
-        InviteCreated: {
-            token: string;
+        DayPlanRow: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            date: string;
+            /** Format: uuid */
+            mealPlanId: string | null;
             /** Format: date-time */
-            expiresAt: string;
-        };
-        InviteInfo: {
-            members: string[];
+            completedAt: string | null;
+            /** Format: uuid */
+            userId: string;
             /** Format: date-time */
-            expiresAt: string;
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            deletedAt: string | null;
+            /** Format: int64 */
+            version: number;
         };
-        JournalEntry: {
+        FoodRow: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            nameEn: string | null;
+            brand: string | null;
+            barcode: string | null;
+            category: string;
+            /** Format: double */
+            kcal: number;
+            /** Format: double */
+            proteinG: number;
+            /** Format: double */
+            carbsG: number;
+            /** Format: double */
+            fatG: number;
+            /** Format: double */
+            fiberG: number;
+            /** Format: double */
+            sodiumMg: number;
+            /** Format: double */
+            unitWeightG: number | null;
+            glycemicGrade: string | null;
+            gradesReason: string | null;
+            gradesReasonEn: string | null;
+            estimatedFields: string[];
+            source: string;
+            /** Format: uuid */
+            photoId: string | null;
+            /** Format: uuid */
+            createdBy: string;
+            /** Format: uuid */
+            kitchenId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            deletedAt: string | null;
+            /** Format: int64 */
+            version: number;
+        };
+        JournalEntryRow: {
+            /** Format: uuid */
+            id: string;
             /** Format: date */
             date: string;
             mealLabel: string;
             /** Format: uuid */
-            mealItemId: null | string;
+            mealItemId: string | null;
             kind: string;
             /** Format: uuid */
-            variantId: null | string;
+            variantId: string | null;
             /** Format: double */
-            servings: null | number;
+            servings: number | null;
             /** Format: uuid */
-            foodId: null | string;
+            foodId: string | null;
             /** Format: double */
-            grams: null | number;
+            grams: number | null;
             name: string;
             /** Format: double */
             kcal: number;
@@ -1626,121 +969,272 @@ export interface components {
             sodiumMg: number;
             /** Format: uuid */
             userId: string;
-            /** Format: uuid */
-            id: string;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
             /** Format: date-time */
-            deletedAt: null | string;
+            deletedAt: string | null;
             /** Format: int64 */
             version: number;
         };
-        JsonElement: unknown;
-        KitchenInfo: {
+        MealPlanRow: {
             /** Format: uuid */
             id: string;
+            name: string;
+            meals: components["schemas"]["MealPlanRowMeal"][];
             /** Format: uuid */
-            ownerId: null | string;
-            members: components["schemas"]["KitchenMember"][];
-            archive: null | components["schemas"]["ArchiveSummary"];
-        };
-        KitchenMember: {
+            createdBy: string;
             /** Format: uuid */
-            id: string;
-            displayName: string;
+            kitchenId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            deletedAt: string | null;
+            /** Format: int64 */
+            version: number;
         };
-        LeaveResult: {
-            hasArchive: boolean;
-        };
-        LoginRequest: {
-            email: string;
-            password: string;
-        };
-        MacroBudget: {
-            /** Format: double */
-            kcal: number;
-            /** Format: double */
-            proteinG: number;
-            /** Format: double */
-            carbsG: number;
-            /** Format: double */
-            fatG: number;
-        };
-        Meal: {
-            /** Format: uuid */
-            id: string;
-            label: string;
-            items: components["schemas"]["MealItem"][];
-        };
-        MealItem: {
+        MealPlanRowItem: {
             /** Format: uuid */
             id: string;
             kind: string;
             /** Format: uuid */
-            variantId: null | string;
+            variantId: string | null;
             /** Format: double */
-            servings: null | number;
+            servings: number | null;
             /** Format: uuid */
-            foodId: null | string;
+            foodId: string | null;
             /** Format: double */
-            grams: null | number;
+            grams: number | null;
         };
-        MealPlan: {
-            name: string;
-            meals: components["schemas"]["Meal"][];
+        MealPlanRowMeal: {
             /** Format: uuid */
-            kitchenId: string;
+            id: string;
+            label: string;
+            items: components["schemas"]["MealPlanRowItem"][];
+        };
+        PantryItemRow: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            foodId: string;
             /** Format: uuid */
             createdBy: string;
             /** Format: uuid */
-            id: string;
+            kitchenId: string;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
             /** Format: date-time */
-            deletedAt: null | string;
+            deletedAt: string | null;
             /** Format: int64 */
             version: number;
         };
-        MealScanRequest: {
-            imageDataUrl: string;
-        };
-        MealScanResult: {
-            foods: components["schemas"]["ScannedFood"][];
-            estimated: components["schemas"]["ScannedItem"][];
-            note: string;
-        };
-        MeResponse: {
+        RecipeRow: {
             /** Format: uuid */
             id: string;
-            email: string;
-            displayName: string;
-            isAdmin: boolean;
-            isDemo: boolean;
-            /** Format: date-time */
-            demoExpiresAt: null | string;
-        };
-        MissingIngredient: {
             name: string;
+            instructions: string;
+            /** Format: int32 */
+            prepTimeMin: number | null;
+            difficulty: string;
+            /** Format: uuid */
+            photoId: string | null;
+            ingredientFoodIds: string[];
+            /** Format: uuid */
+            createdBy: string;
+            /** Format: uuid */
+            kitchenId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            deletedAt: string | null;
+            /** Format: int64 */
+            version: number;
+        };
+        RecipeVariantRow: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            recipeId: string;
+            name: string;
+            /** Format: int32 */
+            servings: number;
+            ingredients: components["schemas"]["RecipeVariantRowIngredient"][];
+            /** Format: uuid */
+            createdBy: string;
+            /** Format: uuid */
+            kitchenId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            deletedAt: string | null;
+            /** Format: int64 */
+            version: number;
+        };
+        RecipeVariantRowIngredient: {
+            /** Format: uuid */
+            foodId: string;
             /** Format: double */
             grams: number;
         };
-        NutritionValues: {
+        SavedMealRow: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            items: components["schemas"]["MealPlanRowItem"][];
+            /** Format: uuid */
+            createdBy: string;
+            /** Format: uuid */
+            kitchenId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            deletedAt: string | null;
+            /** Format: int64 */
+            version: number;
+        };
+        ShoppingListRow: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            plans: components["schemas"]["ShoppingListRowListPlan"][];
+            checkedKeys: string[];
+            /** Format: uuid */
+            createdBy: string;
+            /** Format: uuid */
+            kitchenId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            deletedAt: string | null;
+            /** Format: int64 */
+            version: number;
+        };
+        ShoppingListRowListPlan: {
+            /** Format: uuid */
+            mealPlanId: string;
+            /** Format: int32 */
+            days: number;
+        };
+        SyncPullResponse: {
+            /** Format: int64 */
+            cursor: number;
+            /** Format: uuid */
+            kitchenId: string;
+            canEditKitchen: boolean;
+            users: components["schemas"]["SyncPullResponseMember"][];
+            foods: components["schemas"]["FoodRow"][];
+            recipes: components["schemas"]["RecipeRow"][];
+            recipeVariants: components["schemas"]["RecipeVariantRow"][];
+            mealPlans: components["schemas"]["MealPlanRow"][];
+            savedMeals: components["schemas"]["SavedMealRow"][];
+            shoppingLists: components["schemas"]["ShoppingListRow"][];
+            pantryItems: components["schemas"]["PantryItemRow"][];
+            dayPlans: components["schemas"]["DayPlanRow"][];
+            journalEntries: components["schemas"]["JournalEntryRow"][];
+            userProfiles: components["schemas"]["UserProfileRow"][];
+            weightEntries: components["schemas"]["WeightEntryRow"][];
+        };
+        SyncPullResponseMember: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+        };
+        UserProfileRow: {
+            /** Format: uuid */
+            id: string;
+            sex: string | null;
+            /** Format: int32 */
+            birthYear: number | null;
             /** Format: double */
-            kcal: null | number;
+            heightCm: number | null;
             /** Format: double */
-            proteinG: null | number;
+            weightKg: number | null;
+            activityLevel: string | null;
+            goal: string | null;
             /** Format: double */
-            carbsG: null | number;
+            goalWeightKg: number | null;
             /** Format: double */
-            fatG: null | number;
+            weeklyRateKg: number | null;
             /** Format: double */
-            fiberG: null | number;
+            goalStartWeightKg: number | null;
+            /** Format: date */
+            goalStartDate: string | null;
             /** Format: double */
-            sodiumMg: null | number;
+            targetKcal: number | null;
+            /** Format: double */
+            targetProteinG: number | null;
+            /** Format: double */
+            targetCarbsG: number | null;
+            /** Format: double */
+            targetFatG: number | null;
+            /** Format: double */
+            targetFiberG: number | null;
+            /** Format: double */
+            targetSodiumMg: number | null;
+            favoriteRecipeIds: string[];
+            excludedFoodIds: string[];
+            excludedCategories: string[];
+            excludedRecipeIds: string[];
+            likedFoodIds: string[];
+            /** Format: uuid */
+            userId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            deletedAt: string | null;
+            /** Format: int64 */
+            version: number;
+        };
+        WeightEntryRow: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            date: string;
+            /** Format: double */
+            weightKg: number;
+            /** Format: uuid */
+            userId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            deletedAt: string | null;
+            /** Format: int64 */
+            version: number;
+        };
+        InviteInfo: {
+            members: string[];
+            /** Format: date-time */
+            expiresAt: string;
+            canEdit: boolean;
+        };
+        HealthControllerHealth: {
+            status: string;
+        };
+        BarcodeProduct: {
+            barcode: string;
+            name: string | null;
+            brand: string | null;
+            values: components["schemas"]["NutritionValues"];
+        };
+        AiStatus: {
+            configured: boolean;
         };
         OpenReport: {
             /** Format: uuid */
@@ -1753,277 +1247,17 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
-        PantryItem: {
+        FoodDemand: {
             /** Format: uuid */
             foodId: string;
-            /** Format: uuid */
-            kitchenId: string;
-            /** Format: uuid */
-            createdBy: string;
-            /** Format: uuid */
-            id: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: date-time */
-            deletedAt: null | string;
-            /** Format: int64 */
-            version: number;
-        };
-        PromotedFood: {
-            /** Format: uuid */
-            foodId: string;
-        };
-        Recipe: {
             name: string;
-            instructions: string;
+            nameEn: string | null;
+            brand: string | null;
+            barcode: string | null;
+            category: string;
             /** Format: int32 */
-            prepTimeMin: null | number;
-            difficulty: string;
-            /** Format: uuid */
-            photoId: null | string;
-            ingredientFoodIds: string[];
-            /** Format: uuid */
-            kitchenId: string;
-            /** Format: uuid */
-            createdBy: string;
-            /** Format: uuid */
-            id: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: date-time */
-            deletedAt: null | string;
-            /** Format: int64 */
-            version: number;
-        };
-        RecipeDraft: {
-            name: string;
-            instructions: string;
-            /** Format: int32 */
-            prepTimeMin: number;
-            difficulty: string;
-            /** Format: int32 */
-            servings: number;
-            ingredients: components["schemas"]["DraftIngredient"][];
-            missing: components["schemas"]["MissingIngredient"][];
-        };
-        RecipeGenerateRequest: {
-            prompt: string;
-            /** Format: double */
-            maxKcalPerServing: null | number;
-            remaining: null | components["schemas"]["MacroBudget"];
-        };
-        RecipeVariant: {
-            /** Format: uuid */
-            recipeId: string;
-            name: string;
-            /** Format: int32 */
-            servings: number;
-            ingredients: components["schemas"]["VariantIngredient"][];
-            /** Format: uuid */
-            kitchenId: string;
-            /** Format: uuid */
-            createdBy: string;
-            /** Format: uuid */
-            id: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: date-time */
-            deletedAt: null | string;
-            /** Format: int64 */
-            version: number;
-        };
-        RegisterRequest: {
-            token: string;
-            email: string;
-            displayName: string;
-            password: string;
-        };
-        ResendConfirmationRequest: {
-            email: string;
-        };
-        ResetPasswordRequest: {
-            email: string;
-            token: string;
-            password: string;
-        };
-        ScannedFood: {
-            /** Format: uuid */
-            foodId: string;
-            /** Format: double */
-            grams: number;
-            /** Format: double */
-            servedGrams: number;
-        };
-        ScannedItem: {
-            name: string;
-            /** Format: double */
-            grams: number;
-            /** Format: double */
-            kcal: number;
-            /** Format: double */
-            proteinG: number;
-            /** Format: double */
-            carbsG: number;
-            /** Format: double */
-            fatG: number;
-            /** Format: double */
-            fiberG: number;
-            /** Format: double */
-            sodiumMg: number;
-        };
-        SetRoleRequest: {
-            admin: boolean;
-        };
-        ShoppingList: {
-            name: string;
-            plans: components["schemas"]["ShoppingListPlan"][];
-            checkedKeys: string[];
-            /** Format: uuid */
-            kitchenId: string;
-            /** Format: uuid */
-            createdBy: string;
-            /** Format: uuid */
-            id: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: date-time */
-            deletedAt: null | string;
-            /** Format: int64 */
-            version: number;
-        };
-        ShoppingListPlan: {
-            /** Format: uuid */
-            mealPlanId: string;
-            /** Format: int32 */
-            days: number;
-        };
-        SignupRequest: {
-            email: string;
-            displayName: string;
-            password: string;
-        };
-        SyncChange: {
-            table: string;
-            op: string;
-            /** Format: uuid */
-            id: string;
-            data: null | components["schemas"]["JsonElement"];
-        };
-        SyncPullResponse: {
-            /** Format: int64 */
-            cursor: number;
-            /** Format: uuid */
-            kitchenId: string;
-            users: components["schemas"]["SyncUser"][];
-            foods: components["schemas"]["Food"][];
-            recipes: components["schemas"]["Recipe"][];
-            recipeVariants: components["schemas"]["RecipeVariant"][];
-            mealPlans: components["schemas"]["MealPlan"][];
-            shoppingLists: components["schemas"]["ShoppingList"][];
-            pantryItems: components["schemas"]["PantryItem"][];
-            dayPlans: components["schemas"]["DayPlan"][];
-            journalEntries: components["schemas"]["JournalEntry"][];
-            userProfiles: components["schemas"]["UserProfile"][];
-            weightEntries: components["schemas"]["WeightEntry"][];
-        };
-        SyncPushRequest: {
-            changes: components["schemas"]["SyncChange"][];
-        };
-        SyncPushResponse: {
-            /** Format: int64 */
-            version: number;
-            rejected: components["schemas"]["SyncRejected"][];
-        };
-        SyncRejected: {
-            table: string;
-            /** Format: uuid */
-            id: string;
-            reason: string;
-        };
-        SyncUser: {
-            /** Format: uuid */
-            id: string;
-            displayName: string;
-        };
-        UserProfile: {
-            sex: null | string;
-            /** Format: int32 */
-            birthYear: null | number;
-            /** Format: double */
-            heightCm: null | number;
-            /** Format: double */
-            weightKg: null | number;
-            activityLevel: null | string;
-            goal: null | string;
-            /** Format: double */
-            goalWeightKg: null | number;
-            /** Format: double */
-            weeklyRateKg: null | number;
-            /** Format: double */
-            goalStartWeightKg: null | number;
-            /** Format: date */
-            goalStartDate: null | string;
-            /** Format: double */
-            targetKcal: null | number;
-            /** Format: double */
-            targetProteinG: null | number;
-            /** Format: double */
-            targetCarbsG: null | number;
-            /** Format: double */
-            targetFatG: null | number;
-            /** Format: double */
-            targetFiberG: null | number;
-            /** Format: double */
-            targetSodiumMg: null | number;
-            favoriteRecipeIds: string[];
-            excludedFoodIds: string[];
-            excludedCategories: string[];
-            excludedRecipeIds: string[];
-            likedFoodIds: string[];
-            /** Format: uuid */
-            userId: string;
-            /** Format: uuid */
-            id: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: date-time */
-            deletedAt: null | string;
-            /** Format: int64 */
-            version: number;
-        };
-        VariantIngredient: {
-            /** Format: uuid */
-            foodId: string;
-            /** Format: double */
-            grams: number;
-        };
-        WeightEntry: {
-            /** Format: date */
-            date: string;
-            /** Format: double */
-            weightKg: number;
-            /** Format: uuid */
-            userId: string;
-            /** Format: uuid */
-            id: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: date-time */
-            deletedAt: null | string;
-            /** Format: int64 */
-            version: number;
+            kitchens: number;
+            inBase: boolean;
         };
     };
     responses: never;
@@ -2033,4 +1267,893 @@ export interface components {
     pathItems: never;
 }
 export type $defs = Record<string, never>;
-export type operations = Record<string, never>;
+export interface operations {
+    download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetMemberRoleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KitchenInfo"];
+                };
+            };
+        };
+    };
+    changeName: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountRequestsChangeName"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    setRole_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetRoleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminUser"];
+                };
+            };
+        };
+    };
+    pull: {
+        parameters: {
+            query: {
+                since: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SyncPullResponse"];
+                };
+            };
+        };
+    };
+    push: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyncPushRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SyncPushResponse"];
+                };
+            };
+        };
+    };
+    removeMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KitchenInfo"];
+                };
+            };
+        };
+    };
+    leave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LeaveResult"];
+                };
+            };
+        };
+    };
+    invite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateInviteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InviteCreated"];
+                };
+            };
+        };
+    };
+    restoreArchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KitchenInfo"];
+                };
+            };
+        };
+    };
+    register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptInviteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KitchenInfo"];
+                };
+            };
+        };
+    };
+    report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                foodId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FoodReportRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountRequestsResetPassword"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resendConfirmation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountRequestsResendConfirmation"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    register_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountRequestsSignUp"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountRequestsChangePassword"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    changeEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountRequestsChangeEmail"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountRequestsDeleteAccount"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    forgotPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountRequestsForgotPassword"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    demo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    confirmEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountRequestsConfirmEmail"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    confirmAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountRequestsConfirmAccount"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    generateRecipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeGenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecipeDraft"];
+                };
+            };
+        };
+    };
+    scanMeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealScanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealScanResult"];
+                };
+            };
+        };
+    };
+    enrichFood: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FoodEnrichRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FoodEnrichResponse"];
+                };
+            };
+        };
+    };
+    resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    promote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                foodId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PromotedFood"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KitchenInfo"];
+                };
+            };
+        };
+    };
+    describe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InviteInfo"];
+                };
+            };
+        };
+    };
+    health: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HealthControllerHealth"];
+                };
+            };
+        };
+    };
+    find: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BarcodeProduct"];
+                };
+            };
+        };
+    };
+    me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiStatus"];
+                };
+            };
+        };
+    };
+    users: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminUser"][];
+                };
+            };
+        };
+    };
+    reports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OpenReport"][];
+                };
+            };
+        };
+    };
+    foodDemand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FoodDemand"][];
+                };
+            };
+        };
+    };
+}

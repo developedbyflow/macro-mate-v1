@@ -10,7 +10,7 @@ import { PageHeader } from '@/components/app/page-header'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { deleteRow, saveRow } from '@/db/mutations'
-import { useFoodsById, useMealPlans, useMealPlansById, useRecipesById, useShoppingList, useVariantsById } from '@/hooks/use-data'
+import { useCanEditKitchen, useFoodsById, useMealPlans, useMealPlansById, useRecipesById, useShoppingList, useVariantsById } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
 import { grams, units } from '@/lib/format'
 import { buildShoppingList } from '@/lib/shopping'
@@ -40,6 +40,7 @@ function ListEditor({ list }: { list: ShoppingList }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const ownerId = useOwnerId()
+  const canEdit = useCanEditKitchen()
   const allPlans = useMealPlans()
   const plans = useMealPlansById()
   const variants = useVariantsById()
@@ -69,11 +70,13 @@ function ListEditor({ list }: { list: ShoppingList }) {
           <section className="space-y-3 rounded-2xl border bg-card p-4">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold">{t('nav.plans')}</h2>
-              <Button variant="ghost" size="sm" onClick={() => setEditingPlans((v) => !v)}>
-                {editingPlans ? t('shopping.editor.done') : t('shopping.editor.change')}
-              </Button>
+              {canEdit && (
+                <Button variant="ghost" size="sm" onClick={() => setEditingPlans((v) => !v)}>
+                  {editingPlans ? t('shopping.editor.done') : t('shopping.editor.change')}
+                </Button>
+              )}
             </div>
-            {editingPlans ? (
+            {canEdit && editingPlans ? (
               <>
                 <Input
                   aria-label={t('shopping.editor.nameLabel')}
@@ -119,6 +122,7 @@ function ListEditor({ list }: { list: ShoppingList }) {
               </>
             ) : (
               <ul className="space-y-1 text-sm">
+                {list.plans.length === 0 && <li className="text-muted-foreground">{t('shopping.list.noPlans')}</li>}
                 {list.plans.map((entry, index) => (
                   <li key={index} className="flex justify-between">
                     <span>{plans.get(entry.mealPlanId)?.name ?? t('shopping.editor.deletedPlan')}</span>
@@ -144,7 +148,7 @@ function ListEditor({ list }: { list: ShoppingList }) {
                     const done = checked.has(item.key)
                     return (
                       <li key={item.key}>
-                        <button type="button" onClick={() => toggle(item.key)} className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-muted">
+                        <button type="button" disabled={!canEdit} onClick={() => toggle(item.key)} className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-muted">
                           <span
                             className={cn(
                               'flex size-6 shrink-0 items-center justify-center rounded-md border-2 transition-colors',
@@ -168,7 +172,7 @@ function ListEditor({ list }: { list: ShoppingList }) {
 
           {groups.length === 0 && list.plans.length > 0 && <p className="py-8 text-center text-sm text-muted-foreground">{t('shopping.editor.noMeals')}</p>}
 
-          <div className="flex flex-col gap-1 border-t pt-4">
+          {canEdit && <div className="flex flex-col gap-1 border-t pt-4">
             {doneItems > 0 && (
               <Button variant="ghost" onClick={() => void save({ checkedKeys: [] })}>
                 <RotateCcw className="size-4" /> {t('shopping.editor.uncheckAll')}
@@ -187,7 +191,7 @@ function ListEditor({ list }: { list: ShoppingList }) {
                 </Button>
               }
             />
-          </div>
+          </div>}
         </div>
       </main>
     </>

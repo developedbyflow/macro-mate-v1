@@ -26,6 +26,7 @@ flowchart LR
 - **Variantă**: aceeași rețetă cu gramaje (ex. „600 kcal”, „700 kcal”). Valorile se arată pe o porție.
 - **Masă**: variante de rețete și alimente simple. Ex.: „Breakfast” = omletă, 1 porție + 1 banană.
 - **Meal plan**: o zi cu 1–5 mese, fiecare cu eticheta ei.
+- **Masă salvată**: o masă făcută o dată, pusă apoi în orice plan sau în jurnal. Se copiază acolo, deci o schimbare nu atinge planurile vechi.
 - **Listă de cumpărături**: unul sau mai multe planuri, fiecare cu numărul lui de zile.
 - **Jurnalul zilei**: ce ai mâncat azi. Ecranul principal arată cât mai ai până la țintă.
 - **Progres**: media, ziua cea mai mare și cea mai mică, zilele în țintă, macro, de unde vin carbohidrații și greutatea, pe 7 / 30 / 90 de zile.
@@ -43,10 +44,10 @@ flowchart LR
 | UI | shadcn/ui (pe Tailwind) | Florin |
 | PWA | vite-plugin-pwa (instalare pe telefon, merge offline) | propus |
 | Scanner | bibliotecă zxing (citește coduri de bare și QR, merge și pe iPhone) | propus |
-| API | ASP.NET Core (.NET 10), Minimal API, în C# | Florin |
+| API | Java 25, Spring Boot 4.1 (întâi a fost în .NET 10) | Florin |
 | Bază de date | PostgreSQL | Florin |
-| Acces la bază din cod | EF Core, cu providerul Npgsql pentru Postgres | propus |
-| Login | ASP.NET Core Identity (pachetul de user management din .NET), cu cookie | propus |
+| Acces la bază din cod | Hibernate (JPA); tabelele le face Flyway, din fișiere SQL | propus |
+| Login | Spring Security, cu cookie; sesiunile stau în Postgres (Spring Session) | propus |
 | Tipurile din frontend | generate automat din descrierea OpenAPI a API-ului (openapi-typescript) | propus |
 | Server | un VPS (OVH VPS-1, Varșovia), cu Docker Compose: API + Postgres + Caddy | Florin (VPS), propus (restul) |
 | HTTPS și frontend | Caddy: pune singur certificatul HTTPS, servește fișierele frontend-ului și trimite `/api` la API. Totul pe același domeniu, deci fără CORS | propus |
@@ -100,6 +101,7 @@ erDiagram
   foods }o--o{ recipes : "în ingredient_food_ids"
   foods }o--o{ recipe_variants : "în ingredients (jsonb)"
   recipe_variants }o--o{ meal_plans : "în meals (jsonb)"
+  recipe_variants }o--o{ saved_meals : "în items (jsonb)"
   meal_plans }o--o{ shopping_lists : "în plans (jsonb)"
 ```
 
@@ -116,12 +118,13 @@ Reguli pentru toate tabelele sincronizate:
 | `recipes` | bucătăria | nume, preparare, timp, dificultate, poză, ingredientele main (`uuid[]`, fără cantități) |
 | `recipe_variants` | bucătăria | rețeta, nume, porții, ingredientele cu grame (`jsonb`) |
 | `meal_plans` | bucătăria | nume, mesele (`jsonb`: etichetă + elemente, fiecare element e rețetă cu porții sau aliment cu grame) |
+| `saved_meals` | bucătăria | nume, elementele (`jsonb`, ca într-o masă din plan) |
 | `shopping_lists` | bucătăria | nume, planurile cu zile (`jsonb`), ce s-a bifat (`text[]`) |
 | `day_plans` | al fiecăruia | ziua și planul ales pentru ea |
 | `journal_entries` | al fiecăruia | ziua, masa, ce s-a mâncat, cantitatea și valorile copiate în momentul notării |
 | `user_profiles` | al fiecăruia | datele din calculator, țintele, obiectivul, excluderile, „îmi place” |
 | `weight_entries` | al fiecăruia | ziua și greutatea; o cântărire pe zi |
-| `users`, `roles`, `user_*` | — | tabelele de login ale ASP.NET Core Identity; `user_roles` ține cine e admin; `users` are și `is_demo`, `demo_expires_at` |
+| `users`, `roles`, `user_*` | — | tabelele de login, cu forma din ASP.NET Core Identity; `user_roles` ține cine e admin; `users` are și `is_demo`, `demo_expires_at` |
 | `food_reports` | — | greșelile raportate la alimentele din baza generală, cu `resolved_at` |
 | `ai_usage` | — | câte cereri AI a făcut fiecare cont într-o zi UTC |
 
@@ -139,7 +142,8 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Sus: ținta, cât ai mâncat și cât mai ai, pentru kcal, proteine, carbohidrați, grăsimi, fibre și sodiu.
    - Jurnalul e grupat pe mesele planului zilei, cu etichetele lor.
    - **O atingere** pe o masă din plan o trece în jurnal cu tot ce are. Poți și să bifezi doar un element din ea.
-   - **„Adaugă”** la o masă deschide o căutare cu tab-urile Recente, Cămara, Toate și Rețete. Butonul de scanare e chiar acolo.
+   - **„Adaugă”** la o masă deschide o căutare cu tab-urile Recente, Cămara, Toate, Rețete și Mese. Butonul de scanare e chiar acolo.
+   - **„Ce mănânc acum?”** propune rețete și mese salvate care încap în ce mai ai azi, pentru masa de acum. Contează caloriile, proteinele, cămara și favoritele.
    - **Cantitatea** se schimbă cu butoane de + și − (sau în bucăți, unde alimentul are `unit_weight_g`), fără tastatură.
    - **„Copiază de ieri”** pe o masă sau pe toată ziua (meniul ⋯ din antet; butonul apare și când ziua e goală).
    - **Scanarea** din antet deschide camera pentru masa de acum (după oră). Un cod necunoscut deschide „Aliment nou” cu codul deja căutat.
@@ -153,10 +157,12 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Listă cu poză, timp, dificultate și note.
    - Pagina rețetei: main (ingrediente și preparare), sub ea variantele.
    - Pagina variantei: gramaje, valori pe o porție și note. La fiecare ingredient e butonul „schimbă”, cu 2 alternative.
+   - Varianta nouă: scrii caloriile pe porție și gramele se calculează singure, cu aceleași proporții.
    - Butonul **„Generează rețetă”** (§8).
 4. **Planuri**
    - Lista de meal plan-uri, cu buton de duplicare.
    - Editorul: 1–5 mese cu etichete. În fiecare masă pui variante și alimente. Totalul pe zi apare lângă ținta ta.
+   - **Mese salvate**: le faci aici sau le salvezi din meniul ⋯ al unei mese, din plan sau din Azi.
 5. **Cumpărături**
    - Alegi planurile și câte zile, ex. „A × 5 zile” + „B × 5 zile”.
    - Lista e grupată pe rețete, iar alimentele simple au grupul lor. Fiecare produs are bifă. Merge offline, în magazin.
@@ -223,6 +229,7 @@ flowchart TD
 **Valorile unei variante**
 - Se adună valorile fiecărui ingredient: `grams / 100 × valoarea la 100 g`.
 - Valorile pe o porție = totalul împărțit la `servings`.
+- Varianta la un număr de calorii: gramele fiecărui ingredient × (kcal dorite / kcal pe porție), rotunjite la 1 g.
 
 **Notele unei variante**
 - Nota glicemică = media notelor ingredientelor (A=1, B=2, C=3), ponderată după carbohidrații pe care îi aduce fiecare ingredient, apoi rotunjită. Dacă rețeta aproape nu are carbohidrați, nota e A.
@@ -280,8 +287,8 @@ Construit pe 2026-10-04, toți cei 7 pași:
 Adăugat tot pe 2026-10-04, după primul test: versiunea de desktop, notele A–C (glicemic de la DeepSeek, proteină și volum calculate din valori), ecranul Progres cu greutatea, scanarea din Azi, copierea zilei de ieri, valorile pe porție și obiectivele (greutate țintă și ritm, cu progresul și data estimată în Progres).
 
 Adăugat apoi, tot pe 2026-10-04:
-- **Bucătăria comună** ([bucataria.md](bucataria.md)): cămara în locul favoritelor; invitație prin link (`/invite/<token>`, o dată, 7 zile), cu cont nou sau cu „Aduci și ce ai tu?” (Da = aduci tot, Nu = arhivă); plecarea cu o copie a tot; arhiva adusă înapoi din Profil; proprietarul (`kitchens.owner_id`), singurul care scoate membri, iar la plecarea lui rolul trece la un membru rămas. Alimentele din baza generală rămân ale tuturor conturilor; cele adăugate de membri sunt ale bucătăriei (vezi mai jos).
-- **Română și engleză**: aplicația (react-i18next, limba din browser, comutator în Profil și pe login), mesajele API-ului (`Accept-Language`, `Messages.resx`), numele alimentelor și motivul notei glicemice în ambele limbi (`foods.name_en`, `foods.grades_reason_en`), răspunsurile DeepSeek în limba cererii.
+- **Bucătăria comună** ([bucataria.md](bucataria.md)): cămara în locul favoritelor; invitație prin link (`/invite/<token>`, o dată, 7 zile), cu cont nou sau cu „Aduci și ce ai tu?” (Da = aduci tot, Nu = arhivă); plecarea cu o copie a tot; arhiva adusă înapoi din Profil; proprietarul (`kitchens.owner_id`), singurul care scoate membri și care alege cine e editor și cine e cititor, iar la plecarea lui rolul trece la un membru rămas. Alimentele din baza generală rămân ale tuturor conturilor; cele adăugate de membri sunt ale bucătăriei (vezi mai jos).
+- **Română și engleză**: aplicația (react-i18next, limba din browser, comutator în Profil și pe login), mesajele API-ului (`Accept-Language`, `messages.properties`), numele alimentelor și motivul notei glicemice în ambele limbi (`foods.name_en`, `foods.grades_reason_en`), răspunsurile DeepSeek în limba cererii.
 - **Contul tău**, în Profil: nume, email cu link de confirmare pe adresa nouă, parolă cu parola actuală. „Am uitat parola” cu link pe email, valabil 2 ore. Emailurile pleacă prin Resend.
 - **Limitarea cererilor**: 10 pe minut de la o adresă IP la login, cont și invitații; 30 la 10 minute pe cont la AI (fără verificarea stării AI-ului); peste limită, 429 cu `Retry-After` și mesajul „Încearcă din nou peste N min.”.
 - **Scanarea farfuriei**: poză → DeepSeek recunoaște alimentele din bază și gramele (în starea din bază: orez uscat, carne crudă) și estimează ce nu e în bază → verifici → intră în jurnal; cele estimate fără `foodId`, marcate „estimat”.
@@ -291,7 +298,7 @@ Adăugat apoi, tot pe 2026-10-04:
 - **Țintele în Profil**: procentul din calorii lângă proteine, carbohidrați și grăsimi, plus comutatorul „Macro în: grame / procente” (se salvează tot în grame).
 - **Conturi și roluri** ([ghid/15-conturi-si-roluri.md](ghid/15-conturi-si-roluri.md)):
   - contul nou din pagina de login (`/register`), cu email de confirmare prin Resend (link `/confirm-account`, 2 ore), retrimiterea emailului și 403 la login până la confirmare; conturile vechi, cele din invitație și cele din `create-user` sunt confirmate direct;
-  - rolul `admin` (roluri ASP.NET Core Identity), dat din pagina Administrare sau cu `set-role` pe server; pe laptop, primul cont de test e admin;
+  - rolul `admin` (tabelul `user_roles`), dat din pagina Administrare sau cu `set-role` pe server; pe laptop, primul cont de test e admin;
   - `foods.kitchen_id`: alimentele adăugate de utilizatori rămân în bucătăria lor; baza generală o modifică doar adminii; la plecarea din bucătărie, alimentele ei se copiază și tot ce arăta spre ele arată spre copii; AI-ul vede doar baza generală și bucătăria ta; lista de conturi din sincronizare are doar membrii bucătăriei;
   - pagina Administrare: Cerere („Pune în bază” face o copie în baza generală), Rapoarte, Utilizatori;
   - „Raportează o greșeală” la alimentele din baza generală;

@@ -65,6 +65,18 @@ export const today = {
     added_other: 'Added {{count}} foods to {{meal}}.',
     failed: 'Couldn’t analyze the photo.',
   },
+  suggest: {
+    title: 'What can I eat now?',
+    left: 'You have {{kcal}} kcal left today.',
+    nothingLeft: 'You’ve reached today’s calorie target.',
+    meal: 'Meal',
+    need: 'For this meal: about {{kcal}} kcal.',
+    needWithProtein: 'For this meal: about {{kcal}} kcal and {{protein}} g protein.',
+    empty: 'No recipe or saved meal fits here. Make a smaller variant or save a meal.',
+    allInPantry: 'You have everything in the pantry.',
+    missing: 'Not in the pantry: {{foods}}',
+    added: '{{name}}: added to {{meal}}.',
+  },
   newMeal: {
     add: 'Add a meal',
     empty: 'No meals for this day. Add one or pick a plan.',

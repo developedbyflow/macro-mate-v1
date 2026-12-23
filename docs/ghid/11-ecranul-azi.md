@@ -46,6 +46,29 @@ Mesele fără plan se ordonează așa: întâi cele cunoscute, în ordinea zilei
 
 Fiecare card de masă are în antet totalul mesei: calorii și macro, adunate din intrările ei (`MacroLine`).
 
+## Mesele salvate
+
+O **masă salvată** e o combinație pe care o faci o dată și o pui oriunde: în orice plan sau direct în jurnal. Nu mai alegi de fiecare dată aceleași alimente.
+
+- **O salvezi** din meniul ⋯ al unei mese, din Azi sau dintr-un plan: „Salvează masa”. În Azi se salvează ce ai notat; dacă n-ai notat nimic, ce e în plan. Alimentele „estimat” nu intră, pentru că nu sunt în bază.
+- **O faci de la zero** în Planuri → „Mese salvate” → „Masă nouă”. Tot acolo o modifici sau o ștergi.
+- **O pui** cu „Adaugă”, din tab-ul „Mese” sau prin căutare. Se adaugă toate elementele ei deodată.
+
+Când o pui undeva, elementele se **copiază** (`pickedToMealItems` din `lib/journal.ts`). Dacă schimbi apoi masa salvată, planurile și jurnalul rămân cum erau.
+
+Sunt ale bucătăriei, în tabelul `saved_meals`. Un cititor le vede și le poate nota în jurnalul lui, dar nu le modifică. O masă care conține ceva exclus din profilul tău nu apare la „Adaugă”.
+
+## Ce mănânc acum?
+
+Butonul **„Ce mănânc acum?”** îți arată cel mult cinci rețete și mese salvate care încap în ce mai ai azi. Alegi una, apeși „Adaugă” și e în jurnal, fără să cauți și fără să socotești. Butonul apare doar pentru ziua de azi, dacă ai o țintă de calorii și ziua nu e marcată completă.
+
+1. **Masa** se alege după oră: prima care urmează și în care n-ai notat nimic. O poți schimba.
+2. **Cât pentru masa asta**: ce a rămas din țintă se împarte la mesele care urmează (`needFor`). Calculul e în [capitolul 7](07-calcule.md).
+3. **Lista** pune întâi ce se potrivește mai bine (`suggest`). La rețete încearcă 1, 1,5 și 2 porții. Un preparat cu peste 10% mai multe calorii decât trebuie nu apare.
+4. Sub fiecare vezi ce nu ai în cămară. Dacă nu folosești cămara, rândul lipsește.
+
+Totul se calculează în telefon, din rețetele voastre, fără AI, deci merge și offline. Ce ai exclus în profil nu apare.
+
 ## Copierea dintr-o zi
 
 Lângă „Fără plan”, când ziua e goală, apar două butoane:
@@ -77,7 +100,7 @@ La scanarea farfuriei, alimentele recunoscute în bază intră cu `foodId`. Cele
 
 Sub mese e butonul **„Ziua e completă”**. Îl apeși după ce ai notat tot ce ai mâncat.
 
-1. Aplicația scrie în planul tău de zi (`dayPlans`) ora de acum, în `completedAt`. Pe server, coloana e `day_plans.completed_at`, adăugată de migrarea `AddDayCompleted`.
+1. Aplicația scrie în planul tău de zi (`dayPlans`) ora de acum, în `completedAt`. Pe server, coloana e `day_plans.completed_at`.
 2. Lângă dată apare o bifă.
 3. Cardul arată: „Dacă fiecare zi ar fi ca asta, în 4 săptămâni ai avea **83,0 kg** (−2,0 kg).”
 4. **„Redeschide ziua”** șterge `completedAt`.
@@ -113,5 +136,7 @@ Dacă profilul n-are sex, an naștere, înălțime și activitate, cardul te tri
 | meniul din stânga | `web/src/components/app/side-nav.tsx` |
 | scanarea farfuriei | `web/src/components/app/meal-scan.tsx` |
 | scrierea intrărilor (aliment, rețetă, estimat) | `web/src/lib/journal.ts` |
+| „Ce mănânc acum?” | `web/src/components/app/suggestions-sheet.tsx`, `web/src/lib/suggestions.ts` |
+| mesele salvate | `web/src/components/app/save-meal-dialog.tsx`, `web/src/routes/_app/plans/meals/$mealId.tsx` |
 | numele și ordinea meselor | `web/src/lib/meals.ts` |
 | menținerea și estimarea | `maintenanceKcal`, `projectedWeight` din `web/src/lib/targets.ts` |

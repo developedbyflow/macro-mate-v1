@@ -18,7 +18,7 @@ import { useOnline } from '@/hooks/use-online'
 import { errorText } from '@/lib/errors'
 import { deleteRow } from '@/db/mutations'
 import type { Food } from '@/api/types'
-import { useCanEditFood, useFood, usePantryFoodIds, useProfile, useUsersById } from '@/hooks/use-data'
+import { useCanEditFood, useCanEditKitchen, useFood, usePantryFoodIds, useProfile, useUsersById } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
 import { categoryLabel } from '@/lib/categories'
 import { num, units } from '@/lib/format'
@@ -53,6 +53,7 @@ function FoodPage() {
   const pantry = usePantryFoodIds()
   const ownerId = useOwnerId()
   const canEdit = useCanEditFood(food)
+  const canEditKitchen = useCanEditKitchen()
   const [reporting, setReporting] = useState(false)
 
   if (!food) return <PageHeader title={t('fallback.food')} back />
@@ -109,14 +110,15 @@ function FoodPage() {
             )}
           </section>
 
-          <div className="grid grid-cols-3 gap-2">
-            <Toggle
+          <div className="grid auto-cols-fr grid-flow-col gap-2">
+            {(canEditKitchen || inPantry) && <Toggle
               active={inPantry}
+              disabled={!canEditKitchen}
               onClick={() => void togglePantry(food.id, inPantry, ownerId)}
               icon={Refrigerator}
               label={inPantry ? t('foods.pantry.inPantry') : t('foods.pantry.add')}
               activeClass="text-primary border-primary/50 bg-primary/10"
-            />
+            />}
             <Toggle active={liked} onClick={() => void toggleInProfile(profile, 'likedFoodIds', food.id)} icon={Heart} label={t('foods.detail.like')} activeClass="text-fat [&_svg]:fill-fat" />
             <Toggle
               active={excluded}
@@ -203,12 +205,14 @@ function ReportDialog({ foodId, name, open, onOpenChange }: { foodId: string; na
 
 function Toggle({
   active,
+  disabled,
   onClick,
   icon: Icon,
   label,
   activeClass,
 }: {
   active: boolean
+  disabled?: boolean
   onClick: () => void
   icon: LucideIcon
   label: string
@@ -217,6 +221,7 @@ function Toggle({
   return (
     <button
       type="button"
+      disabled={disabled}
       onClick={onClick}
       aria-pressed={active}
       className={cn('flex flex-col items-center gap-1 rounded-xl border bg-card py-3 text-xs font-medium text-muted-foreground transition-colors active:bg-muted', active && activeClass)}

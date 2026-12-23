@@ -8,7 +8,7 @@ import { Photo } from '@/components/app/photo'
 import { difficultyLabel } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useExclusions, useFoodsById, useProfile, useRecipes, useVariants } from '@/hooks/use-data'
+import { useCanEditKitchen, useExclusions, useFoodsById, useProfile, useRecipes, useVariants } from '@/hooks/use-data'
 import { kcal } from '@/lib/format'
 import { variantGrades, variantTotals } from '@/lib/nutrition'
 import { search } from '@/lib/search'
@@ -21,6 +21,7 @@ export const Route = createFileRoute('/_app/recipes/')({
 
 function RecipesPage() {
   const { t } = useTranslation()
+  const canEdit = useCanEditKitchen()
   const recipes = useRecipes()
   const variants = useVariants()
   const foods = useFoodsById()
@@ -52,9 +53,11 @@ function RecipesPage() {
       <PageHeader
         title={t('nav.recipes')}
         actions={
-          <Button size="sm" variant="secondary" nativeButton={false} render={<Link to="/recipes/generate" />}>
-            <Sparkles className="size-4" /> {t('recipes.list.generate')}
-          </Button>
+          canEdit && (
+            <Button size="sm" variant="secondary" nativeButton={false} render={<Link to="/recipes/generate" />}>
+              <Sparkles className="size-4" /> {t('recipes.list.generate')}
+            </Button>
+          )
         }
       />
       <div className="mx-auto flex max-w-2xl gap-2 px-4 pt-3 lg:mx-0 lg:max-w-none lg:px-8">
@@ -71,9 +74,11 @@ function RecipesPage() {
         >
           <Star className={cn('size-4', onlyFavorites && 'fill-carbs')} />
         </Button>
-        <Button className="h-10" nativeButton={false} render={<Link to="/recipes/new" />}>
-          <Plus className="size-4" /> {t('recipes.list.new')}
-        </Button>
+        {canEdit && (
+          <Button className="h-10" nativeButton={false} render={<Link to="/recipes/new" />}>
+            <Plus className="size-4" /> {t('recipes.list.new')}
+          </Button>
+        )}
       </div>
       <main className="mx-auto grid max-w-2xl gap-3 px-4 pt-3 sm:grid-cols-2 lg:mx-0 lg:max-w-none lg:grid-cols-3 lg:gap-4 lg:px-8 lg:pb-8 xl:grid-cols-4 2xl:grid-cols-5">
         {rows.map(({ recipe, count, min, max, scores }) => (

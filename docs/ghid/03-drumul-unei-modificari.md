@@ -68,7 +68,7 @@ Fără internet, `syncNow` nu face nimic, iar coada rămâne în telefon. Când 
 
 ## Pasul 3. API-ul primește modificările
 
-Cererea ajunge în `Push` din `api/MacroMate.Api/Features/Sync/SyncEndpoints.cs`:
+Cererea ajunge în `push` din `SyncController`, care o dă mai departe lui `SyncService`. Un **controller** e clasa care spune ce adresă răspunde la ce metodă; un **service** e clasa care face treaba. Codul e în `api/src/main/java/com/macromate/sync/`:
 
 ```json
 { "changes": [ { "table": "shoppingLists", "op": "upsert", "id": "f9cd…", "data": { "name": "Cumpărături 4 octombrie", "checkedKeys": ["recipe:4c95…:2608…"] } } ] }
@@ -78,24 +78,25 @@ API-ul face patru lucruri:
 1. **Păstrează ultima modificare a fiecărui rând.** Dacă în coadă sunt trei bife pe aceeași listă, contează doar ultima, pentru că ea are deja toată lista.
 2. **Deschide o tranzacție și ia un lacăt.** Lacătul face ca două scrieri să nu se suprapună. Motivul e mai jos.
 3. **Ia un număr nou din secvența `sync_version`**, de exemplu 42. Toate rândurile din cererea asta primesc `version = 42`.
-4. **Aplică fiecare modificare** prin tabelul ei din `SyncTables.cs`.
+4. **Aplică fiecare modificare** prin clasa tabelului ei, din `sync/tables/`.
 
-```csharp
-await using var tx = await db.Database.BeginTransactionAsync(ct);
-await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({WriteLockKey})", ct);
-var version = await db.Database
-    .SqlQueryRaw<long>("SELECT nextval('sync_version') AS \"Value\"")
-    .SingleAsync(ct);
+Pașii 2 și 3 sunt în `SyncWriter`:
 
-await write(version, DateTimeOffset.UtcNow);
-
-await db.SaveChangesAsync(ct);
-await tx.CommitAsync(ct);
+```java
+public <T> T write(Function<SyncStamp, T> work) {
+    return transaction.execute(_ -> {
+        jdbc.sql("select pg_advisory_xact_lock(?)").param(WRITE_LOCK).query((_, _) -> true).single();
+        var version = jdbc.sql("select nextval('sync_version')").query(Long.class).single();
+        return work.apply(new SyncStamp(version, Instant.now()));
+    });
+}
 ```
 
-## Pasul 4. Un rând trece prin `ApplyAsync`
+`work` e ce trebuie scris, primit ca funcție. `transaction.execute` o rulează între începutul și sfârșitul tranzacției. Dacă funcția aruncă o eroare, nu se salvează nimic.
 
-`ApplyAsync` din `SyncTables.cs` e mirror-ul C# al lui `saveRow`: cel din telefon scrie în Dexie, cel de pe server scrie în Postgres. Pe server sunt însă mai multe verificări:
+## Pasul 4. Un rând trece prin `apply`
+
+`apply` din `sync/tables/SyncTable.java` e perechea lui `saveRow`: cel din telefon scrie în Dexie, cel de pe server scrie în Postgres. Pe server sunt însă mai multe verificări:
 
 ```mermaid
 flowchart TD
@@ -110,7 +111,7 @@ flowchart TD
   N -->|da| U[actualizează, păstrează câmpurile serverului]
 ```
 
-- **„Al altcuiva”** depinde de felul tabelului. Fiecare fel are clasa lui în `SyncTables.cs`:
+- **„Al altcuiva”** depinde de felul tabelului. Fiecare fel are clasa lui în `sync/tables/`:
 
   | Tabelul | Clasa | Rândul e al tău dacă… |
   |---|---|---|
@@ -119,8 +120,8 @@ flowchart TD
   | alimente | `FoodTable` | e în bucătăria ta; un aliment din baza generală e „al tău” doar dacă ești admin |
 
   Lista de cumpărături din exemplu e în bucătăria voastră, deci bifa ta trece.
-- **Regulile** sunt în `SyncRules.cs`. De exemplu: un aliment are nume, categorie din listă și calorii între 0 și 900 la 100 g. Un rând care nu trece e respins cu motivul, iar celelalte rânduri din cerere merg mai departe.
-- **Câmpurile serverului** sunt `createdBy`, `userId`, `kitchenId`, `createdAt`, `version` și `deletedAt`. Ce trimite telefonul în ele se ignoră. Singura excepție: un admin poate lăsa gol `kitchenId` la un aliment nou, ca să intre în baza generală. Un telefon nu poate pretinde că o rețetă e a altcuiva, nu o poate muta în altă bucătărie și nu-și poate da singur un `version`. Testul `Server_fields_sent_by_the_client_are_ignored` verifică exact asta.
+- **Regulile** sunt în metoda `validate` din clasa fiecărui tabel, de exemplu `FoodTable.java`. De exemplu: un aliment are nume, categorie din listă și calorii între 0 și 900 la 100 g. Un rând care nu trece e respins cu motivul, iar celelalte rânduri din cerere merg mai departe.
+- **Câmpurile serverului** sunt `createdBy`, `userId`, `kitchenId`, `createdAt`, `version` și `deletedAt`. Ce trimite telefonul în ele se ignoră. Singura excepție: un admin poate lăsa gol `kitchenId` la un aliment nou, ca să intre în baza generală. Un telefon nu poate pretinde că o rețetă e a altcuiva, nu o poate muta în altă bucătărie și nu-și poate da singur un `version`. Testul `serverFieldsSentByTheClientAreIgnored` verifică exact asta.
 
 ## Pasul 5. Telefonul ei află de bifă
 
@@ -139,7 +140,7 @@ Un exemplu de tabel `shopping_lists` în Postgres:
 
 Cu `since=41`, vine doar rândul `f9`, iar cursorul ei devine 42. Pentru 2 rânduri n-ar conta, dar cu 2.000 de alimente contează: fiecare telefon primește doar ce s-a schimbat, nu toată baza.
 
-`Pull` din `SyncEndpoints.cs` filtrează după cine cere:
+`pull` din `SyncService` filtrează după cine cere:
 - alimentele vin din baza generală și din bucătăria ei;
 - rețetele, variantele, planurile, listele și cămara vin doar din bucătăria ei;
 - jurnalul, planul zilei, greutatea și profilul vin doar ale ei;
@@ -161,7 +162,7 @@ Fără lacăt, două cereri care ajung în același timp pot pierde un rând:
 4. Cererea ta se termină: acum apare și 41.
 5. Telefonul cere de acum `since=42`. Rândul 41 nu-l mai primește niciodată.
 
-Lacătul (`pg_advisory_xact_lock`) lasă o singură scriere la un moment dat. Numărul se ia după lacăt, așa că 41 se salvează înainte ca altcineva să poată lua 42. Citirea (`Pull`) folosește o tranzacție `RepeatableRead`, ca toate tabelele să fie citite în aceeași stare.
+Lacătul (`pg_advisory_xact_lock`) lasă o singură scriere la un moment dat. Numărul se ia după lacăt, așa că 41 se salvează înainte ca altcineva să poată lua 42. Citirea (`pull`) folosește o tranzacție `REPEATABLE_READ`, ca toate tabelele să fie citite în aceeași stare.
 
 Pentru doi oameni lacătul nu se simte: o scriere durează câteva milisecunde.
 
@@ -171,7 +172,7 @@ Pentru doi oameni lacătul nu se simte: o scriere durează câteva milisecunde.
 
 Pentru o bucătărie de câțiva oameni regula e suficientă. Alternativa ar fi îmbinarea pe câmpuri, care e mult mai complicată.
 
-**Ștergerea e definitivă.** Un rând șters primește `deleted_at` și nu mai poate fi modificat. Rândul nu dispare din bază: rămâne ca semn pentru celălalt telefon („ăsta a fost șters”). Dacă ar dispărea pur și simplu, telefonul ei n-ar avea de unde afla.
+**Ștergerea e definitivă.** Un rând șters primește `deleted_at` și nu mai poate fi modificat. Excepția e cămara: un aliment pus înapoi în ea își reia rândul șters. Rândul nu dispare din bază: rămâne ca semn pentru celălalt telefon („ăsta a fost șters”). Dacă ar dispărea pur și simplu, telefonul ei n-ar avea de unde afla.
 
 ## Ce vezi în aplicație
 
@@ -193,8 +194,10 @@ O atingere pe iconiță pornește sincronizarea imediat.
 | scrierea în telefon și coada | `web/src/db/mutations.ts` |
 | trimis, adus, cursor, pornire automată | `web/src/db/sync.ts` |
 | tabelele din telefon | `web/src/db/database.ts` |
-| endpoint-urile | `api/MacroMate.Api/Features/Sync/SyncEndpoints.cs` |
-| lacătul și numărul `version` | `api/MacroMate.Api/Features/Sync/SyncWriter.cs` |
-| ce face fiecare tabel cu o modificare (`PersonalTable`, `KitchenTable`, `FoodTable`) | `api/MacroMate.Api/Features/Sync/SyncTables.cs` |
-| regulile | `api/MacroMate.Api/Features/Sync/SyncRules.cs` |
-| testele | `api/MacroMate.Api.Tests/SyncTests.cs` |
+| endpoint-urile | `api/src/main/java/com/macromate/sync/SyncController.java` și `SyncService.java` |
+| lacătul și numărul `version` | `SyncWriter.java`, în același folder |
+| ce face orice tabel cu o modificare | `sync/tables/SyncTable.java` |
+| ale cui sunt rândurile | `PersonalTable`, `KitchenTable` și `FoodTable`, în `sync/tables/` |
+| regulile | `validate` din clasa fiecărui tabel, în `sync/tables/` |
+| forma rândurilor trimise și primite de telefon | `sync/rows/` |
+| testele | `api/src/test/java/com/macromate/sync/SyncTest.java` |

@@ -8,6 +8,7 @@ import type {
   PantryItem,
   Recipe,
   RecipeVariant,
+  SavedMeal,
   ShoppingList,
   SyncUser,
   TableName,
@@ -36,12 +37,14 @@ export type MetaEntry =
   | { key: 'lastSyncAt'; value: string }
   | { key: 'recentFoods'; value: string[] }
   | { key: 'kitchenId'; value: string }
+  | { key: 'canEditKitchen'; value: boolean }
 
 export class MacroMateDb extends Dexie {
   foods!: EntityTable<Food, 'id'>
   recipes!: EntityTable<Recipe, 'id'>
   recipeVariants!: EntityTable<RecipeVariant, 'id'>
   mealPlans!: EntityTable<MealPlan, 'id'>
+  savedMeals!: EntityTable<SavedMeal, 'id'>
   shoppingLists!: EntityTable<ShoppingList, 'id'>
   pantryItems!: EntityTable<PantryItem, 'id'>
   dayPlans!: EntityTable<DayPlan, 'id'>
@@ -75,6 +78,10 @@ export class MacroMateDb extends Dexie {
     this.version(3).stores({
       pantryItems: 'id, foodId',
     })
+    // The old version of the app skipped the saved meals the server sent, so the next sync starts from zero.
+    this.version(4)
+      .stores({ savedMeals: 'id, name' })
+      .upgrade((tx) => tx.table('meta').delete('cursor'))
   }
 }
 
@@ -85,6 +92,7 @@ export const syncedTables: TableName[] = [
   'recipes',
   'recipeVariants',
   'mealPlans',
+  'savedMeals',
   'shoppingLists',
   'pantryItems',
   'dayPlans',
@@ -95,7 +103,7 @@ export const syncedTables: TableName[] = [
 
 export const personalTables: TableName[] = ['dayPlans', 'journalEntries', 'userProfiles', 'weightEntries']
 
-export const kitchenTables: TableName[] = ['recipes', 'recipeVariants', 'mealPlans', 'shoppingLists', 'pantryItems']
+export const kitchenTables: TableName[] = ['recipes', 'recipeVariants', 'mealPlans', 'savedMeals', 'shoppingLists', 'pantryItems']
 
 export async function getMeta<K extends MetaEntry['key']>(key: K) {
   const entry = await db.meta.get(key)

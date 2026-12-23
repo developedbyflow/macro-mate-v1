@@ -1,15 +1,16 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /src
-COPY MacroMate.Api/MacroMate.Api.csproj MacroMate.Api/
-RUN dotnet restore MacroMate.Api/MacroMate.Api.csproj
-COPY MacroMate.Api/ MacroMate.Api/
-RUN dotnet publish MacroMate.Api/MacroMate.Api.csproj -c Release -o /app --no-restore
+COPY pom.xml ./
+RUN mvn -q -B dependency:go-offline
+COPY src/main src/main
+RUN mvn -q -B package -Dmaven.test.skip=true
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+FROM eclipse-temurin:25-jre
 WORKDIR /app
-COPY --from=build /app .
-RUN mkdir -p /data && chown app:app /data
+COPY --from=build /src/target/*.jar app.jar
+# The .NET image's user had this id: the photos already in /data belong to it.
+RUN useradd --uid 1654 app && mkdir -p /data && chown app:app /data
 USER app
-ENV ASPNETCORE_HTTP_PORTS=8080
+ENV PORT=8080
 EXPOSE 8080
-ENTRYPOINT ["dotnet", "MacroMate.Api.dll"]
+ENTRYPOINT ["java", "-jar", "app.jar"]

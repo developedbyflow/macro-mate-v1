@@ -1,10 +1,11 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/app/page-header'
+import { ReadOnlyPage } from '@/components/app/read-only-page'
 import { RecipeForm } from '@/components/app/recipe-form'
 import type { RecipeDraft } from '@/lib/recipes'
 import { saveRow } from '@/db/mutations'
-import { useRecipe } from '@/hooks/use-data'
+import { useCanEditKitchen, useRecipe } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
 
 export const Route = createFileRoute('/_app/recipes/$recipeId/edit')({
@@ -17,12 +18,14 @@ function EditRecipePage() {
   const navigate = useNavigate()
   const ownerId = useOwnerId()
   const recipe = useRecipe(recipeId)
+  const canEdit = useCanEditKitchen()
 
   async function save(draft: RecipeDraft) {
     await saveRow('recipes', { id: recipeId, ...draft }, ownerId)
     await navigate({ to: '/recipes/$recipeId', params: { recipeId }, replace: true })
   }
 
+  if (!canEdit) return <ReadOnlyPage title={t('recipes.edit.title')} />
   return (
     <>
       <PageHeader title={t('recipes.edit.title')} back />

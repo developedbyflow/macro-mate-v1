@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
-import type { DayPlan, Food, JournalEntry, MealPlan, MeResponse, Recipe, RecipeVariant, ShoppingList, UserProfile, WeightEntry } from '@/api/types'
+import type { DayPlan, Food, JournalEntry, MealPlan, MeResponse, Recipe, RecipeVariant, SavedMeal, ShoppingList, UserProfile, WeightEntry } from '@/api/types'
 import { db } from '@/db/database'
 import type { Exclusions } from '@/lib/nutrition'
 import { foodName } from '@/lib/food-name'
@@ -20,22 +20,37 @@ export function useKitchenId() {
   return useLiveQuery(async () => ((await db.meta.get('kitchenId'))?.value as string | undefined) ?? null)
 }
 
-export function canEditFood(food: Food, kitchenId: string | null | undefined, isAdmin: boolean) {
-  return food.kitchenId == null ? isAdmin : food.kitchenId === kitchenId
+/** False for a reader, who sees the kitchen's recipes, plans, lists and foods but can't change them. */
+export function useCanEditKitchen() {
+  return useLiveQuery(async () => ((await db.meta.get('canEditKitchen'))?.value as boolean | undefined) ?? true) ?? true
+}
+
+/** An admin can still add to the general base while being a reader in their kitchen. */
+export function useCanAddFood() {
+  const me = useMe()
+  return useCanEditKitchen() || (me?.isAdmin ?? false)
 }
 
 export function useCanEditFood(food: Food | undefined) {
   const me = useMe()
   const kitchenId = useKitchenId()
-  return food != null && canEditFood(food, kitchenId, me?.isAdmin ?? false)
+  const canEditKitchen = useCanEditKitchen()
+  if (!food) return false
+  return food.kitchenId == null ? (me?.isAdmin ?? false) : canEditKitchen && food.kitchenId === kitchenId
 }
 
 export function useFoods(): Food[] {
   return useLiveQuery(async () => alive(await db.foods.toArray()).sort((a, b) => foodName(a).localeCompare(foodName(b), locale()))) ?? empty
 }
 
+/** When the id changes, `useLiveQuery` still gives the previous row for a moment, and a form would start from it. */
+function useRow<T extends { id: string }>(read: () => Promise<T | undefined>, id: string) {
+  const row = useLiveQuery(read, [id])
+  return row?.id === id ? row : undefined
+}
+
 export function useFood(id: string) {
-  return useLiveQuery(() => db.foods.get(id), [id])
+  return useRow(() => db.foods.get(id), id)
 }
 
 export function useFoodsById() {
@@ -48,7 +63,7 @@ export function useRecipes(): Recipe[] {
 }
 
 export function useRecipe(id: string) {
-  return useLiveQuery(() => db.recipes.get(id), [id])
+  return useRow(() => db.recipes.get(id), id)
 }
 
 export function useRecipesById() {
@@ -72,7 +87,7 @@ export function useRecipeVariants(recipeId: string): RecipeVariant[] {
 }
 
 export function useVariant(id: string) {
-  return useLiveQuery(() => db.recipeVariants.get(id), [id])
+  return useRow(() => db.recipeVariants.get(id), id)
 }
 
 export function useMealPlans(): MealPlan[] {
@@ -80,7 +95,7 @@ export function useMealPlans(): MealPlan[] {
 }
 
 export function useMealPlan(id: string) {
-  return useLiveQuery(() => db.mealPlans.get(id), [id])
+  return useRow(() => db.mealPlans.get(id), id)
 }
 
 export function useMealPlansById() {
@@ -88,12 +103,20 @@ export function useMealPlansById() {
   return useMemo(() => new Map(plans.map((p) => [p.id, p])), [plans])
 }
 
+export function useSavedMeals(): SavedMeal[] {
+  return useLiveQuery(async () => alive(await db.savedMeals.toArray()).sort((a, b) => a.name.localeCompare(b.name, 'ro'))) ?? empty
+}
+
+export function useSavedMeal(id: string) {
+  return useRow(() => db.savedMeals.get(id), id)
+}
+
 export function useShoppingLists(): ShoppingList[] {
   return useLiveQuery(async () => alive(await db.shoppingLists.toArray()).sort((a, b) => b.createdAt.localeCompare(a.createdAt))) ?? empty
 }
 
 export function useShoppingList(id: string) {
-  return useLiveQuery(() => db.shoppingLists.get(id), [id])
+  return useRow(() => db.shoppingLists.get(id), id)
 }
 
 export function useProfile(): UserProfile | undefined {

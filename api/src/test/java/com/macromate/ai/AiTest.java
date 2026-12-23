@@ -1,0 +1,281 @@
+package com.macromate.ai;
+
+import static com.macromate.ApiClient.upsert;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.macromate.ApiClient;
+import com.macromate.ApiClient.Response;
+import com.macromate.ApiTest;
+import com.macromate.data.PantryIds;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+
+class AiTest extends ApiTest {
+    private static final String IMAGE = "data:image/jpeg;base64,AAAA";
+    private static final String NOTHING_SEEN = "{\"items\": [], \"note\": \"\"}";
+
+    private static Response scan(ApiClient client) {
+        return client.post("/api/ai/meals/scan", Map.of("imageDataUrl", IMAGE));
+    }
+
+    private static Response enrich(ApiClient client, String name, Map<String, Double> values, String label) {
+        var food = new HashMap<String, Object>();
+        food.put("name", name);
+        food.put("values", values);
+        food.put("labelImageDataUrl", label);
+        return client.post("/api/ai/foods/enrich", food);
+    }
+
+    private static Response generate(ApiClient client, String prompt) {
+        return client.post("/api/ai/recipes/generate", Map.of("prompt", prompt));
+    }
+
+    private static UUID addFood(ApiClient client, String name, String category) {
+        var id = UUID.randomUUID();
+        assertThat(client.push(upsert("foods", id, Map.of("name", name, "category", category, "kcal", 123.45, "source", "manual")))).isEmpty();
+        return id;
+    }
+
+    /** The number our list gave this food. */
+    private int indexOf(String name) {
+        return deepSeek.lastText().lines().filter(line -> line.contains("|" + name + "|")).mapToInt(line -> Integer.parseInt(line.substring(0, line.indexOf('|')))).findFirst().orElseThrow();
+    }
+
+    private int used(ApiClient client) {
+        var id = UUID.fromString(client.get("/api/auth/me").body().get("id").asString());
+        return jdbc.sql("select coalesce(sum(count), 0) from ai_usage where user_id = ?").param(id).query(Integer.class).single();
+    }
+
+    // The food form
+
+    @Test
+    void fillsInOnlyWhatIsMissingAboutAFood() {
+        deepSeek.answers("""
+                {"name": "Alt nume", "nameEn": " Greek yogurt ", "kcal": 500, "proteinG": 9.96, "carbsG": 250, "fatG": -3, "fiberG": null, "sodiumMg": "41",
+                 "fromLabel": ["proteinG"], "category": "dairy", "glycemicGrade": " b ", "reason": " Are lactoză. ", "reasonEn": "It has lactose."}""");
+
+        var food = enrich(newUser("Ana"), " Iaurt grecesc ", Map.of("kcal", 97.25), IMAGE).body();
+
+        assertThat(food.get("name").asString()).isEqualTo("Iaurt grecesc");
+        assertThat(food.get("nameEn").asString()).isEqualTo("Greek yogurt");
+        assertThat(food.get("kcal").asDouble()).as("typed, so kept").isEqualTo(97.25);
+        assertThat(food.get("proteinG").asDouble()).isEqualTo(10);
+        assertThat(food.get("carbsG").asDouble()).as("no more than 100 g in 100 g").isEqualTo(100);
+        assertThat(food.get("fatG").asDouble()).isZero();
+        assertThat(food.get("fiberG").asDouble()).isZero();
+        assertThat(food.get("sodiumMg").asDouble()).isEqualTo(41);
+        assertThat(food.get("estimatedFields").valueStream().map(f -> f.asString())).containsExactly("carbsG", "fatG", "fiberG", "sodiumMg");
+        assertThat(food.get("category").asString()).isEqualTo("dairy");
+        assertThat(food.get("glycemicGrade").asString()).isEqualTo("B");
+        assertThat(food.get("reason").asString()).isEqualTo("Are lactoză.");
+
+        assertThat(deepSeek.lastKey()).isEqualTo("Bearer test-key");
+        assertThat(deepSeek.lastPrompt()).contains("vegetables (legume), starchy_vegetables (legume cu amidon)").doesNotContain("{categories}");
+        assertThat(deepSeek.lastText()).contains("Romanian name: Iaurt grecesc\nEnglish name: (unknown)", "kcal=97.3, proteinG=null", "The nutrition label photo is attached.");
+        assertThat(deepSeek.lastQuestion().at("/messages/1/content/1/image_url/url").asString()).isEqualTo(IMAGE);
+    }
+
+    @Test
+    void ignoresACategoryOrGradeThatDoesNotExist() {
+        deepSeek.answers("{\"category\": \"pizza\", \"glycemicGrade\": \"Z\"}");
+        var food = enrich(newUser("Ana"), "Ceva", Map.of(), null).body();
+        assertThat(food.get("category").asString()).isEmpty();
+        assertThat(food.get("glycemicGrade").asString()).isEqualTo("B");
+        assertThat(food.get("estimatedFields")).hasSize(6);
+    }
+
+    // The recipe
+
+    @Test
+    void makesARecipeOnlyFromFoodsThePersonCanUse() {
+        var ana = newUser("Ana");
+        var userId = UUID.fromString(ana.get("/api/auth/me").body().get("id").asString());
+        var tofu = addFood(ana, "Tofu afumat", "legumes");
+        var disliked = addFood(ana, "Ceapa Anei", "vegetables");
+        addFood(newUser("Dan"), "Tofu al lui Dan", "legumes");
+        var kitchenId = UUID.fromString(ana.get("/api/kitchen").body().get("id").asString());
+        assertThat(ana.push(
+                upsert("pantryItems", PantryIds.of(kitchenId, tofu), Map.of("foodId", tofu)),
+                upsert("userProfiles", userId, Map.of("excludedFoodIds", List.of(disliked), "excludedCategories", List.of("sweets"), "likedFoodIds", List.of(tofu))))).isEmpty();
+
+        deepSeek.answers("{}");
+        assertThat(generate(ana, "ceva cald").detail()).isEqualTo("DeepSeek n-a folosit niciun aliment din bază.");
+        var list = deepSeek.lastText();
+        assertThat(list).contains("Craving: ceva cald\nBudget: No strict budget", "|Tofu afumat|legumes|123.5|0|0|0|0|pantry|liked\n")
+                .doesNotContain("Ceapa Anei", "Tofu al lui Dan", "|sweets|");
+
+        var index = indexOf("Tofu afumat");
+        deepSeek.answers("""
+                {"name": " ", "instructions": "Taie.\\nPrăjește.", "prepTimeMin": 5000, "difficulty": "extreme", "servings": 0,
+                 "ingredients": [{"food": %1$d, "grams": 100.2}, {"food": %1$d, "grams": 50}, {"food": 99999, "grams": 10}, {"food": -1, "grams": 10}, {"grams": 10}, null],
+                 "missing": [{"name": " miso "}, {"name": ""}]}""".formatted(index));
+        var recipe = generate(ana.speaking("en"), "ceva cald").body();
+
+        assertThat(recipe.get("name").asString()).isEqualTo("New recipe");
+        assertThat(recipe.get("prepTimeMin").asInt()).isEqualTo(1440);
+        assertThat(recipe.get("difficulty").asString()).isEqualTo("easy");
+        assertThat(recipe.get("servings").asInt()).isEqualTo(1);
+        assertThat(recipe.get("ingredients")).hasSize(1);
+        assertThat(recipe.at("/ingredients/0/foodId").asString()).isEqualTo(tofu.toString());
+        assertThat(recipe.at("/ingredients/0/grams").asDouble()).isEqualTo(150);
+        assertThat(recipe.get("missing")).hasSize(1);
+        assertThat(recipe.at("/missing/0/name").asString()).isEqualTo("miso");
+        assertThat(deepSeek.lastPrompt()).contains("the names in \"missing\" in English.");
+    }
+
+    @Test
+    void theRecipeGetsTheBudgetOfThePerson() {
+        var ana = newUser("Ana");
+        deepSeek.answers("{}");
+        var left = Map.of("kcal", 512.36, "proteinG", 40, "carbsG", 0, "fatG", 12.5);
+        ana.post("/api/ai/recipes/generate", Map.of("prompt", "supă", "remaining", left));
+        assertThat(deepSeek.lastText()).contains("What the user still has today: 512.4 kcal, 40 g protein, 0 g carbohydrates, 12.5 g fat.");
+        ana.post("/api/ai/recipes/generate", Map.of("prompt", "supă", "maxKcalPerServing", 400, "remaining", left));
+        assertThat(deepSeek.lastText()).contains("Budget: At most 400 kcal per serving.\n");
+    }
+
+    // The photo of a meal
+
+    @Test
+    void findsOurFoodsOnThePlateAndEstimatesTheRest() {
+        var ana = newUser("Ana");
+        var rice = addFood(ana, "Orez Anei", "grains_pasta");
+        deepSeek.answers(NOTHING_SEEN);
+        scan(ana);
+        var index = indexOf("Orez Anei");
+        deepSeek.answers("""
+                {"items": [
+                  {"food": %1$d, "name": "orez", "grams": 30, "servedGrams": 90},
+                  {"food": %1$d, "name": "orez", "grams": 20.4},
+                  {"food": null, "name": " sos ", "grams": 40, "servedGrams": 5000, "kcal": 99999, "fatG": 12.34, "sodiumMg": -1},
+                  {"food": 99999, "name": "ou", "grams": 0.2, "kcal": 80},
+                  {"food": null, "name": "", "grams": 10}, {"name": "aer", "grams": 0}, {"name": "abur"}],
+                 "note": " Poate e unt. "}""".formatted(index));
+
+        var meal = scan(ana).body();
+
+        assertThat(meal.get("foods")).hasSize(1);
+        assertThat(meal.at("/foods/0/foodId").asString()).isEqualTo(rice.toString());
+        assertThat(meal.at("/foods/0/grams").asDouble()).isEqualTo(50);
+        assertThat(meal.at("/foods/0/servedGrams").asDouble()).isEqualTo(110);
+        assertThat(meal.get("estimated").valueStream().map(e -> e.get("name").asString())).containsExactly("sos", "ou");
+        assertThat(meal.at("/estimated/0/grams").asDouble()).isEqualTo(3000);
+        assertThat(meal.at("/estimated/0/kcal").asDouble()).isEqualTo(5000);
+        assertThat(meal.at("/estimated/0/fatG").asDouble()).isEqualTo(12.3);
+        assertThat(meal.at("/estimated/0/sodiumMg").asDouble()).isZero();
+        assertThat(meal.at("/estimated/1/grams").asDouble()).isEqualTo(1);
+        assertThat(meal.get("note").asString()).isEqualTo("Poate e unt.");
+        assertThat(deepSeek.lastPrompt()).contains("a short name of the item in Romanian.");
+    }
+
+    // When it doesn't work
+
+    @Test
+    void saysWhatWentWrongWithTheAi() {
+        var ana = newUser("Ana");
+        deepSeek.answersRaw(402, "{\"error\": \"no money\"}");
+        assertRefused(scan(ana), 502, "DeepSeek a răspuns 402.");
+        deepSeek.answersRaw(200, "<html>");
+        assertRefused(scan(ana), 502, "Nu am putut ajunge la DeepSeek.");
+        deepSeek.hangsUp();
+        assertRefused(scan(ana), 502, "Nu am putut ajunge la DeepSeek.");
+        for (var empty : List.of("{}", "{\"choices\": []}")) {
+            deepSeek.answersRaw(200, empty);
+            assertRefused(scan(ana), 502, "DeepSeek a trimis un răspuns gol.");
+        }
+        deepSeek.answers("null");
+        assertRefused(scan(ana), 502, "DeepSeek a trimis JSON gol.");
+        for (var bad : List.of("Văd o pizza.", "{\"items\": 3}", "{\"items\": [")) {
+            deepSeek.answers(bad);
+            assertRefused(scan(ana), 502, "DeepSeek a trimis un JSON care nu se potrivește.");
+        }
+    }
+
+    private static void assertRefused(Response response, int status, String detail) {
+        assertThat(response.detail()).isEqualTo(detail);
+        assertThat(response.status()).isEqualTo(status);
+    }
+
+    // The limits
+
+    @Test
+    void aRequestThatMakesNoSenseIsRefusedAndNotCounted() {
+        var ana = newUser("Ana");
+        var before = deepSeek.questions();
+        assertRefused(ana.post("/api/ai/meals/scan", Map.of("imageDataUrl", "https://example.com/plate.jpg")), 400, "Poza trebuie să fie o imagine mai mică de 6 MB.");
+        assertRefused(ana.post("/api/ai/meals/scan", Map.of("imageDataUrl", IMAGE + "A".repeat(8_000_000))), 400, "Poza trebuie să fie o imagine mai mică de 6 MB.");
+        assertRefused(ana.post("/api/ai/meals/scan", Map.of()), 400, "Poza trebuie să fie o imagine mai mică de 6 MB.");
+        assertRefused(enrich(ana, "Iaurt", Map.of(), "x"), 400, "Poza trebuie să fie o imagine mai mică de 6 MB.");
+        assertRefused(enrich(ana, " ", null, null), 400, "Dă un nume sau o poză la etichetă.");
+        assertRefused(generate(ana, " "), 400, "Scrie ce ai poftă, în maxim 500 de caractere.");
+        assertRefused(generate(ana, "a".repeat(501)), 400, "Scrie ce ai poftă, în maxim 500 de caractere.");
+        assertThat(deepSeek.questions()).isEqualTo(before);
+        assertThat(used(ana)).isZero();
+    }
+
+    @Test
+    void aDemoAccountHas5RequestsADay() {
+        var demo = guest().speaking("en");
+        demo.post("/api/auth/demo", null);
+        deepSeek.answers(NOTHING_SEEN);
+        for (var i = 0; i < 5; i++) {
+            assertThat(scan(demo).status()).isEqualTo(200);
+        }
+        assertRefused(scan(demo), 429, "You've used today's 5 AI requests. You can use AI again tomorrow.");
+        assertThat(used(demo)).isEqualTo(5);
+    }
+
+    @Test
+    void parallelRequestsCannotPassTheDailyLimit() throws Exception {
+        var ana = newUser("Ana");
+        deepSeek.answers(NOTHING_SEEN);
+        try (var threads = Executors.newFixedThreadPool(8)) {
+            var answers = threads.invokeAll(Collections.nCopies(25, (Callable<Integer>) () -> scan(ana).status()));
+            var statuses = answers.stream().map(f -> f.resultNow()).toList();
+            assertThat(statuses).filteredOn(s -> s == 200).hasSize(20);
+            assertThat(statuses).filteredOn(s -> s == 429).hasSize(5);
+        }
+    }
+
+    @Test
+    void everyoneTogetherHasALimitButAdminsDoNot() {
+        var ana = newUser("Ana");
+        var admin = login(ADMIN);
+        var others = UUID.randomUUID();
+        deepSeek.answers(NOTHING_SEEN);
+        jdbc.sql("insert into ai_usage (user_id, day, count) values (?, ?, 300)").params(others, LocalDate.now(ZoneOffset.UTC)).update();
+        try {
+            assertRefused(scan(ana), 429, "AI-ul a ajuns la limita de azi pentru toată aplicația. Încearcă mâine.");
+            assertThat(used(ana)).isZero();
+            assertThat(scan(admin).status()).isEqualTo(200);
+        } finally {
+            jdbc.sql("delete from ai_usage where user_id = ?").param(others).update();
+        }
+    }
+
+    @Test
+    void refusesMoreThan30RequestsIn10MinutesFromOneAccount() {
+        var ana = newUser("Ana");
+        assertThat(Stream.generate(() -> generate(ana, "").status()).limit(30)).containsOnly(400);
+        var refused = generate(ana, "");
+        assertThat(refused.status()).isEqualTo(429);
+        assertThat(refused.detail()).isEqualTo("Prea multe cereri. Încearcă din nou peste 10 min.");
+        assertThat(generate(newUser("Dan"), "").status()).as("counted per account").isEqualTo(400);
+    }
+
+    @Test
+    void theAiNeedsALogin() {
+        assertThat(guest().get("/api/ai/status").status()).isEqualTo(401);
+        assertThat(scan(guest()).status()).isEqualTo(401);
+        assertThat(newUser("Ana").get("/api/ai/status").body().get("configured").asBoolean()).isTrue();
+    }
+}

@@ -17,8 +17,8 @@ sequenceDiagram
   B->>W: limba din localStorage sau din browser
   W->>W: textele din i18n/ro sau i18n/en
   W->>A: cerere cu Accept-Language: en
-  A->>A: UseRequestLocalization alege en
-  A->>A: mesajul din Messages.en.resx
+  A->>A: LocaleResolver alege en
+  A->>A: mesajul din messages_en.properties
   A->>D: scrie în English
   A-->>W: răspuns în engleză
 ```
@@ -144,22 +144,19 @@ export function foodName(food: Named | null | undefined) {
 - Căutarea merge pe ambele nume: `foodSearchText` pune numele, numele în engleză și marca într-un singur text. „blueberries” găsește „Afine” și în română.
 - Formularul de aliment arată întâi numele în limba de acum, apoi pe celălalt: „Nume în engleză” în română, „Name in Romanian” în engleză.
 - DeepSeek întoarce mereu `name` și `nameEn`, `reason` și `reasonEn`. Dacă ai scris tu un nume, îl păstrează și îl traduce pentru celălalt.
-- `Seed/foods.json` are `nameEn` și `reasonEn` la toate cele 75 de alimente de start.
+- `seed/foods.json`, din resursele API-ului, are `nameEn` și `reasonEn` la toate cele 75 de alimente de start.
 
-### Migrările care completează engleza
+### Dacă schimbi alimente direct în bază
 
-Migrările `AddFoodNameEn` și `AddFoodReasonEn` adaugă coloanele și le completează pentru cele 75 de alimente de start, după numele în română:
+O migrare care schimbă rânduri sincronizate, de exemplu un nume în engleză, trebuie să le dea și un `version` nou:
 
 ```sql
-UPDATE foods f
-SET name_en = v.name_en, version = nextval('sync_version'), updated_at = now()
-FROM (VALUES
-    ('Roșii', 'Tomatoes'),
-    ('Castravete', 'Cucumber'),
-    ...
+UPDATE foods
+SET name_en = 'Tomatoes', version = nextval('sync_version'), updated_at = now()
+WHERE name = 'Roșii' AND kitchen_id IS NULL;
 ```
 
-`version = nextval('sync_version')` contează. Telefoanele cer doar rândurile cu `version` mai mare decât cursorul lor. Fără un `version` nou, alimentele vechi n-ar mai fi trimise niciodată, iar telefoanele n-ar primi numele în engleză.
+Telefoanele cer doar rândurile cu `version` mai mare decât cursorul lor. Fără un `version` nou, schimbarea n-ar ajunge niciodată la ele.
 
 ## 3. Mesajele de la API
 
@@ -172,46 +169,43 @@ headers: {
 }
 ```
 
-Pe server, .NET are un mecanism de traduceri inclus, **localization**. Are trei piese:
-1. **`UseRequestLocalization`** din `Program.cs`: citește `Accept-Language` și setează limba cererii. Știe doar `ro` și `en`; orice altceva, sau niciun header, dă `ro`.
-   ```csharp
-   app.UseRequestLocalization(o =>
-   {
-       string[] cultures = ["ro", "en"];
-       o.SetDefaultCulture("ro").AddSupportedCultures(cultures).AddSupportedUICultures(cultures);
-       o.RequestCultureProviders = [new AcceptLanguageHeaderRequestCultureProvider()];
-   });
+Pe server, Spring are un mecanism de traduceri inclus. Are trei piese:
+1. **`LocaleResolver`**, din `common/WebConfig.java`: citește `Accept-Language` și alege limba cererii. Știe doar `ro` și `en`; orice altceva, sau niciun header, dă `ro`.
+   ```java
+   @Bean
+   LocaleResolver localeResolver() {
+       var resolver = new AcceptHeaderLocaleResolver();
+       resolver.setSupportedLocales(List.of(ROMANIAN, Locale.ENGLISH));
+       resolver.setDefaultLocale(ROMANIAN);
+       return resolver;
+   }
    ```
-2. **Fișierele `.resx`**: fișiere XML cu perechi cheie–text. `Resources/Messages.resx` are textele în română, `Resources/Messages.en.resx` în engleză.
-   ```xml
-   <data name="InvalidCredentials" xml:space="preserve">
-     <value>Email sau parolă greșită.</value>
-   </data>
+   `@Bean` îi spune lui Spring: cheamă metoda la pornire, ține obiectul și dă-l oricui are nevoie de el.
+2. **Fișierele `.properties`**: fișiere text cu perechi cheie–text, din `api/src/main/resources/`. `messages.properties` are textele în română, `messages_en.properties` în engleză.
+   ```properties
+   InvalidCredentials=Email sau parolă greșită.
+   PasswordTooShort=Parola trebuie să aibă cel puțin {0} caractere.
    ```
-3. **`IStringLocalizer<Messages>`**: serviciul care întoarce textul cheii în limba cererii. `Messages` e o clasă goală, folosită doar ca nume pentru fișierele `.resx`.
+   `{0}` e locul primei valori date de cod.
+3. **`MessageSource`**: obiectul din Spring care întoarce textul cheii în limba cerută.
 
-Endpoint-ul cere textul după cheie, ca `t` din React:
+Codul aruncă o eroare cu cheia textului:
 
-```csharp
-return Results.Problem(messages["InvalidCredentials"], statusCode: StatusCodes.Status401Unauthorized);
+```java
+throw new ApiException(HttpStatus.UNAUTHORIZED, "InvalidCredentials");
 ```
+
+`common/ApiExceptionHandler.java` o prinde, caută textul în limba cererii și îl pune în răspuns. Pentru texte care nu sunt erori, de exemplu un email, codul cheamă `messages.get("ResetPasswordSubject")`, din `common/Messages.java`.
 
 Cu `Accept-Language: en`, răspunsul e „Wrong email or password.”. Fără header, e „Email sau parolă greșită.”.
 
-**Erorile lui Identity.** Identity are mesajele lui, în engleză, de exemplu „Passwords must be at least 10 characters.”. `LocalizedIdentityErrorDescriber` din `Features/Auth` le înlocuiește cu texte din `Messages.resx`:
+**Apostroful.** În fișierele `.properties`, un apostrof simplu are alt rol, deci se scrie dublat (`isn''t`) sau tipografic (`isn’t`). Cu unul simplu, textul iese fără apostrof, iar `{0}` de după el nu se mai înlocuiește.
 
-```csharp
-public override IdentityError PasswordTooShort(int length) =>
-    Error(nameof(PasswordTooShort), messages["PasswordTooShort", length]);
-```
-
-Se înregistrează în `Program.cs` cu `.AddErrorDescriber<LocalizedIdentityErrorDescriber>()`.
-
-**Testele.** `LocalizationTests.cs` trimite aceleași cereri cu `en`, `en-US,en;q=0.9`, `ro` și fără header și verifică textul. `Every_message_has_an_english_text` verifică faptul că fiecare cheie din `Messages.resx` are text și în `Messages.en.resx`.
+**Testele.** `aWrongLoginAnswersInTheLanguageOfTheRequest` din `LoginTest.java` trimite aceeași cerere în mai multe limbi și verifică textul. `everyMessageHasAnEnglishText` din `MessagesTest.java` verifică faptul că cele două fișiere au aceleași chei.
 
 ## 4. DeepSeek
 
-API-ul alege limba pentru DeepSeek din limba cererii (`AiPrompts.LanguageOf`): `en` dă „English”, orice altceva „Romanian”. Promptul cere:
+API-ul alege limba pentru DeepSeek din limba cererii (`inTheirLanguage` din `ai/AiPrompts.java`): `en` dă „English”, orice altceva „Romanian”. Promptul cere:
 - **rețeta generată**: numele, pașii și ce lipsește din bază, în limba cererii;
 - **scanarea farfuriei**: numele alimentelor estimate și nota, în limba cererii;
 - **alimentul completat**: mereu ambele nume și ambele motive, ca alimentul să meargă în ambele limbi.
@@ -224,9 +218,13 @@ API-ul alege limba pentru DeepSeek din limba cererii (`AiPrompts.LanguageOf`): `
 4. Rulezi `pnpm --dir web test`. Caută: `Tests  … passed` și niciun `failed`. Testul textelor prinde o cheie lipsă în engleză.
 
 Pentru un mesaj de la API:
-1. Adaugi `<data name="CheiaTa">` în `Resources/Messages.resx` și în `Messages.en.resx`.
-2. În endpoint: `messages["CheiaTa"]`.
-3. Rulezi `dotnet test api`. Caută: `Failed: 0`.
+1. Adaugi `CheiaTa=…` în `messages.properties` și în `messages_en.properties`.
+2. În cod: `throw new ApiException(HttpStatus.BAD_REQUEST, "CheiaTa")`.
+3. Rulezi testele, cu Docker pornit:
+   ```bash
+   JAVA_HOME=$(/usr/libexec/java_home -v 25) mvn -f api/pom.xml test -DforkCount=3
+   ```
+   Caută: `BUILD SUCCESS`.
 
 ## Unde e codul
 
@@ -241,6 +239,6 @@ Pentru un mesaj de la API:
 | mesele în ambele limbi | `web/src/lib/meals.ts` |
 | numele și motivul alimentelor | `web/src/lib/food-name.ts` |
 | headerul `Accept-Language` | `web/src/api/client.ts` |
-| limba pe server | `UseRequestLocalization` din `api/MacroMate.Api/Program.cs` |
-| mesajele API-ului | `api/MacroMate.Api/Resources/Messages.resx`, `Messages.en.resx` |
-| erorile Identity | `api/MacroMate.Api/Features/Auth/LocalizedIdentityErrorDescriber.cs` |
+| limba pe server | `localeResolver` din `api/src/main/java/com/macromate/common/WebConfig.java` |
+| mesajele API-ului | `api/src/main/resources/messages.properties`, `messages_en.properties` |
+| cum devine o cheie răspuns | `api/src/main/java/com/macromate/common/ApiException.java`, `ApiExceptionHandler.java` |

@@ -11,25 +11,33 @@ Pe pagina de login sunt:
 - **„Nu ai cont? Creează unul”**: contul nou, activat dintr-un link trimis pe email;
 - **„Încearcă fără cont”**: un cont de probă, care se șterge singur după 24 de ore.
 
-Codul e în `api/MacroMate.Api/Features/Auth/AccountEndpoints.cs`, `SignupEndpoints.cs` și `web/src/components/app/account-section.tsx`. Toate cer internet: merg direct la API, nu prin coadă.
+Codul e în folderul `accounts/` al API-ului și în `web/src/components/app/account-section.tsx`. Căile către fișierele Java din capitolul ăsta pornesc din `api/src/main/java/com/macromate/`. Toate cer internet: merg direct la API, nu prin coadă.
 
 Contul nou, contul de probă și ștergerea contului sunt explicate pe larg în [capitolul 15, Conturi, roluri și contul de probă](15-conturi-si-roluri.md). Aici sunt pe scurt, la partea lor de email.
 
 ## Tokenurile din linkuri
 
-ASP.NET Core Identity, pachetul de user management din .NET, are și generatoare de **tokenuri**: texte semnate de server, care dovedesc că linkul vine de la el și e pentru contul acela. `AddDefaultTokenProviders()` din `Program.cs` le pornește:
+Fiecare link din email conține un **token**: 32 de octeți aleatori, scriși ca text sigur pentru adrese. Cine îl are dovedește că poate citi emailul acela. `accounts/EmailLinks.java` îi face și îi verifică, cu un rând pe link în tabelul `email_links`:
 
-```csharp
-builder.Services.AddIdentityCore<AppUser>(...)
-    .AddDefaultTokenProviders();
-builder.Services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(2));
+| Coloana | Ce ține |
+|---|---|
+| `token_hash` | hash-ul SHA-256 al tokenului, nu tokenul |
+| `user_id` | al cui e linkul |
+| `purpose` | pentru ce e: `CONFIRM_ACCOUNT`, `RESET_PASSWORD` sau `CHANGE_EMAIL` |
+| `new_email` | adresa nouă, doar la schimbarea emailului |
+| `expires_at` | până când merge: 2 ore de la trimitere |
+
+- În bază stă doar hash-ul, deci cine citește tabelul nu poate folosi linkurile.
+- Un link merge **o singură dată**. Verificarea și ștergerea lui sunt un singur SQL, ca două cereri în același timp să nu-l folosească amândouă:
+
+```sql
+delete from email_links
+where token_hash = ? and user_id = ? and purpose = ? and expires_at > now()
+returning new_email
 ```
 
-- Un token e valabil **2 ore**.
-- E semnat cu cheile Data Protection din `/data/keys`. Dacă cheile se pierd, linkurile trimise deja nu mai merg.
-- Tokenul de resetare se invalidează după folosire: Identity îl leagă de „ștampila de securitate” a contului, care se schimbă la schimbarea parolei.
-- Sunt trei feluri de tokenuri: de resetare a parolei, de schimbare a emailului și de confirmare a contului nou. Fiecare merge doar pentru treaba lui.
-- Tokenul conține caractere care nu merg într-o adresă, așa că API-ul îl codează cu `WebEncoders.Base64UrlEncode` înainte să-l pună în link.
+- Fiecare link merge doar pentru treaba lui: cu unul de confirmare nu poți schimba parola.
+- După schimbarea parolei sau a emailului, toate linkurile trimise înainte pentru contul acela se șterg.
 
 ## „Am uitat parola”
 
@@ -56,10 +64,12 @@ sequenceDiagram
    - Dacă există, face tokenul, face linkul și trimite emailul. Răspunde tot 204.
 3. Aplicația arată la fel în ambele cazuri: „Dacă există un cont cu adresa-ta@exemplu.com, ți-am trimis un link. Verifică și folderul de spam.”
 4. Deschizi linkul din email. Pagina `/reset-password` îți cere parola nouă de două ori.
-5. Telefonul trimite `POST /api/auth/reset-password` cu emailul, tokenul și parola. API-ul cheamă `ResetPasswordAsync`, apoi scoate blocarea contului, dacă era blocat după încercări greșite.
+5. Telefonul trimite `POST /api/auth/reset-password` cu emailul, tokenul și parola. API-ul (`resetPassword` din `accounts/AccountSettings.java`) schimbă parola și scoate blocarea contului, dacă era blocat după încercări greșite. Apoi scoate contul de pe toate dispozitivele: poate altcineva știa parola veche.
 6. Te loghezi cu parola nouă.
 
-**De ce același răspuns pentru un email necunoscut.** Dacă API-ul ar răspunde „nu există cont”, oricine ar putea afla ce adrese au cont, încercând adrese una câte una. Asta se numește **enumerarea conturilor**. Testul `An_unknown_email_gets_the_same_answer_and_no_mail` verifică asta.
+Dacă parola nouă e prea scurtă, linkul rămâne bun și mai încerci o dată.
+
+**De ce același răspuns pentru un email necunoscut.** Dacă API-ul ar răspunde „nu există cont”, oricine ar putea afla ce adrese au cont, încercând adrese una câte una. Asta se numește **enumerarea conturilor**. Testul `anUnknownEmailGetsTheSameAnswerAndNoMail` verifică asta.
 
 ## Schimbarea emailului
 
@@ -69,14 +79,14 @@ sequenceDiagram
    - că adresa nouă arată ca un email, e alta decât cea de acum și nu e a altui cont.
 3. API-ul trimite pe **adresa nouă** un link spre `/confirm-email?userId=…&email=…&token=…`. Răspunde 202: cererea e primită, dar schimbarea nu e făcută încă.
 4. Aplicația arată „Ți-am trimis un link pe … Adresa se schimbă după ce îl deschizi.”
-5. Deschizi linkul. Pagina `/confirm-email` trimite `POST /api/auth/confirm-email`. API-ul cheamă `ChangeEmailAsync` și schimbă și numele de utilizator, care la MacroMate e tot emailul.
+5. Deschizi linkul. Pagina `/confirm-email` trimite `POST /api/auth/confirm-email`. API-ul (`confirmEmail` din `AccountSettings.java`) schimbă adresa. Cu ea te loghezi de acum.
 
-Linkul merge pe adresa nouă ca să dovedești că o ai. Până nu-l deschizi, contul rămâne pe adresa veche. Testul `A_new_email_takes_effect_only_after_the_link_is_opened` verifică asta.
+Linkul merge pe adresa nouă ca să dovedești că o ai. Până nu-l deschizi, contul rămâne pe adresa veche. Testul `aNewEmailTakesEffectOnlyAfterTheLinkIsOpened` verifică asta.
 
 ## Contul nou și emailul de confirmare
 
 1. Pe `/register` scrii numele, emailul și parola. Telefonul trimite `POST /api/auth/register`.
-2. API-ul face contul cu `EmailConfirmed = false`, cu bucătăria lui, și răspunde 202.
+2. API-ul face contul cu `email_confirmed = false`, cu bucătăria lui, și răspunde 202.
 3. Trimite pe adresa ta „Confirmă-ți contul MacroMate”, cu un link spre `/confirm-account?userId=…&token=…`, valabil 2 ore.
 4. Deschizi linkul. Pagina trimite `POST /api/auth/confirm-account`. API-ul confirmă contul și te loghează.
 
@@ -84,13 +94,13 @@ Până deschizi linkul, login-ul cu parola bună răspunde 403: „Contul nu e c
 
 Dacă emailul nu a ajuns, **„Retrimite emailul”** cere `POST /api/auth/resend-confirmation`. Răspunsul e mereu 204, ca la „Am uitat parola”: nu spune dacă adresa are cont.
 
-Conturile făcute din invitație, cu `create-user` sau ca cont de probă sunt confirmate direct. Migrarea `AddAccountsAndRoles` a confirmat toate conturile vechi.
+Conturile făcute din invitație, cu `create-user` sau ca cont de probă sunt confirmate direct.
 
 ## Schimbarea parolei
 
-`POST /api/auth/me/password` cu parola actuală și cea nouă. `ChangePasswordAsync` verifică parola actuală. Dacă e greșită, răspunde 400, „Parola actuală nu e corectă.”. Parola nouă are minim 10 caractere.
+`POST /api/auth/me/password` cu parola actuală și cea nouă. `changePassword` din `AccountSettings.java` verifică parola actuală. Dacă e greșită, răspunde 400, „Parola actuală nu e corectă.”. Parola nouă are minim 10 caractere.
 
-După schimbare, `RefreshSignInAsync` îți dă un cookie nou, deci rămâi logat pe telefonul pe care ai schimbat-o.
+După schimbare, rămâi logat pe telefonul pe care ai schimbat-o. Pe celelalte dispozitive ești scos din cont (`endOthers` din `auth/LoginSessions.java`).
 
 ## Ștergerea contului
 
@@ -107,90 +117,86 @@ Contul de probă nu are email adevărat (`demo-…@demo.invalid`) și nici o par
 
 ## Cine trimite emailul
 
-API-ul nu știe direct de Resend. Cere o interfață, `IEmailSender`, adică lista de metode pe care trebuie s-o aibă orice trimițător de email:
+API-ul nu știe direct de Resend. Cere o interfață, `EmailSender`, adică lista de metode pe care trebuie s-o aibă orice trimițător de email:
 
-```csharp
-public interface IEmailSender
-{
-    Task SendAsync(EmailMessage message, CancellationToken ct);
+```java
+public interface EmailSender {
+    void send(EmailMessage message);
 }
 ```
 
-Sunt două clase care o au, în `Features/Email/EmailSender.cs`:
+Sunt două clase care o au, în `email/`:
 
 | Clasa | Ce face | Când e folosită |
 |---|---|---|
 | `LogEmailSender` | scrie emailul în consola API-ului, cu `Email to …` | nu e cheie Resend: pe laptop, de obicei |
-| `ResendEmailSender` | trimite `POST https://api.resend.com/emails`, cu cheia în header | `Email:ResendApiKey` e setat |
+| `ResendEmailSender` | trimite `POST https://api.resend.com/emails`, cu cheia în header | `RESEND_API_KEY` e setată |
 
-Alegerea se face o dată, la pornire, în `Program.cs`:
+Alegerea se face o dată, la pornire, în `email/EmailConfig.java`. `@Bean` îi spune lui Spring să țină obiectul întors și să-l dea oricui cere un `EmailSender`:
 
-```csharp
-if (string.IsNullOrWhiteSpace(builder.Configuration["Email:ResendApiKey"]))
-    builder.Services.AddSingleton<IEmailSender, LogEmailSender>();
-else
-    builder.Services.AddHttpClient<IEmailSender, ResendEmailSender>(c => c.BaseAddress = new Uri("https://api.resend.com/"));
+```java
+@Bean
+EmailSender emailSender(EmailProperties properties) {
+    return StringUtils.hasText(properties.resendApiKey())
+            ? new ResendEmailSender(HttpClients.answeringWithin(Duration.ofSeconds(10)), properties)
+            : new LogEmailSender();
+}
 ```
 
 Pe laptop, linkul de resetare îl găsești în terminalul în care rulează API-ul:
 
 ```
-warn: MacroMate.Api.Features.Email.LogEmailSender[0]
-      Email to cont2@macromate.local: Resetează parola MacroMate
-      Salut, Cont 2!
-      ...
-      http://localhost:5173/reset-password?email=...&token=...
+2026-12-23T19:49:21.058+02:00  WARN 59245 --- [macromate-api] ... com.macromate.email.LogEmailSender : Email to cont2@macromate.local: Resetează parola MacroMate
+Salut, Cont 2!
+...
+http://localhost:5173/reset-password?email=...&token=...
 ```
 
 Caută: rândul `Email to` și, câteva rânduri mai jos, linkul.
 
-Textele emailurilor sunt în `Resources/Messages.resx` (română) și `Messages.en.resx` (engleză), la `ResetPasswordText`, `ChangeEmailText` și `ConfirmAccountText`. Emailul vine în limba în care era aplicația când l-ai cerut.
+Textele emailurilor sunt în `messages.properties` (română) și `messages_en.properties` (engleză), din `api/src/main/resources/`, la `ResetPasswordText`, `ChangeEmailText` și `ConfirmAccountText`. Emailul vine în limba în care era aplicația când l-ai cerut.
 
-## Adresa din link: `Email:PublicUrl`
+## Adresa din link: `PUBLIC_URL`
 
-Linkul din email are nevoie de adresa aplicației, de exemplu `https://macromate.exemplu.com`. `Link` din `AccountEndpoints.cs` o alege așa:
+Linkul din email are nevoie de adresa aplicației, de exemplu `https://macromate.exemplu.com`. `link` din `accounts/AccountEmails.java` o ia mereu din setarea `email.public-url`:
 
-```csharp
-var origin = !string.IsNullOrWhiteSpace(options.Value.PublicUrl)
-    ? options.Value.PublicUrl.TrimEnd('/')
-    : env.IsDevelopment() ? $"{http.Request.Scheme}://{http.Request.Host}" : null;
+```java
+var origin = StringUtils.trimTrailingCharacter(properties.publicUrl(), '/');
+return UriComponentsBuilder.fromUriString(origin + path).encode().buildAndExpand(values).toUriString();
 ```
 
-1. Dacă `Email:PublicUrl` e setat, ia adresa de acolo.
-2. Pe laptop (mediul `Development`), ia adresa din cerere, din headerul `Host`.
-3. În producție, fără `PublicUrl`, nu face linkul deloc.
+- Pe laptop e `http://localhost:5173`, din `application-dev.yml`.
+- Pe server vine din variabila `PUBLIC_URL`. `compose.prod.yaml` o pune ca `https://${DOMAIN}`.
 
-**De ce nu `Host` în producție.** Headerul `Host` îl scrie cine trimite cererea. Un atacator ar putea cere „Am uitat parola” pentru adresa ta cu `Host: site-ul-lui.com`. Emailul tău ar conține atunci un link spre site-ul lui, cu tokenul tău în el. Dacă îl deschizi, el primește tokenul și îți schimbă parola. Cu `PublicUrl` fix, linkul arată mereu spre aplicația ta.
+**De ce nu din headerul `Host`.** Headerul `Host` îl scrie cine trimite cererea. Un atacator ar putea cere „Am uitat parola” pentru adresa ta cu `Host: site-ul-lui.com`. Emailul tău ar conține atunci un link spre site-ul lui, cu tokenul tău în el. Dacă îl deschizi, el primește tokenul și îți schimbă parola. Cu o adresă fixă, linkul arată mereu spre aplicația ta.
 
-Fără `PublicUrl` în producție:
-- „Am uitat parola” răspunde tot 204, dar nu trimite nimic și scrie în log `Email:PublicUrl is not set, so the password reset link was not sent.`;
-- schimbarea emailului răspunde 503, „Trimiterea de emailuri nu e configurată pe server.”;
-- contul nou din `/register` răspunde tot 503 și nu se face. Fără link, nimeni nu l-ar putea activa.
-
-Pe server, `compose.prod.yaml` pune `Email__PublicUrl: https://${DOMAIN}`, deci setarea vine din `DOMAIN`.
+Fără `PUBLIC_URL`, tot ce trimite un link răspunde 503, „Trimiterea de emailuri nu e configurată pe server.”: „Am uitat parola”, schimbarea emailului, retrimiterea confirmării și contul nou. Contul nou nici nu se face: fără link, nimeni nu l-ar putea activa.
 
 ## Limita de cereri
 
-Endpoint-urile contului sunt sub politica `auth` a limitatorului de cereri: cel mult 10 cereri pe minut de la aceeași adresă IP, pe toate împreună (login, „Am uitat parola”, resetarea, confirmarea emailului, schimbarea parolei și a emailului, invitațiile, contul nou, confirmarea și retrimiterea lui, contul de probă, ștergerea contului). A unsprezecea primește 429, „Prea multe cereri. Încearcă din nou peste 1 min.”. Așa nimeni nu poate încerca parole sau trimite sute de emailuri de resetare în buclă.
+Metodele contului au adnotarea `@RateLimited`, adică o etichetă citită înainte să ruleze metoda: cel mult 10 cereri pe minut de la aceeași adresă IP, pe toate împreună (login, „Am uitat parola”, resetarea, confirmarea emailului, schimbarea parolei și a emailului, invitațiile, contul nou, confirmarea și retrimiterea lui, contul de probă, ștergerea contului). A unsprezecea primește 429, „Prea multe cereri. Încearcă din nou peste 1 min.”. Așa nimeni nu poate încerca parole sau trimite sute de emailuri de resetare în buclă.
 
 ## Setările
 
-| Setare | În `appsettings.json` | Pe server, în `.env` |
+| Setare | În `application.yml` | Pe server, în `.env` |
 |---|---|---|
-| cine apare ca expeditor | `Email:From` | `EMAIL_FROM` |
-| cheia Resend | `Email:ResendApiKey` | `RESEND_API_KEY` |
-| adresa din linkuri | `Email:PublicUrl` | se face din `DOMAIN` |
-| cât merge un link | `TokenLifespan` în `Program.cs` | — |
+| cine apare ca expeditor | `email.from` | `EMAIL_FROM` |
+| cheia Resend | `email.resend-api-key` | `RESEND_API_KEY` |
+| adresa din linkuri | `email.public-url` | se face din `DOMAIN` |
+| cât merge un link | `LIFETIME` în `EmailLinks.java` | — |
 
 ## Unde e codul
 
 | Ce | Fișier |
 |---|---|
-| endpoint-urile contului | `api/MacroMate.Api/Features/Auth/AccountEndpoints.cs` |
-| contul nou, confirmarea lui, contul de probă, ștergerea | `api/MacroMate.Api/Features/Auth/SignupEndpoints.cs`, `AccountService.cs` |
-| trimiterea emailurilor | `api/MacroMate.Api/Features/Email/EmailSender.cs` |
-| textele emailurilor și ale erorilor | `api/MacroMate.Api/Resources/Messages.resx`, `Messages.en.resx` |
+| numele, parola, emailul contului | `accounts/AccountController.java`, `AccountSettings.java` |
+| contul nou și confirmarea lui | `accounts/SignupController.java`, `SignupService.java` |
+| ștergerea contului | `accounts/AccountDeletion.java` |
+| contul de probă | `accounts/DemoAccounts.java`, `DemoData.java` |
+| linkurile din emailuri | `accounts/EmailLinks.java`, `AccountEmails.java` |
+| trimiterea emailurilor | `email/` |
+| textele emailurilor și ale erorilor | `api/src/main/resources/messages.properties`, `messages_en.properties` |
 | „Contul tău” din Profil | `web/src/components/app/account-section.tsx` |
 | paginile din linkuri | `web/src/routes/forgot-password.tsx`, `reset-password.tsx`, `confirm-email.tsx`, `confirm-account.tsx` |
 | pagina de cont nou | `web/src/routes/register.tsx` |
-| testele | `api/MacroMate.Api.Tests/AccountTests.cs`, `AccountsAndRolesTests.cs` |
+| testele | `api/src/test/java/com/macromate/accounts/` |

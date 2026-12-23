@@ -25,6 +25,24 @@ export function forGrams(food: Food, grams: number): Nutrients {
 
 Funcția întreagă e `variantTotals` din `nutrition.ts`.
 
+## Varianta la un număr de calorii
+
+Ai o rețetă testată la 350 kcal și vrei una de 400. În pagina variantei apeși **„Variantă nouă, cu alte calorii sau grame”** și scrii 400 la **„Calorii pe porție”**. Gramele se calculează singure, deci nu mai încerci cantități până iese.
+
+Toate ingredientele cresc sau scad la fel, ca rețeta să rămână aceeași: 400 / 350,2 = **1,142**.
+
+| Ingredient | La 350 kcal | Calculul | La 400 kcal |
+|---|---|---|---|
+| Ou întreg | 167 g | 167 × 1,142 = 190,7 | **191 g** |
+| Spanac | 100 g | 100 × 1,142 = 114,2 | **114 g** |
+| Ulei de măsline | 10 g | 10 × 1,142 = 11,4 | **11 g** |
+
+Gramele se rotunjesc, deci ies 397 kcal, nu exact 400. Le poți ajusta apoi de mână. Un ou nu se rotunjește la bucăți întregi.
+
+Dacă schimbi porțiile după ce ai scris caloriile, gramele se refac, ca o porție să rămână la 400. Dacă încerci mai multe valori la rând, calculul pornește mereu de la gramele de la început, ca rotunjirile să nu se adune.
+
+Funcția e `scaleToKcal` din `nutrition.ts`.
+
 ## Notele unei variante
 
 ### Proteina și volumul: din totalurile variantei
@@ -136,6 +154,30 @@ Fiecare intrare din jurnal **își copiază valorile** în momentul în care o n
 Copia contează: dacă mâine schimbi varianta omletei, ce ai notat ieri rămâne cum era. Dacă schimbi cantitatea unei intrări, valorile se recalculează din aliment.
 
 O intrare venită din scanarea farfuriei, pentru un aliment care nu e în bază, n-are aliment din care să se recalculeze. Are doar valorile estimate pentru gramele ei. Dacă îi schimbi gramele pe ecranul de verificare, valorile se scalează: 120 g dintr-o estimare de 200 g cu 300 kcal dau 300 × 120 / 200 = 180 kcal.
+
+## Ce mănânc acum: cât pentru masa asta
+
+Fiecare masă are o parte obișnuită din zi: mic dejun 25%, prânz 35%, cină 30%, gustare 10%. O masă cu un nume ales de tine primește 25%.
+
+Ce a rămas se împarte doar la mesele care urmează. Exemplu: ținta e 2000 kcal, ai mâncat 500 la micul dejun, deci mai ai 1500. Urmează prânzul, cina și gustarea, adică 35 + 30 + 10 = 75.
+
+```
+prânz = 1500 × 35 / 75 = 700 kcal
+```
+
+La fel și proteinele. O masă primește cel mult de 1,5 ori partea ei obișnuită: o gustare târzie nu trebuie să recupereze toată ziua, deci are cel mult 2000 × 10% × 1,5 = 300 kcal.
+
+Propunerile primesc puncte; cu cât mai puține, cu atât mai sus în listă:
+
+| Ce contează | Puncte |
+|---|---|
+| cât de departe sunt caloriile | diferența / caloriile dorite |
+| proteine lipsă | până la +0,5 |
+| ce ai mâncat deja azi | +0,3 |
+| ingrediente din cămară | până la −0,2, când le ai pe toate |
+| rețetă favorită | −0,1 |
+
+Funcțiile sunt `needFor` și `suggest` din `web/src/lib/suggestions.ts`.
 
 ## Ziua completă: unde ajungi în 4 săptămâni
 

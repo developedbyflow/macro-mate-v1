@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "lint": "oxlint",
     "test": "vitest run",
-    "gen:api": "dotnet build ../api/MacroMate.Api -p:OpenApiGenerateDocumentsOnBuild=true && openapi-typescript src/api/MacroMate.Api.json -o src/api/schema.d.ts",
+    "gen:api": "JAVA_HOME=$(/usr/libexec/java_home -v 25) mvn -q -f ../api/pom.xml test -Dtest=ApiContractTest -Dcontract.write=true && openapi-typescript src/api/openapi.json -o src/api/schema.d.ts",
     "gen:icons": "pwa-assets-generator --preset minimal-2023 public/logo.svg"
   },
   "dependencies": {

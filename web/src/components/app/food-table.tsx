@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Refrigerator } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Food } from '@/api/types'
+import { useCanEditKitchen } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
 import { categoryLabel } from '@/lib/categories'
 import { kcal, num } from '@/lib/format'
@@ -48,6 +49,7 @@ function compareFoods({ key, dir }: Sort) {
 export function FoodTable({ foods, pantry }: { foods: Food[]; pantry: Set<string> }) {
   const { t } = useTranslation()
   const ownerId = useOwnerId()
+  const canEdit = useCanEditKitchen()
   const navigate = useNavigate()
   const [sort, setSort] = useState<Sort | null>(null)
 
@@ -114,8 +116,9 @@ export function FoodTable({ foods, pantry }: { foods: Food[]; pantry: Set<string
                 className="group cursor-pointer transition-colors hover:bg-muted/60 [&>td]:border-b [&>td]:border-border/60 last:[&>td]:border-b-0"
               >
                 <td className="py-2 pr-0 pl-3">
-                  <button
+                  {(canEdit || inPantry) && <button
                     type="button"
+                    disabled={!canEdit}
                     aria-label={inPantry ? t('foods.pantry.removeNamed', { name: foodName(food) }) : t('foods.pantry.addNamed', { name: foodName(food) })}
                     title={inPantry ? t('foods.pantry.inPantry') : t('foods.pantry.add')}
                     aria-pressed={inPantry}
@@ -129,7 +132,7 @@ export function FoodTable({ foods, pantry }: { foods: Food[]; pantry: Set<string
                     )}
                   >
                     <Refrigerator className="size-4" />
-                  </button>
+                  </button>}
                 </td>
                 <td className="px-3 py-2">
                   <Link

@@ -1,0 +1,25 @@
+package com.macromate.data;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import lombok.Getter;
+import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "recipes")
+public class Recipe extends KitchenEntity {
+    private String name;
+    private String instructions;
+    private Integer prepTimeMin;
+    private String difficulty;
+    private UUID photoId;
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    private List<UUID> ingredientFoodIds = new ArrayList<>();
+}

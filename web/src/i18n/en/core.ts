@@ -34,6 +34,7 @@ export const core = {
     failedGeneric: 'Sync failed.',
     pending: '{{pending}} to send',
     done: 'Synced',
+    becameReader: 'You’re now a reader in the kitchen. Your last changes to it weren’t saved.',
   },
   errors: {
     offline: 'You’re offline.',

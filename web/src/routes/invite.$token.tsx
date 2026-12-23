@@ -53,7 +53,7 @@ function InvitePage() {
             </Button>
           </div>
         ) : me ? (
-          <JoinForm token={token} name={me.displayName} onJoined={() => void navigate({ to: '/' })} />
+          <JoinForm token={token} canEdit={invite.data.canEdit} name={me.displayName} onJoined={() => void navigate({ to: '/' })} />
         ) : (
           <RegisterForm token={token} onRegistered={() => void navigate({ to: '/' })} />
         )}
@@ -64,11 +64,11 @@ function InvitePage() {
   )
 }
 
-function JoinForm({ token, name, onJoined }: { token: string; name: string; onJoined: () => void }) {
+function JoinForm({ token, canEdit, name, onJoined }: { token: string; canEdit: boolean; name: string; onJoined: () => void }) {
   const { t } = useTranslation()
   const [bringMine, setBringMine] = useState(true)
   const join = useMutation({
-    mutationFn: () => joinKitchen(token, bringMine),
+    mutationFn: () => joinKitchen(token, canEdit && bringMine),
     onSuccess: () => {
       toast.success(t('auth.invite.joined'))
       onJoined()
@@ -85,21 +85,25 @@ function JoinForm({ token, name, onJoined }: { token: string; name: string; onJo
       <p>
         <Trans i18nKey="auth.invite.signedInAs" values={{ name }} components={{ strong: <strong /> }} />
       </p>
-      <fieldset className="space-y-2">
-        <legend className="mb-2 font-medium">{t('auth.invite.bringQuestion')}</legend>
-        {options.map((option) => (
-          <button
-            key={String(option.value)}
-            type="button"
-            aria-pressed={bringMine === option.value}
-            onClick={() => setBringMine(option.value)}
-            className={cn('w-full rounded-xl border p-3 text-left transition-colors', bringMine === option.value ? 'border-primary bg-primary/10' : 'bg-card hover:bg-muted')}
-          >
-            <span className="block font-medium">{option.title}</span>
-            <span className="block text-xs text-muted-foreground">{option.text}</span>
-          </button>
-        ))}
-      </fieldset>
+      {canEdit ? (
+        <fieldset className="space-y-2">
+          <legend className="mb-2 font-medium">{t('auth.invite.bringQuestion')}</legend>
+          {options.map((option) => (
+            <button
+              key={String(option.value)}
+              type="button"
+              aria-pressed={bringMine === option.value}
+              onClick={() => setBringMine(option.value)}
+              className={cn('w-full rounded-xl border p-3 text-left transition-colors', bringMine === option.value ? 'border-primary bg-primary/10' : 'bg-card hover:bg-muted')}
+            >
+              <span className="block font-medium">{option.title}</span>
+              <span className="block text-xs text-muted-foreground">{option.text}</span>
+            </button>
+          ))}
+        </fieldset>
+      ) : (
+        <p className="text-muted-foreground">{t('auth.invite.readerText')}</p>
+      )}
       {join.error && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-destructive">{errorText(join.error)}</p>}
       <Button size="lg" className="h-11 w-full text-base" disabled={join.isPending} onClick={() => join.mutate()}>
         {join.isPending ? t('auth.invite.moving') : t('auth.invite.join')}

@@ -1,0 +1,104 @@
+package com.macromate.sync.tables;
+
+import com.macromate.data.Food;
+import com.macromate.data.FoodCategories;
+import com.macromate.sync.SyncActor;
+import com.macromate.sync.rows.FoodRow;
+import java.util.Set;
+import java.util.stream.Stream;
+import org.springframework.stereotype.Component;
+
+@Component
+public class FoodTable extends SyncTable<Food, FoodRow> {
+    private static final Set<String> GRADES = Set.of("A", "B", "C");
+
+    FoodTable() {
+        super(Food.class, FoodRow.class);
+    }
+
+    @Override
+    protected String validate(FoodRow row) {
+        if (row.name().isBlank()) return "name-required";
+        if (!FoodCategories.isValid(row.category())) return "invalid-category";
+        if (!inRange(row.kcal(), 0, 900)) return "invalid-kcal";
+        if (!Stream.of(row.proteinG(), row.carbsG(), row.fatG(), row.fiberG()).allMatch(grams -> inRange(grams, 0, 100))) return "invalid-macros";
+        if (!inRange(row.sodiumMg(), 0, 40000)) return "invalid-sodium";
+        if (row.unitWeightG() != null && !inRange(row.unitWeightG(), 0.1, 5000)) return "invalid-unit-weight";
+        if (row.glycemicGrade() != null && !GRADES.contains(row.glycemicGrade())) return "invalid-glycemic-grade";
+        return null;
+    }
+
+    @Override
+    protected void copy(FoodRow row, Food e) {
+        e.setName(row.name());
+        e.setNameEn(row.nameEn());
+        e.setBrand(row.brand());
+        e.setBarcode(row.barcode());
+        e.setCategory(row.category());
+        e.setKcal(row.kcal());
+        e.setProteinG(row.proteinG());
+        e.setCarbsG(row.carbsG());
+        e.setFatG(row.fatG());
+        e.setFiberG(row.fiberG());
+        e.setSodiumMg(row.sodiumMg());
+        e.setUnitWeightG(row.unitWeightG());
+        e.setGlycemicGrade(row.glycemicGrade());
+        e.setGradesReason(row.gradesReason());
+        e.setGradesReasonEn(row.gradesReasonEn());
+        e.setEstimatedFields(row.estimatedFields());
+        e.setSource(row.source());
+        e.setPhotoId(row.photoId());
+    }
+
+    @Override
+    protected FoodRow toRow(Food e) {
+        return new FoodRow(
+                e.getId(),
+                e.getName(),
+                e.getNameEn(),
+                e.getBrand(),
+                e.getBarcode(),
+                e.getCategory(),
+                e.getKcal(),
+                e.getProteinG(),
+                e.getCarbsG(),
+                e.getFatG(),
+                e.getFiberG(),
+                e.getSodiumMg(),
+                e.getUnitWeightG(),
+                e.getGlycemicGrade(),
+                e.getGradesReason(),
+                e.getGradesReasonEn(),
+                e.getEstimatedFields(),
+                e.getSource(),
+                e.getPhotoId(),
+                e.getCreatedBy(),
+                e.getKitchenId(),
+                e.getCreatedAt(),
+                e.getUpdatedAt(),
+                e.getDeletedAt(),
+                e.getVersion());
+    }
+
+    @Override
+    protected String visibleRows() {
+        return "(e.kitchenId is null or e.kitchenId = :kitchenId)";
+    }
+
+    @Override
+    protected boolean isOwnedBy(Food food, SyncActor actor) {
+        return food.getKitchenId() == null ? actor.isAdmin() : food.getKitchenId().equals(actor.kitchenId());
+    }
+
+    /** An admin's new food goes to the general base, unless they send a kitchen; anyone else's to their kitchen. */
+    @Override
+    protected void setOwner(Food food, FoodRow row, SyncActor actor) {
+        food.setCreatedBy(actor.userId());
+        food.setKitchenId(actor.isAdmin() && row.kitchenId() == null ? null : actor.kitchenId());
+    }
+
+    @Override
+    protected boolean isReadOnly(Food food, SyncActor actor) {
+        return food.getKitchenId() != null && !actor.canEditKitchen();
+    }
+}

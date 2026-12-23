@@ -17,12 +17,13 @@ services:
     build: ../api
     restart: unless-stopped
     environment:
-      ConnectionStrings__Default: Host=db;Database=macromate;Username=macromate;Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
-      DeepSeek__ApiKey: ${DEEPSEEK_API_KEY:-}
-      Email__PublicUrl: https://${DOMAIN}
-      Email__From: ${EMAIL_FROM:-}
-      Email__ResendApiKey: ${RESEND_API_KEY:-}
-      OpenFoodFacts__UserAgent: MacroMate/1.0 (${DOMAIN})
+      DB_URL: jdbc:postgresql://db/macromate
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      PUBLIC_URL: https://${DOMAIN}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      OPEN_FOOD_FACTS_USER_AGENT: MacroMate/1.0 (${DOMAIN})
     volumes:
       - app-data:/data
     depends_on:

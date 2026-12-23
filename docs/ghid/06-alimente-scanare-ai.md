@@ -35,16 +35,16 @@ Open Food Facts e o bază publică și gratuită de produse, completată de oame
 GET /api/barcode/5941234567890
 ```
 
-`OpenFoodFactsClient.cs` cere de la `world.openfoodfacts.org` doar câmpurile de care e nevoie și le transformă:
+`foods/OpenFoodFacts.java` cere de la `world.openfoodfacts.org` doar câmpurile de care e nevoie și le transformă:
 - **calorii**: ia `energy-kcal_100g`; dacă lipsește, împarte kilojoulii la 4,184;
 - **sodiu**: Open Food Facts îl dă în grame, aplicația îl vrea în miligrame (×1000). Dacă lipsește, îl calculează din sare: sarea are 40% sodiu, deci 1 g de sare înseamnă 400 mg de sodiu;
 - **numele**: întâi numele în română, dacă există.
 
-Produsele românești lipsesc des. Atunci formularul se deschide doar cu codul completat, iar tu faci o poză la etichetă sau scrii valorile.
+Produsele românești lipsesc des. Atunci formularul se deschide doar cu codul completat, iar tu faci o poză la etichetă sau scrii valorile. La fel se întâmplă când Open Food Facts nu răspunde: API-ul spune asta (502), nu că produsul nu există.
 
 ## DeepSeek
 
-**DeepSeek** e serviciul de AI. Aplicația folosește modelul `deepseek-flash`, adică DeepSeek-V4.1-Flash: primește text și imagini. Modelul e setat în `appsettings.json`, la `DeepSeek:Model`. Codul care îl cheamă e `DeepSeekClient.cs`.
+**DeepSeek** e serviciul de AI. Aplicația folosește modelul `deepseek-flash`, adică DeepSeek-V4.1-Flash: primește text și imagini. Modelul e setat în `application.yml`, fișierul de setări al API-ului, la `deepseek.model`. Codul care îl cheamă e `ai/DeepSeek.java`. Căile către fișierele Java din capitolul ăsta pornesc din `api/src/main/java/com/macromate/`.
 
 DeepSeek face patru lucruri în aplicație:
 
@@ -57,13 +57,13 @@ DeepSeek face patru lucruri în aplicație:
 
 Toate sunt apelate cu `response_format: json_object`, deci răspunsul e sigur JSON valid.
 
-**Cheia** stă doar pe server: în `deploy/.env` în producție, în user-secrets pe laptop. Pe laptop o pui cu:
+**Cheia** stă doar pe server: în `deploy/.env` în producție, în `api/.env` pe laptop. Niciunul nu e în git. Pe laptop o pui cu:
 
 ```bash
-read -rs "KEY?Cheia DeepSeek: " && dotnet user-secrets set DeepSeek:ApiKey "$KEY" --project api/MacroMate.Api; unset KEY
+read -rs "KEY?Cheia DeepSeek: " && echo "DEEPSEEK_API_KEY=$KEY" >> api/.env; unset KEY
 ```
 
-Caută: `Successfully saved DeepSeek:ApiKey to the secret store.` Testele nu cheamă DeepSeek.
+Comanda nu afișează nimic. Repornești API-ul și cauți în aplicație: nu mai apare „Cheia DeepSeek nu e setată pe server.”. Testele nu cheamă DeepSeek: au un server fals, `FakeDeepSeek`.
 
 ## DeepSeek completează alimentul
 
@@ -74,7 +74,7 @@ POST /api/ai/foods/enrich
 { "name": "Iaurt grecesc", "nameEn": null, "brand": "Olympus", "values": { "kcal": 73, "proteinG": 10, "carbsG": null, ... }, "labelImageDataUrl": null }
 ```
 
-Instrucțiunile pentru AI sunt în `Features/Ai/AiPrompts.cs`, la `FoodEnrich`. Pe scurt, îi cer:
+Instrucțiunile pentru AI sunt în `ai/AiPrompts.java`, la `FOOD_ENRICH`. Pe scurt, îi cer:
 1. să citească valorile de pe etichetă, dacă e o poză;
 2. să completeze valorile lipsă;
 3. să aleagă o categorie din lista fixă;
@@ -86,7 +86,7 @@ Numele și motivul ajung în coloanele `name`, `name_en`, `grades_reason` și `g
 
 Notele de proteină și de volum nu vin de la AI: le calculează aplicația din valori, în `proteinGrade` și `volumeGrade` din `web/src/lib/nutrition.ts`.
 
-**Regula după care API-ul combină răspunsul** (`EnrichFood` din `AiEndpoints.cs`):
+**Regula după care API-ul combină răspunsul** (`enrich` din `ai/FoodEnricher.java`):
 - o valoare pe care ai dat-o tu sau Open Food Facts **rămâne**. AI-ul nu o poate schimba;
 - o valoare citită de pe etichetă e **exactă**;
 - o valoare completată de AI fără etichetă e **„estimat”** și apare în formular cu un chenar portocaliu;
@@ -130,7 +130,7 @@ Câteva alegeri, cu motivul lor:
 
 ## Scanarea farfuriei
 
-Faci o poză la mâncare, iar aplicația propune ce să notezi în jurnal. Butonul e camera din antetul ecranului Azi. Codul e în `web/src/components/app/meal-scan.tsx` și în `ScanMeal` din `AiEndpoints.cs`.
+Faci o poză la mâncare, iar aplicația propune ce să notezi în jurnal. Butonul e camera din antetul ecranului Azi. Codul e în `web/src/components/app/meal-scan.tsx` și în `scan` din `ai/MealScanner.java`.
 
 ```mermaid
 sequenceDiagram
@@ -182,15 +182,15 @@ La legume, fructe, pâine, brânză și iaurt, cele două numere sunt egale.
 
 ## Limita la AI
 
-Fiecare cont are cel mult **30 de cereri la 10 minute** spre `/api/ai/*`. Limita e numărată pe cont, de limitatorul de cereri din ASP.NET Core (politica `ai`). Peste ea, API-ul răspunde 429 cu „Prea multe cereri. Încearcă din nou peste N min.” și headerul `Retry-After`; N sunt minutele până se golește fereastra de 10 minute, calculate din același `Retry-After`. Așa, un cont scăpat sau un script nu poate cheltui tokenii DeepSeek. Limita se schimbă cu setarea `RateLimits__AiPerTenMinutes`. Verificarea „e AI-ul pregătit?” (`GET /api/ai/status`), pe care aplicația o face din câteva în câteva minute, nu intră în limită: are `.DisableRateLimiting()`.
+Fiecare cont are cel mult **30 de cereri la 10 minute** spre `/api/ai/*`. Limita e numărată pe cont, în memoria API-ului. O pune o **adnotare**, adică o etichetă scrisă deasupra metodei: `@RateLimited(Limit.AI)`, pe cele trei metode din `ai/AiController.java`. Înainte de fiecare metodă rulează `common/RateLimitInterceptor.java`, care o citește și numără. Peste limită, API-ul răspunde 429 cu „Prea multe cereri. Încearcă din nou peste N min.” și headerul `Retry-After`; N sunt minutele până se golește fereastra de 10 minute, calculate din același `Retry-After`. Așa, un cont scăpat sau un script nu poate cheltui tokenii DeepSeek. Limita se schimbă în `application.yml`, la `rate-limits.ai-per-ten-minutes`. Verificarea „e AI-ul pregătit?” (`GET /api/ai/status`), pe care aplicația o face din câteva în câteva minute, nu intră în limită: metoda ei nu are adnotarea.
 
-Pe lângă ea e o **limită pe zi**, numărată în Postgres, în tabelul `ai_usage`, de filtrul `AiQuotaFilter` din `Features/Ai/AiQuota.cs`:
-- un utilizator: 20 de cereri pe zi (`RateLimits__AiPerUserPerDay`);
-- un cont de probă: 5 (`RateLimits__AiPerDemoPerDay`);
-- toată aplicația: 300 (`RateLimits__AiTotalPerDay`);
+Pe lângă ea e o **limită pe zi**, numărată în Postgres, în tabelul `ai_usage`, de `ai/AiQuota.java`:
+- un utilizator: 20 de cereri pe zi (`ai-per-user-per-day`);
+- un cont de probă: 5 (`ai-per-demo-per-day`);
+- toată aplicația: 300 (`ai-total-per-day`);
 - un admin: fără limită.
 
-Contează completarea alimentului, rețeta generată și scanarea farfuriei. Ziua e ziua UTC. Cererea se numără înainte să ruleze endpoint-ul, deci și una respinsă apoi, de exemplu cu o poză prea mare. Detaliile sunt în [capitolul 15](15-conturi-si-roluri.md).
+Contează completarea alimentului, rețeta generată și scanarea farfuriei. Ziua e ziua UTC. Cererea se numără chiar înainte de apelul la DeepSeek. Una respinsă de verificările noastre, de exemplu cu o poză prea mare, nu se numără. Una la care DeepSeek dă eroare se numără. Detaliile sunt în [capitolul 15](15-conturi-si-roluri.md).
 
 ## Când AI-ul nu merge
 

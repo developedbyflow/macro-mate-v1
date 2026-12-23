@@ -136,7 +136,7 @@ export const foods = {
     recent: 'Recent',
     all: 'All',
     backToList: 'Back to list',
-    search: 'Search foods or recipes',
+    search: 'Search foods, recipes or meals',
     perServing: '/ serving',
     pantryEmpty: 'Your pantry is empty. Add foods from “All” or from Foods.',
     nothingFound: 'Nothing found.',

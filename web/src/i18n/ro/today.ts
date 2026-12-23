@@ -69,6 +69,18 @@ export const today = {
     added_other: 'Am adăugat {{count}} de alimente la {{meal}}.',
     failed: 'Nu am putut analiza poza.',
   },
+  suggest: {
+    title: 'Ce mănânc acum?',
+    left: 'Mai ai {{kcal}} kcal azi.',
+    nothingLeft: 'Ai ajuns la ținta de calorii pe azi.',
+    meal: 'Masa',
+    need: 'Pentru masa asta: cam {{kcal}} kcal.',
+    needWithProtein: 'Pentru masa asta: cam {{kcal}} kcal și {{protein}} g proteine.',
+    empty: 'Nicio rețetă sau masă salvată nu încape aici. Fă o variantă mai mică sau salvează o masă.',
+    allInPantry: 'Ai totul în cămară.',
+    missing: 'Nu ai în cămară: {{foods}}',
+    added: '{{name}}: adăugat la {{meal}}.',
+  },
   newMeal: {
     add: 'Adaugă o masă',
     empty: 'Nicio masă în ziua asta. Adaugă una sau alege un plan.',
