@@ -156,6 +156,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Listă cu poză, timp, dificultate și note.
    - Pagina rețetei: main (ingrediente și preparare), sub ea variantele.
    - Pagina variantei: gramaje, valori pe o porție și note. La fiecare ingredient e butonul „schimbă”, cu 2 alternative.
+   - Varianta nouă: scrii caloriile pe porție și gramele se calculează singure, cu aceleași proporții.
    - Butonul **„Generează rețetă”** (§8).
 4. **Planuri**
    - Lista de meal plan-uri, cu buton de duplicare.
@@ -227,6 +228,7 @@ flowchart TD
 **Valorile unei variante**
 - Se adună valorile fiecărui ingredient: `grams / 100 × valoarea la 100 g`.
 - Valorile pe o porție = totalul împărțit la `servings`.
+- Varianta la un număr de calorii: gramele fiecărui ingredient × (kcal dorite / kcal pe porție), rotunjite la 1 g.
 
 **Notele unei variante**
 - Nota glicemică = media notelor ingredientelor (A=1, B=2, C=3), ponderată după carbohidrații pe care îi aduce fiecare ingredient, apoi rotunjită. Dacă rețeta aproape nu are carbohidrați, nota e A.

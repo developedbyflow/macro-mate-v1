@@ -25,6 +25,24 @@ export function forGrams(food: Food, grams: number): Nutrients {
 
 Funcția întreagă e `variantTotals` din `nutrition.ts`.
 
+## Varianta la un număr de calorii
+
+Ai o rețetă testată la 350 kcal și vrei una de 400. În pagina variantei apeși **„Variantă nouă, cu alte calorii sau grame”** și scrii 400 la **„Calorii pe porție”**. Gramele se calculează singure, deci nu mai încerci cantități până iese.
+
+Toate ingredientele cresc sau scad la fel, ca rețeta să rămână aceeași: 400 / 350,2 = **1,142**.
+
+| Ingredient | La 350 kcal | Calculul | La 400 kcal |
+|---|---|---|---|
+| Ou întreg | 167 g | 167 × 1,142 = 190,7 | **191 g** |
+| Spanac | 100 g | 100 × 1,142 = 114,2 | **114 g** |
+| Ulei de măsline | 10 g | 10 × 1,142 = 11,4 | **11 g** |
+
+Gramele se rotunjesc, deci ies 397 kcal, nu exact 400. Le poți ajusta apoi de mână. Un ou nu se rotunjește la bucăți întregi.
+
+Dacă schimbi porțiile după ce ai scris caloriile, gramele se refac, ca o porție să rămână la 400. Dacă încerci mai multe valori la rând, calculul pornește mereu de la gramele de la început, ca rotunjirile să nu se adune.
+
+Funcția e `scaleToKcal` din `nutrition.ts`.
+
 ## Notele unei variante
 
 ### Proteina și volumul: din totalurile variantei

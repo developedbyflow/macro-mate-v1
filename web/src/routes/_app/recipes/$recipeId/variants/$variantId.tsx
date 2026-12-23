@@ -20,7 +20,7 @@ import { useCanEditKitchen, useExclusions, useFoods, useFoodsById, usePantryFood
 import { useDesktop } from '@/hooks/use-desktop'
 import { useOwnerId } from '@/hooks/use-owner'
 import { kcal, servings } from '@/lib/format'
-import { alternativesFor, foodGrades, forGrams, variantGrades, variantTotals } from '@/lib/nutrition'
+import { alternativesFor, foodGrades, forGrams, scaleToKcal, variantGrades, variantTotals } from '@/lib/nutrition'
 import { foodName } from '@/lib/food-name'
 
 export const Route = createFileRoute('/_app/recipes/$recipeId/variants/$variantId')({
@@ -64,6 +64,8 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
   const exclusions = useExclusions()
   const [draft, setDraft] = useState<Draft>(initial)
   const [dirty, setDirty] = useState(variantId === null)
+  // The calories asked for, and the grams they are computed from, so that trying several values doesn't add up the rounding.
+  const [target, setTarget] = useState<{ kcal: number; from: Draft } | null>(null)
   const [picking, setPicking] = useState(false)
   const pantry = usePantryFoodIds()
   const [swapIndex, setSwapIndex] = useState<number | null>(null)
@@ -72,15 +74,31 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
   const asVariant = { ...draft, id: variantId ?? 'draft', recipeId } as RecipeVariant
   const totals = variantTotals(asVariant, foods)
   const scores = variantGrades(asVariant, foods)
-  const suggestedName = `${Math.round(totals.perServing.kcal / 10) * 10} kcal`
+  const suggestedName = `${target?.kcal ?? Math.round(totals.perServing.kcal / 10) * 10} kcal`
 
   function update(next: Partial<Draft>) {
     setDraft((d) => ({ ...d, ...next }))
     setDirty(true)
   }
 
+  function setIngredients(ingredients: VariantIngredient[]) {
+    setTarget(null)
+    update({ ingredients })
+  }
+
+  function setKcal(kcalPerServing: number, count = draft.servings) {
+    const from = target?.from ?? draft
+    setTarget({ kcal: kcalPerServing, from })
+    update({ servings: count, ingredients: scaleToKcal({ ...asVariant, ...from, servings: count }, kcalPerServing, foods) })
+  }
+
+  function setServings(count: number) {
+    if (target) setKcal(target.kcal, count)
+    else update({ servings: count })
+  }
+
   function setIngredient(index: number, ingredient: VariantIngredient) {
-    update({ ingredients: draft.ingredients.map((x, i) => (i === index ? ingredient : x)) })
+    setIngredients(draft.ingredients.map((x, i) => (i === index ? ingredient : x)))
   }
 
   async function save() {
@@ -107,7 +125,7 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
             </div>
             <div className="space-y-1.5">
               <span className="block text-sm font-medium">{t('recipes.variant.servings')}</span>
-              <NumberStepper value={draft.servings} onChange={(v) => update({ servings: Math.max(1, Math.round(v)) })} min={1} max={50} label={t('units.servings')} className="w-32" />
+              <NumberStepper value={draft.servings} onChange={(v) => setServings(Math.max(1, Math.round(v)))} min={1} max={50} label={t('units.servings')} className="w-32" />
             </div>
           </div>}
 
@@ -123,6 +141,24 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
               {!canEdit && `${servings(draft.servings)} · `}
               {t('recipes.variant.wholeRecipe', { kcal: kcal(totals.total.kcal), grams: Math.round(totals.grams) })}
             </p>
+            {!variantId && totals.total.kcal > 0 && (
+              <div className="space-y-1.5 border-t pt-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm font-medium">{t('recipes.variant.kcalPerServing')}</span>
+                  <NumberStepper
+                    value={target?.kcal ?? Math.round(totals.perServing.kcal)}
+                    onChange={(value) => setKcal(Math.round(value))}
+                    step={50}
+                    min={10}
+                    max={3000}
+                    unit="kcal"
+                    label={t('recipes.variant.kcalPerServing')}
+                    className="w-44"
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">{t('recipes.variant.kcalHint')}</p>
+              </div>
+            )}
           </section>
 
           <section className="space-y-2">
@@ -143,7 +179,7 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
                           <Button variant="ghost" size="icon-sm" aria-label={t('recipes.variant.swap')} disabled={!food} onClick={() => setSwapIndex(index)}>
                             <ArrowLeftRight className="size-4" />
                           </Button>
-                          <Button variant="ghost" size="icon-sm" aria-label={t('recipes.variant.remove')} onClick={() => update({ ingredients: draft.ingredients.filter((_, i) => i !== index) })}>
+                          <Button variant="ghost" size="icon-sm" aria-label={t('recipes.variant.remove')} onClick={() => setIngredients(draft.ingredients.filter((_, i) => i !== index))}>
                             <X className="size-4" />
                           </Button>
                         </>
@@ -213,7 +249,7 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
         title={t('recipes.ingredient')}
         allowRecipes={false}
         confirmLabel={t('recipes.variant.addToVariant')}
-        onPick={(picked) => picked.kind === 'food' && update({ ingredients: [...draft.ingredients, { foodId: picked.food.id, grams: picked.grams }] })}
+        onPick={(picked) => picked.kind === 'food' && setIngredients([...draft.ingredients, { foodId: picked.food.id, grams: picked.grams }])}
       />
 
       <Drawer swipeDirection={desktop ? 'right' : 'down'} open={swapIndex !== null} onOpenChange={(open) => !open && setSwapIndex(null)}>

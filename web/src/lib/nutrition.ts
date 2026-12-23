@@ -1,4 +1,4 @@
-import type { Food, MealItem, MealPlan, RecipeVariant } from '@/api/types'
+import type { Food, MealItem, MealPlan, RecipeVariant, VariantIngredient } from '@/api/types'
 
 export type Nutrients = {
   kcal: number
@@ -64,6 +64,15 @@ export function variantTotals(variant: RecipeVariant, foods: FoodsById) {
   }
   const servings = Math.max(1, variant.servings)
   return { total, perServing: scale(total, 1 / servings), grams, gramsPerServing: grams / servings, missing }
+}
+
+/** The same recipe with a serving of about `kcalPerServing`: every ingredient grows or shrinks equally, to whole grams. */
+export function scaleToKcal(variant: RecipeVariant, kcalPerServing: number, foods: FoodsById): VariantIngredient[] {
+  const { perServing } = variantTotals(variant, foods)
+  if (perServing.kcal <= 0) return variant.ingredients
+  const factor = kcalPerServing / perServing.kcal
+  // The server refuses more than 20 kg of an ingredient.
+  return variant.ingredients.map((i) => ({ ...i, grams: Math.min(20000, Math.max(1, Math.round(i.grams * factor))) }))
 }
 
 const gradeValue: Record<Grade, number> = { A: 1, B: 2, C: 3 }
