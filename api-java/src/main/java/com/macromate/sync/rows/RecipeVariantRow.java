@@ -1,0 +1,35 @@
+package com.macromate.sync.rows;
+
+import static com.macromate.sync.rows.Defaults.or;
+import static com.macromate.sync.rows.Defaults.orEmpty;
+import static com.macromate.sync.rows.Defaults.orZero;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+public record RecipeVariantRow(
+        UUID id,
+        UUID recipeId,
+        String name,
+        Integer servings,
+        List<Ingredient> ingredients,
+        UUID createdBy,
+        UUID kitchenId,
+        Instant createdAt,
+        Instant updatedAt,
+        Instant deletedAt,
+        Long version
+) implements SyncRow {
+    public RecipeVariantRow {
+        name = orEmpty(name);
+        servings = or(servings, 1);
+        ingredients = orEmpty(ingredients);
+    }
+
+    public record Ingredient(UUID foodId, Double grams) {
+        public Ingredient {
+            grams = orZero(grams);
+        }
+    }
+}

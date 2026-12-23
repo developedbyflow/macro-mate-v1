@@ -1,0 +1,23 @@
+package com.macromate.sync;
+
+import com.macromate.sync.rows.*;
+import java.util.List;
+import java.util.UUID;
+
+record SyncPullResponse(
+        long cursor,
+        UUID kitchenId,
+        List<Member> users,
+        List<FoodRow> foods,
+        List<RecipeRow> recipes,
+        List<RecipeVariantRow> recipeVariants,
+        List<MealPlanRow> mealPlans,
+        List<ShoppingListRow> shoppingLists,
+        List<PantryItemRow> pantryItems,
+        List<DayPlanRow> dayPlans,
+        List<JournalEntryRow> journalEntries,
+        List<UserProfileRow> userProfiles,
+        List<WeightEntryRow> weightEntries
+) {
+    record Member(UUID id, String displayName) {}
+}

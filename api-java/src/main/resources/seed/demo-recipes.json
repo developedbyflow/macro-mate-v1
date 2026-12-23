@@ -1,0 +1,40 @@
+[
+  {
+    "name": "Omletă cu spanac",
+    "nameEn": "Spinach omelette",
+    "prepTimeMin": 10,
+    "instructions": "Călești spanacul în ulei.\nAdaugi ouăle bătute și le lași 3–4 minute la foc mic.",
+    "instructionsEn": "Wilt the spinach in the oil.\nAdd the beaten eggs and cook for 3–4 minutes on low heat.",
+    "ingredients": [
+      { "food": "Ou întreg", "grams": 167 },
+      { "food": "Spanac", "grams": 100 },
+      { "food": "Ulei de măsline", "grams": 10 }
+    ]
+  },
+  {
+    "name": "Pui cu orez și broccoli",
+    "nameEn": "Chicken with rice and broccoli",
+    "prepTimeMin": 25,
+    "instructions": "Fierbi orezul.\nTai puiul cuburi și îl rumenești în ulei.\nFierbi broccoli la abur 5 minute.",
+    "instructionsEn": "Boil the rice.\nCut the chicken into cubes and brown it in the oil.\nSteam the broccoli for 5 minutes.",
+    "ingredients": [
+      { "food": "Piept de pui", "grams": 150 },
+      { "food": "Orez alb", "grams": 70 },
+      { "food": "Broccoli", "grams": 150 },
+      { "food": "Ulei de măsline", "grams": 5 }
+    ]
+  },
+  {
+    "name": "Iaurt cu afine și ovăz",
+    "nameEn": "Yogurt with blueberries and oats",
+    "prepTimeMin": 5,
+    "instructions": "Amesteci iaurtul cu ovăzul.\nPui afinele și mierea deasupra.",
+    "instructionsEn": "Mix the yogurt with the oats.\nTop with the blueberries and honey.",
+    "ingredients": [
+      { "food": "Iaurt grecesc 2%", "grams": 200 },
+      { "food": "Afine", "grams": 100 },
+      { "food": "Fulgi de ovăz", "grams": 30 },
+      { "food": "Miere", "grams": 10 }
+    ]
+  }
+]

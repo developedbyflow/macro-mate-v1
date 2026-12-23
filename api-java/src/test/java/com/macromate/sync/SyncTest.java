@@ -1,0 +1,197 @@
+package com.macromate.sync;
+
+import static com.macromate.ApiClient.delete;
+import static com.macromate.ApiClient.upsert;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.macromate.ApiTest;
+import com.macromate.data.PantryIds;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.IntStream;
+import java.util.stream.StreamSupport;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+
+class SyncTest extends ApiTest {
+
+    private static JsonNode find(JsonNode rows, UUID id) {
+        return StreamSupport.stream(rows.spliterator(), false)
+                .filter(row -> row.get("id").asString().equals(id.toString()))
+                .findFirst().orElse(null);
+    }
+
+    @Test
+    void requestsWithoutLoginAreRejected() {
+        assertThat(guest().get("/api/sync?since=0").status()).isEqualTo(401);
+    }
+
+    @Test
+    void aFoodWrittenByAnAdminReachesEveryone() {
+        var florin = login(ADMIN);
+        var ana = newUser("Ana");
+        var cursor = ana.pull(0).get("cursor").asLong();
+        var id = UUID.randomUUID();
+
+        florin.push(upsert("foods", id, Map.of("name", "Iaurt", "nameEn", "Yogurt", "category", "dairy", "kcal", 60, "estimatedFields", List.of("kcal"))));
+
+        var pulled = ana.pull(cursor);
+        var food = find(pulled.get("foods"), id);
+        assertThat(food.get("name").asString()).isEqualTo("Iaurt");
+        assertThat(food.get("nameEn").asString()).isEqualTo("Yogurt");
+        assertThat(food.get("estimatedFields").get(0).asString()).isEqualTo("kcal");
+        assertThat(food.get("kitchenId").isNull()).isTrue();
+        assertThat(pulled.get("cursor").asLong()).isGreaterThan(cursor);
+    }
+
+    @Test
+    void aFoodWrittenByAUserStaysInTheirKitchen() {
+        var ana = newUser("Ana");
+        var id = UUID.randomUUID();
+        ana.push(upsert("foods", id, Map.of("name", "Iaurt", "category", "dairy", "kcal", 60)));
+
+        var mine = ana.pull(0);
+        assertThat(find(mine.get("foods"), id).get("kitchenId")).isEqualTo(mine.get("kitchenId"));
+        assertThat(find(newUser("Dan").pull(0).get("foods"), id)).isNull();
+    }
+
+    @Test
+    void theGeneralBaseIsChangedOnlyByAdmins() {
+        var ana = newUser("Ana");
+        var id = UUID.fromString(ana.pull(0).get("foods").get(0).get("id").asString());
+
+        assertThat(ana.push(upsert("foods", id, Map.of("name", "X", "category", "dairy")))).containsEntry(id, "not-owner");
+        assertThat(ana.push(delete("foods", id))).containsEntry(id, "not-owner");
+    }
+
+    @Test
+    void serverFieldsSentByTheClientAreIgnored() {
+        var ana = newUser("Ana");
+        var me = ana.pull(0).get("userProfiles").get(0).get("userId");
+        var id = UUID.randomUUID();
+        ana.push(upsert("recipes", id, Map.of("name", "Supă", "difficulty", "easy", "createdBy", UUID.randomUUID(), "kitchenId", UUID.randomUUID(), "version", 999999)));
+
+        var pulled = ana.pull(0);
+        var recipe = find(pulled.get("recipes"), id);
+        assertThat(recipe.get("createdBy")).isEqualTo(me);
+        assertThat(recipe.get("kitchenId")).isEqualTo(pulled.get("kitchenId"));
+        assertThat(recipe.get("version").asLong()).isNotEqualTo(999999);
+    }
+
+    @Test
+    void aDeletedRowComesBackMarkedAndStaysDeleted() {
+        var ana = newUser("Ana");
+        var id = UUID.randomUUID();
+        var row = Map.of("name", "De șters", "difficulty", "easy");
+        ana.push(upsert("recipes", id, row));
+        var cursor = ana.pull(0).get("cursor").asLong();
+
+        ana.push(delete("recipes", id));
+
+        var changed = ana.pull(cursor).get("recipes");
+        assertThat(changed).hasSize(1);
+        assertThat(changed.get(0).get("deletedAt").isNull()).isFalse();
+        assertThat(ana.push(upsert("recipes", id, row))).containsEntry(id, "deleted");
+    }
+
+    @Test
+    void aFoodPutBackInThePantryComesBack() {
+        var ana = newUser("Ana");
+        var kitchen = UUID.fromString(ana.pull(0).get("kitchenId").asString());
+        var food = UUID.randomUUID();
+        var id = PantryIds.of(kitchen, food);
+        var wrongId = UUID.randomUUID();
+
+        assertThat(ana.push(upsert("pantryItems", id, Map.of("foodId", food)))).isEmpty();
+        ana.push(delete("pantryItems", id));
+        assertThat(ana.push(upsert("pantryItems", id, Map.of("foodId", food)))).isEmpty();
+
+        assertThat(find(ana.pull(0).get("pantryItems"), id).get("deletedAt").isNull()).isTrue();
+        assertThat(ana.push(upsert("pantryItems", wrongId, Map.of("foodId", food)))).containsEntry(wrongId, "cannot-create");
+    }
+
+    @Test
+    void personalRowsStayWithTheirOwner() {
+        var ana = newUser("Ana");
+        var dan = newUser("Dan");
+        var id = UUID.randomUUID();
+        var entry = upsert("journalEntries", id, Map.of("date", "2026-10-04", "mealLabel", "Breakfast", "kind", "food", "name", "Măr", "kcal", 94));
+
+        ana.push(entry);
+
+        assertThat(find(ana.pull(0).get("journalEntries"), id).get("date").asString()).isEqualTo("2026-10-04");
+        assertThat(find(dan.pull(0).get("journalEntries"), id)).isNull();
+        assertThat(dan.push(entry)).containsEntry(id, "not-owner");
+    }
+
+    @Test
+    void datesAreWrittenLikeTheDotnetApi() {
+        var ana = newUser("Ana");
+        var id = UUID.randomUUID();
+        ana.push(upsert("dayPlans", id, Map.of("date", "2026-10-05", "completedAt", "2026-10-05T22:30:00.120+02:00")));
+
+        assertThat(find(ana.pull(0).get("dayPlans"), id).get("completedAt").asString()).isEqualTo("2026-10-05T20:30:00.12+00:00");
+    }
+
+    @Test
+    void impossibleValuesAreRejectedAndTheOthersSaved() {
+        var ana = newUser("Ana");
+        var me = UUID.fromString(ana.pull(0).get("userProfiles").get(0).get("userId").asString());
+        var good = UUID.randomUUID();
+        var light = UUID.randomUUID();
+        var category = UUID.randomUUID();
+        var notANumber = UUID.randomUUID();
+        var unknown = UUID.randomUUID();
+
+        var rejected = ana.push(
+                upsert("weightEntries", good, Map.of("date", "2026-10-04", "weightKg", 83.6)),
+                upsert("weightEntries", light, Map.of("date", "2026-10-04", "weightKg", 8.36)),
+                upsert("foods", category, Map.of("name", "Ceva", "category", "nu-exista", "kcal", 10)),
+                upsert("weightEntries", notANumber, Map.of("date", "2026-10-04", "weightKg", "mult")),
+                upsert("userProfiles", me, Map.of("goal", "lose", "weeklyRateKg", 3)),
+                upsert("altceva", unknown, Map.of()));
+
+        assertThat(rejected).containsExactlyInAnyOrderEntriesOf(Map.of(
+                light, "invalid-weight", category, "invalid-category", notANumber, "invalid-data",
+                me, "invalid-weekly-rate", unknown, "unknown-table"));
+        assertThat(find(ana.pull(0).get("weightEntries"), good).get("weightKg").asDouble()).isEqualTo(83.6);
+    }
+
+    @Test
+    void theLastOfSeveralChangesToARowWins() {
+        var ana = newUser("Ana");
+        var id = UUID.randomUUID();
+        ana.push(upsert("recipes", id, Map.of("name", "Prima")), upsert("recipes", id, Map.of("name", "A doua")));
+
+        assertThat(find(ana.pull(0).get("recipes"), id).get("name").asString()).isEqualTo("A doua");
+    }
+
+    @Test
+    void mealPlansAndVariantsAreStoredTheWayTheDotnetApiReadsThem() {
+        var ana = newUser("Ana");
+        var food = UUID.randomUUID();
+        var plan = UUID.randomUUID();
+        var variant = UUID.randomUUID();
+        var item = Map.of("id", UUID.randomUUID(), "kind", "food", "foodId", food, "grams", 120.5);
+        assertThat(ana.push(
+                upsert("mealPlans", plan, Map.of("name", "Plan A", "meals", List.of(Map.of("id", UUID.randomUUID(), "label", "Breakfast", "items", List.of(item))))),
+                upsert("recipeVariants", variant, Map.of("recipeId", UUID.randomUUID(), "name", "500 kcal", "servings", 2, "ingredients", List.of(Map.of("foodId", food, "grams", 150)))))).isEmpty();
+
+        var pulled = ana.pull(0);
+        assertThat(find(pulled.get("mealPlans"), plan).at("/meals/0/items/0/grams").asDouble()).isEqualTo(120.5);
+        assertThat(find(pulled.get("recipeVariants"), variant).at("/ingredients/0/foodId").asString()).isEqualTo(food.toString());
+
+        assertThat(jdbc.sql("select meals->0->'Items'->0->>'FoodId' from meal_plans where id = ?").param(plan).query(String.class).single()).isEqualTo(food.toString());
+        assertThat(jdbc.sql("select ingredients->0->>'FoodId' from recipe_variants where id = ?").param(variant).query(String.class).single()).isEqualTo(food.toString());
+    }
+
+    @Test
+    void tooManyChangesAreRefused() {
+        var changes = IntStream.rangeClosed(0, 2000).mapToObj(_ -> delete("recipes", UUID.randomUUID())).toList();
+        var response = newUser("Ana").post("/api/sync", Map.of("changes", changes));
+
+        assertThat(response.status()).isEqualTo(413);
+        assertThat(response.detail()).isEqualTo("Prea multe modificări într-o singură cerere.");
+    }
+}

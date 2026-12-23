@@ -1,0 +1,21 @@
+# Local development: the Postgres from ../compose.yaml.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5491/macromate}
+    password: ${DB_PASSWORD:macromate}
+
+email:
+  public-url: ${PUBLIC_URL:http://localhost:5173}
+
+# The same photos as the .NET API.
+storage:
+  path: ${STORAGE_PATH:../api/MacroMate.Api/storage}
+
+# The same test accounts as the .NET API's DevSeed.
+dev-seed:
+  password: "macromate-dev-2026"
+  users:
+    - email: "florin@macromate.local"
+      name: "Florin"
+    - email: "cont2@macromate.local"
+      name: "Cont 2"
