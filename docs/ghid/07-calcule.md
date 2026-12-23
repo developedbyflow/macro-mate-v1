@@ -155,6 +155,30 @@ Copia contează: dacă mâine schimbi varianta omletei, ce ai notat ieri rămân
 
 O intrare venită din scanarea farfuriei, pentru un aliment care nu e în bază, n-are aliment din care să se recalculeze. Are doar valorile estimate pentru gramele ei. Dacă îi schimbi gramele pe ecranul de verificare, valorile se scalează: 120 g dintr-o estimare de 200 g cu 300 kcal dau 300 × 120 / 200 = 180 kcal.
 
+## Ce mănânc acum: cât pentru masa asta
+
+Fiecare masă are o parte obișnuită din zi: mic dejun 25%, prânz 35%, cină 30%, gustare 10%. O masă cu un nume ales de tine primește 25%.
+
+Ce a rămas se împarte doar la mesele care urmează. Exemplu: ținta e 2000 kcal, ai mâncat 500 la micul dejun, deci mai ai 1500. Urmează prânzul, cina și gustarea, adică 35 + 30 + 10 = 75.
+
+```
+prânz = 1500 × 35 / 75 = 700 kcal
+```
+
+La fel și proteinele. O masă primește cel mult de 1,5 ori partea ei obișnuită: o gustare târzie nu trebuie să recupereze toată ziua, deci are cel mult 2000 × 10% × 1,5 = 300 kcal.
+
+Propunerile primesc puncte; cu cât mai puține, cu atât mai sus în listă:
+
+| Ce contează | Puncte |
+|---|---|
+| cât de departe sunt caloriile | diferența / caloriile dorite |
+| proteine lipsă | până la +0,5 |
+| ce ai mâncat deja azi | +0,3 |
+| ingrediente din cămară | până la −0,2, când le ai pe toate |
+| rețetă favorită | −0,1 |
+
+Funcțiile sunt `needFor` și `suggest` din `web/src/lib/suggestions.ts`.
+
 ## Ziua completă: unde ajungi în 4 săptămâni
 
 Când apeși „Ziua e completă”, Azi arată greutatea la care ai ajunge dacă fiecare zi ar fi ca asta. Același om ca la ținte: 85 kg, menținere 2516 kcal, iar azi a mâncat 1970 kcal.

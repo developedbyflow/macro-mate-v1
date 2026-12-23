@@ -143,6 +143,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Jurnalul e grupat pe mesele planului zilei, cu etichetele lor.
    - **O atingere** pe o masă din plan o trece în jurnal cu tot ce are. Poți și să bifezi doar un element din ea.
    - **„Adaugă”** la o masă deschide o căutare cu tab-urile Recente, Cămara, Toate, Rețete și Mese. Butonul de scanare e chiar acolo.
+   - **„Ce mănânc acum?”** propune rețete și mese salvate care încap în ce mai ai azi, pentru masa de acum. Contează caloriile, proteinele, cămara și favoritele.
    - **Cantitatea** se schimbă cu butoane de + și − (sau în bucăți, unde alimentul are `unit_weight_g`), fără tastatură.
    - **„Copiază de ieri”** pe o masă sau pe toată ziua (meniul ⋯ din antet; butonul apare și când ziua e goală).
    - **Scanarea** din antet deschide camera pentru masa de acum (după oră). Un cod necunoscut deschide „Aliment nou” cu codul deja căutat.

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { Bookmark, CalendarDays, Camera, ChartLine, Check, CircleCheck, ChevronLeft, ChevronRight, Copy, MoreHorizontal, Plus, ScanBarcode, Target } from 'lucide-react'
+import { Bookmark, CalendarDays, Camera, ChartLine, Check, CircleCheck, ChevronLeft, ChevronRight, Copy, MoreHorizontal, Plus, ScanBarcode, Target, Utensils } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -10,6 +10,7 @@ import { NumberStepper } from '@/components/app/number-stepper'
 import { DaySummary, DaySummaryBar, MacroLine } from '@/components/app/nutrients'
 import { PageHeader } from '@/components/app/page-header'
 import { SaveMealDialog } from '@/components/app/save-meal-dialog'
+import { SuggestionsSheet } from '@/components/app/suggestions-sheet'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
@@ -17,7 +18,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { db } from '@/db/database'
 import { deleteRow, newId, saveRow } from '@/db/mutations'
-import { useCanEditKitchen,
+import {
+  useCanEditKitchen,
   useDayPlan,
   useFoodsById,
   useJournal,
@@ -76,6 +78,7 @@ function TodayPage() {
   const [editing, setEditing] = useState<JournalEntry | null>(null)
   const [copying, setCopying] = useState<{ label?: string } | null>(null)
   const [scanning, setScanning] = useState(false)
+  const [suggesting, setSuggesting] = useState(false)
   const [saving, setSaving] = useState<MealItem[] | null>(null)
   const canEditKitchen = useCanEditKitchen()
 
@@ -159,10 +162,22 @@ function TodayPage() {
     return copyFrom(addDays(date, -1), label)
   }
 
-  function currentMeal() {
+  /** The day's meals from the one at this hour on: the plan's, or the usual four without a plan. */
+  function mealsFromNow() {
     const hour = new Date().getHours()
     const index = hour < 11 ? 0 : hour < 16 ? 1 : hour < 21 ? 2 : 3
-    return groups[Math.min(index, groups.length - 1)]?.label ?? defaultMeals(4)[index]
+    const labels = activePlan?.meals.length ? activePlan.meals.map((m) => m.label) : defaultMeals(4)
+    return labels.slice(Math.min(index, labels.length - 1))
+  }
+
+  function currentMeal() {
+    return mealsFromNow()[0]
+  }
+
+  function mealsAhead() {
+    const meals = mealsFromNow()
+    const notEaten = meals.filter((label) => !journal.some((e) => sameMeal(e.mealLabel, label)))
+    return notEaten.length > 0 ? notEaten : meals.slice(-1)
   }
 
   function scanIntoCurrentMeal() {
@@ -207,6 +222,12 @@ function TodayPage() {
         <CalendarDays className="size-4" /> {t('today.copyFromDate')}
       </Button>
     </div>
+  )
+
+  const suggestButton = target && date === today() && !dayPlan?.completedAt && (
+    <Button variant="secondary" className="h-10 w-full lg:w-auto" onClick={() => setSuggesting(true)}>
+      <Utensils className="size-4" /> {t('today.suggest.title')}
+    </Button>
   )
 
   const targetPrompt = !target && (
@@ -265,6 +286,7 @@ function TodayPage() {
             <div className="flex flex-wrap items-center gap-3">
               <div className="w-80">{planPicker}</div>
               {journal.length === 0 && copyDayButton}
+              {suggestButton}
               {targetPrompt}
             </div>
           </>
@@ -275,6 +297,7 @@ function TodayPage() {
             </Link>
             <ProgressTeaser />
             {targetPrompt}
+            {suggestButton}
             {planPicker}
             {journal.length === 0 && copyDayButton}
           </div>
@@ -391,6 +414,23 @@ function TodayPage() {
       />
 
       <SaveMealDialog items={saving} onClose={() => setSaving(null)} />
+
+      {target && (
+        <SuggestionsSheet
+          open={suggesting}
+          onOpenChange={setSuggesting}
+          target={target}
+          eaten={eaten}
+          journal={journal}
+          meals={scanMeals}
+          mealsAhead={mealsAhead}
+          onAdd={(meal, dish) => {
+            void addPicked(meal, dish)
+            setSuggesting(false)
+            toast.success(t('today.suggest.added', { name: dish.kind === 'variant' ? dish.recipe.name : dish.meal.name, meal: mealLabel(meal) }))
+          }}
+        />
+      )}
 
       <MealScan open={scanning} onOpenChange={setScanning} meals={scanMeals} defaultMeal={currentMeal()} onAdd={addScanned} />
 

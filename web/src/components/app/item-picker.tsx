@@ -7,16 +7,9 @@ import type { Food, Recipe, RecipeVariant, SavedMeal } from '@/api/types'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { useCanAddFood,
-  useExclusions,
-  useFoods,
-  useFoodsById,
-  usePantryFoodIds,
-  useProfile,
-  useRecentFoodIds,
-  useRecipes,
-  useVariants, useSavedMeals, useVariantsById } from '@/hooks/use-data'
+import { useCanAddFood, useExclusions, useFoods, useFoodsById, usePantryFoodIds, useRecentFoodIds, useVariantsById } from '@/hooks/use-data'
 import { useDesktop } from '@/hooks/use-desktop'
+import { useDishes } from '@/hooks/use-dishes'
 import { foodGrades, forGrams, isExcluded, mealTotals, scale, variantTotals } from '@/lib/nutrition'
 import { search } from '@/lib/search'
 import { categoryLabel } from '@/lib/categories'
@@ -53,11 +46,8 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
   const navigate = useNavigate()
   const foods = useFoods()
   const foodsById = useFoodsById()
-  const recipes = useRecipes()
-  const variants = useVariants()
-  const profile = useProfile()
   const exclusions = useExclusions()
-  const savedMeals = useSavedMeals()
+  const dishes = useDishes()
   const variantsById = useVariantsById()
   const recent = useRecentFoodIds()
   const canAdd = useCanAddFood()
@@ -84,38 +74,8 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
 
   const visibleFoods = useMemo(() => foods.filter((f) => !isExcluded(f, exclusions)), [foods, exclusions])
   const pantry = usePantryFoodIds()
-  const excludedRecipes = useMemo(() => new Set(profile?.excludedRecipeIds ?? []), [profile])
 
-  const visibleRecipes = useMemo(
-    () =>
-      recipes
-        .filter((r) => !excludedRecipes.has(r.id))
-        .filter((r) => !r.ingredientFoodIds.some((id) => exclusions.foodIds.has(id) || exclusions.categories.has(foodsById.get(id)?.category ?? ''))),
-    [recipes, foodsById, exclusions, excludedRecipes],
-  )
-
-  const recipeRows = useMemo(() => {
-    return visibleRecipes
-      .flatMap((recipe) =>
-        variants
-          .filter((v) => v.recipeId === recipe.id)
-          .map((variant) => ({ recipe, variant, perServing: variantTotals(variant, foodsById).perServing })),
-      )
-  }, [visibleRecipes, variants, foodsById])
-
-  const mealRows = useMemo(() => {
-    const visible = new Set(visibleRecipes.map((r) => r.id))
-    const hidden = new Set(recipes.filter((r) => !visible.has(r.id)).map((r) => r.id))
-    const allowed = savedMeals.filter(
-      (meal) =>
-        meal.items.length > 0 &&
-        !meal.items.some((item) => {
-          const food = foodsById.get(item.foodId ?? '')
-          return (food && isExcluded(food, exclusions)) || hidden.has(variantsById.get(item.variantId ?? '')?.recipeId ?? '')
-        }),
-    )
-    return search(allowed, query, (meal) => meal.name)
-  }, [savedMeals, recipes, visibleRecipes, foodsById, variantsById, exclusions, query])
+  const mealRows = useMemo(() => search(dishes.meals, query, (meal) => meal.name), [dishes.meals, query])
 
   const foodRows = useMemo(() => {
     if (query.trim()) return search(visibleFoods, query, foodSearchText)
@@ -125,8 +85,8 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
   }, [query, effectiveTab, visibleFoods, recent, foodsById, exclusions, pantry])
 
   const filteredRecipes = useMemo(
-    () => (query.trim() ? search(recipeRows, query, (r) => `${r.recipe.name} ${r.variant.name}`) : recipeRows),
-    [recipeRows, query],
+    () => (query.trim() ? search(dishes.recipeVariants, query, (r) => `${r.recipe.name} ${r.variant.name}`) : dishes.recipeVariants),
+    [dishes.recipeVariants, query],
   )
 
   const showMeals = allowRecipes && (effectiveTab === 'meals' || query.trim().length > 0)

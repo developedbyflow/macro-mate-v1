@@ -58,6 +58,17 @@ Când o pui undeva, elementele se **copiază** (`pickedToMealItems` din `lib/jou
 
 Sunt ale bucătăriei, în tabelul `saved_meals`. Un cititor le vede și le poate nota în jurnalul lui, dar nu le modifică. O masă care conține ceva exclus din profilul tău nu apare la „Adaugă”.
 
+## Ce mănânc acum?
+
+Butonul **„Ce mănânc acum?”** îți arată cel mult cinci rețete și mese salvate care încap în ce mai ai azi. Alegi una, apeși „Adaugă” și e în jurnal, fără să cauți și fără să socotești. Butonul apare doar pentru ziua de azi, dacă ai o țintă de calorii și ziua nu e marcată completă.
+
+1. **Masa** se alege după oră: prima care urmează și în care n-ai notat nimic. O poți schimba.
+2. **Cât pentru masa asta**: ce a rămas din țintă se împarte la mesele care urmează (`needFor`). Calculul e în [capitolul 7](07-calcule.md).
+3. **Lista** pune întâi ce se potrivește mai bine (`suggest`). La rețete încearcă 1, 1,5 și 2 porții. Un preparat cu peste 10% mai multe calorii decât trebuie nu apare.
+4. Sub fiecare vezi ce nu ai în cămară. Dacă nu folosești cămara, rândul lipsește.
+
+Totul se calculează în telefon, din rețetele voastre, fără AI, deci merge și offline. Ce ai exclus în profil nu apare.
+
 ## Copierea dintr-o zi
 
 Lângă „Fără plan”, când ziua e goală, apar două butoane:
@@ -125,6 +136,7 @@ Dacă profilul n-are sex, an naștere, înălțime și activitate, cardul te tri
 | meniul din stânga | `web/src/components/app/side-nav.tsx` |
 | scanarea farfuriei | `web/src/components/app/meal-scan.tsx` |
 | scrierea intrărilor (aliment, rețetă, estimat) | `web/src/lib/journal.ts` |
+| „Ce mănânc acum?” | `web/src/components/app/suggestions-sheet.tsx`, `web/src/lib/suggestions.ts` |
 | mesele salvate | `web/src/components/app/save-meal-dialog.tsx`, `web/src/routes/_app/plans/meals/$mealId.tsx` |
 | numele și ordinea meselor | `web/src/lib/meals.ts` |
 | menținerea și estimarea | `maintenanceKcal`, `projectedWeight` din `web/src/lib/targets.ts` |
