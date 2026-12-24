@@ -51,9 +51,10 @@ export const profile = {
     planEnergy: 'Basal metabolic rate {{bmr}} kcal × activity = {{tdee}} kcal per day.',
     planChange: '{{change}} kcal for {{rate}} kg per week → <strong>{{target}} kcal</strong>.',
     planMaintain: 'Nothing is subtracted at maintenance → <strong>{{target}} kcal</strong>.',
-    planLimitedByBmr: 'The chosen pace would drop below your basal metabolic rate, so the target stays there; you’ll lose weight more slowly than the chosen pace.',
+    planLimitedByMinimum: 'The target never goes below {{minimum}} kcal, so you’ll lose about {{actual}} kg per week, not {{rate}}.',
+    planBelowBmr: 'This is a large deficit, below your basal metabolic rate. Get enough protein and don’t keep it up for too long.',
     formula:
-      'Mifflin-St Jeor formula × activity. 1 kg of fat is about 7,700 kcal, so 0.5 kg per week means 550 kcal less per day. The target never goes below your basal metabolic rate. Protein 2 g/kg when losing weight (1.6 otherwise), fat 0.8 g/kg, the rest carbs.',
+      'Mifflin-St Jeor formula × activity. 1 kg of fat is about 7,700 kcal, so 0.5 kg per week means 550 kcal less per day. The target never goes below 1,500 kcal for men and 1,200 for women. Protein 2 g/kg when losing weight (1.6 otherwise), at most 40% of calories; fat 0.8 g/kg, at most 35%; the rest carbs.',
     maxSodium: 'Max sodium',
     save: 'Save targets',
   },

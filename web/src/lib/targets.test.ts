@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { basalMetabolicRate, computeTargets, energyPlan, gramsFromShare, projectedWeight, shareOfKcal } from './targets'
+import type { UserProfile } from '@/api/types'
+import { basalMetabolicRate, computeTargets, energyPlan, gramsFromShare, plannedWeeklyRate, projectedWeight, shareOfKcal } from './targets'
 
 describe('computeTargets', () => {
   const inputs = { sex: 'male', birthYear: 1996, heightCm: 180, weightKg: 85, activityLevel: 'moderate', goal: 'lose' } as const
@@ -13,10 +14,33 @@ describe('computeTargets', () => {
     expect(computeTargets({ ...inputs, weeklyRateKg: 0.5 }, 2026).kcal).toBe(Math.round((bmr * 1.55 - 550) / 10) * 10)
   })
 
-  it('never goes below the basal metabolic rate', () => {
-    const plan = energyPlan({ ...inputs, activityLevel: 'sedentary', weeklyRateKg: 1 }, 2026)
-    expect(plan.limitedByBmr).toBe(true)
-    expect(plan.kcal).toBe(Math.round(plan.bmr / 10) * 10)
+  it('goes below the basal metabolic rate when the pace asks for it, and says so', () => {
+    const heavy = { ...inputs, weightKg: 100, activityLevel: 'light' } as const
+    expect(energyPlan({ ...heavy, weeklyRateKg: 0.5 }, 2026)).toMatchObject({ kcal: 2170, belowBmr: false })
+    expect(energyPlan({ ...heavy, weeklyRateKg: 0.75 }, 2026)).toMatchObject({ kcal: 1900, belowBmr: true, limitedByMinimum: false })
+    expect(energyPlan({ ...heavy, weeklyRateKg: 1 }, 2026)).toMatchObject({ kcal: 1620, belowBmr: true, limitedByMinimum: false })
+  })
+
+  it('never goes below 1500 kcal for men and 1200 for women, and tells the pace that is left', () => {
+    const man = energyPlan({ ...inputs, activityLevel: 'sedentary', weeklyRateKg: 1 }, 2026)
+    expect(man).toMatchObject({ kcal: 1500, limitedByMinimum: true })
+    expect(man.actualRate).toBeCloseTo(((1830 * 1.2 - 1500) * 7) / 7700)
+
+    const woman = energyPlan({ ...inputs, sex: 'female', weightKg: 60, heightCm: 165, activityLevel: 'sedentary', weeklyRateKg: 1 }, 2026)
+    expect(woman).toMatchObject({ kcal: 1200, limitedByMinimum: true })
+  })
+
+  it('does not raise the target above what someone small needs to stay the same', () => {
+    const plan = energyPlan({ ...inputs, sex: 'female', birthYear: 1956, weightKg: 45, heightCm: 150, activityLevel: 'sedentary', weeklyRateKg: 0.5 }, 2026)
+    expect(plan.tdee).toBeLessThan(1200)
+    expect(plan.kcal).toBe(Math.round(plan.tdee / 10) * 10)
+    expect(plan.actualRate).toBe(0)
+  })
+
+  it('leaves room for carbohydrates when a heavy person gets a low target', () => {
+    const t = computeTargets({ ...inputs, weightKg: 140, activityLevel: 'sedentary', weeklyRateKg: 1 }, 2026)
+    expect(t.carbsG).toBeGreaterThan(100)
+    expect(t.proteinG * 4 + t.fatG * 9 + t.carbsG * 4).toBeCloseTo(t.kcal, -1)
   })
 
   it('adds calories when gaining and keeps them when maintaining', () => {
@@ -36,6 +60,24 @@ describe('computeTargets', () => {
   it('uses -161 for women', () => {
     const female = { ...inputs, sex: 'female' } as const
     expect(basalMetabolicRate(female, 2026)).toBe(basalMetabolicRate(inputs, 2026) - 166)
+  })
+})
+
+describe('plannedWeeklyRate', () => {
+  const maintenance = (10 * 100 + 6.25 * 180 - 5 * (new Date().getFullYear() - 1996) + 5) * 1.375
+  const profile = { sex: 'male', birthYear: 1996, heightCm: 180, weightKg: 100, activityLevel: 'light', goal: 'lose', weeklyRateKg: 1 } as UserProfile
+
+  it('follows the saved calories, not the chosen pace', () => {
+    expect(plannedWeeklyRate({ ...profile, targetKcal: maintenance - 550 })).toBeCloseTo(0.5)
+  })
+
+  it('is zero when the calories do not lead to the goal', () => {
+    expect(plannedWeeklyRate({ ...profile, targetKcal: maintenance + 200 })).toBe(0)
+    expect(plannedWeeklyRate({ ...profile, goal: 'gain', targetKcal: maintenance - 200 })).toBe(0)
+  })
+
+  it('is the chosen pace without a calorie target', () => {
+    expect(plannedWeeklyRate({ ...profile, targetKcal: null })).toBe(1)
   })
 })
 

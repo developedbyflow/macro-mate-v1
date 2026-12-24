@@ -327,7 +327,9 @@ function TargetsSection({ profile }: { profile: UserProfile }) {
             ) : (
               <Trans i18nKey="profile.targets.planMaintain" values={{ target: kcal(plan.kcal) }} components={{ strong: <strong /> }} />
             )}
-            {plan.limitedByBmr && ` ${t('profile.targets.planLimitedByBmr')}`}
+            {plan.limitedByMinimum &&
+              ` ${t('profile.targets.planLimitedByMinimum', { minimum: kcal(plan.minimum), actual: decimal(plan.actualRate), rate: decimal(plan.rate) })}`}
+            {plan.belowBmr && <strong className="mt-1 block font-medium text-kcal">{t('profile.targets.planBelowBmr')}</strong>}
           </p>
         ) : (
           <p className="text-xs text-muted-foreground">{t('profile.targets.formula')}</p>

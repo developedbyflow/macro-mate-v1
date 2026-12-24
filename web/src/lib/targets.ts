@@ -40,6 +40,9 @@ export const goals: Record<Goal, { label: string; rates: number[]; defaultRate: 
 
 export const kcalPerKg = 7700
 
+/** What a weight loss target never goes below, whatever the pace. */
+export const minimumKcal: Record<Sex, number> = { male: 1500, female: 1200 }
+
 export const kcalPerGram = { proteinG: 4, carbsG: 4, fatG: 9 } as const
 
 export function gramsFromShare(percent: number, nutrient: keyof typeof kcalPerGram, kcal: number) {
@@ -73,13 +76,32 @@ export function energyPlan(inputs: TargetInputs, year = new Date().getFullYear()
   const rate = inputs.goal === 'maintain' ? 0 : (inputs.weeklyRateKg ?? goals[inputs.goal].defaultRate)
   const dailyChange = ((rate * kcalPerKg) / 7) * (inputs.goal === 'lose' ? -1 : 1)
   const wanted = tdee + dailyChange
-  return { bmr, tdee, rate, dailyChange, kcal: Math.round(Math.max(wanted, bmr) / 10) * 10, limitedByBmr: wanted < bmr }
+  // A small, sedentary person can need less than the minimum just to stay the same.
+  const minimum = Math.min(minimumKcal[inputs.sex], tdee)
+  const target = Math.max(wanted, minimum)
+  return {
+    bmr,
+    tdee,
+    rate,
+    dailyChange,
+    kcal: Math.round(target / 10) * 10,
+    minimum,
+    limitedByMinimum: wanted < minimum,
+    belowBmr: target < bmr,
+    actualRate: weeklyChange(target, tdee),
+  }
+}
+
+/** Kilograms a week, in either direction, when eating `kcal` a day. */
+function weeklyChange(kcal: number, tdee: number) {
+  return (Math.abs(kcal - tdee) * 7) / kcalPerKg
 }
 
 export function computeTargets(inputs: TargetInputs, year = new Date().getFullYear()): Nutrients {
   const { kcal } = energyPlan(inputs, year)
-  const proteinG = Math.round(inputs.weightKg * (inputs.goal === 'lose' ? 2 : 1.6))
-  const fatG = Math.round(inputs.weightKg * 0.8)
+  // Per kilogram, a heavy person on a low target would get more calories from protein and fat than the whole day has.
+  const proteinG = Math.round(Math.min(inputs.weightKg * (inputs.goal === 'lose' ? 2 : 1.6), (kcal * 0.4) / kcalPerGram.proteinG))
+  const fatG = Math.round(Math.min(inputs.weightKg * 0.8, (kcal * 0.35) / kcalPerGram.fatG))
   const carbsG = Math.max(0, Math.round((kcal - proteinG * 4 - fatG * 9) / 4))
   const fiberG = Math.round((kcal / 1000) * 14)
   return { kcal, proteinG, carbsG, fatG, fiberG, sodiumMg: 2300 }
@@ -103,6 +125,14 @@ export function maintenanceKcal(profile: UserProfile, weightKg: number) {
   const { sex, birthYear, heightCm, activityLevel } = profile
   if (!sex || !birthYear || !heightCm || !activityLevel) return null
   return energyPlan({ sex: sex as Sex, birthYear, heightCm, weightKg, activityLevel: activityLevel as ActivityLevel, goal: 'maintain' }).tdee
+}
+
+/** The pace the saved calorie target really gives, in the direction of the goal; the chosen one without a target. */
+export function plannedWeeklyRate(profile: UserProfile) {
+  const maintenance = profile.weightKg ? maintenanceKcal(profile, profile.weightKg) : null
+  if (maintenance == null || !profile.targetKcal) return profile.weeklyRateKg ?? 0
+  const towardsGoal = profile.goal === 'lose' ? profile.targetKcal < maintenance : profile.targetKcal > maintenance
+  return towardsGoal ? weeklyChange(profile.targetKcal, maintenance) : 0
 }
 
 export function projectedWeight(weightKg: number, dayKcal: number, maintenance: number, days = 28) {

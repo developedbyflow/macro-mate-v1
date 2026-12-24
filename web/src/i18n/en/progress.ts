@@ -34,7 +34,7 @@ export const progress = {
     progress: '{{change}} of {{total}} · {{percent}}%',
     reached: 'You’ve reached {{weight}}. Switch to <strong>Maintenance</strong> in Profile so your calorie target stops going down.',
     current: 'Now: <strong>{{current}}</strong>. {{remaining}} to go.',
-    plannedEnd: 'At your chosen pace, {{rate}}, you’ll get there on {{date}}.',
+    plannedEnd: 'With your calorie target, about {{rate}}, you’ll get there on {{date}}.',
     actualPending: 'Your real pace shows up after two weeks of weigh-ins.',
     actualEnd: 'Your real pace, based on the 7-day average, is {{rate}}: you’ll get there on {{date}}.',
     wrongDirection: 'Over the last few weeks, your average has moved the other way, by {{rate}}.',

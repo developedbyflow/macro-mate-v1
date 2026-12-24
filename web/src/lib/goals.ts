@@ -1,6 +1,7 @@
 import type { UserProfile, WeightEntry } from '@/api/types'
 import { addDays, daysBetween } from './dates'
 import { weightSeries } from './progress'
+import { plannedWeeklyRate } from './targets'
 
 export type GoalProgress = {
   start: number
@@ -41,7 +42,7 @@ export function goalProgress(profile: UserProfile, entries: WeightEntry[], day: 
   const total = Math.abs(goal - start)
   const done = (current - start) * direction
   const remaining = Math.max(0, total - done)
-  const plannedRate = profile.weeklyRateKg ?? 0
+  const plannedRate = plannedWeeklyRate(profile)
   const actualRate = weeklyRate(entries, day, profile.goalStartDate, direction)
   const endAt = (rate: number | null) => (remaining > 0 && rate != null && rate > 0 ? addDays(day, Math.ceil((remaining / rate) * 7)) : null)
 

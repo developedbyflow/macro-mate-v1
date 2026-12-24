@@ -51,9 +51,10 @@ export const profile = {
     planEnergy: 'Metabolism bazal {{bmr}} kcal × activitate = {{tdee}} kcal pe zi.',
     planChange: '{{change}} kcal pentru {{rate}} kg pe săptămână → <strong>{{target}} kcal</strong>.',
     planMaintain: 'La menținere nu se scade nimic → <strong>{{target}} kcal</strong>.',
-    planLimitedByBmr: 'Ritmul ales ar coborî sub metabolismul bazal, așa că ținta rămâne la el; vei slăbi mai încet decât ritmul ales.',
+    planLimitedByMinimum: 'Ținta nu coboară sub {{minimum}} kcal, așa că vei slăbi cam {{actual}} kg pe săptămână, nu {{rate}}.',
+    planBelowBmr: 'E un deficit mare, sub metabolismul bazal. Ai grijă la proteine și nu-l ține prea mult.',
     formula:
-      'Formula Mifflin-St Jeor × activitate. 1 kg de grăsime are cam 7.700 kcal, deci 0,5 kg pe săptămână înseamnă 550 kcal mai puțin pe zi. Ținta nu coboară sub metabolismul bazal. Proteine 2 g/kg la slăbire (altfel 1,6), grăsimi 0,8 g/kg, restul carbohidrați.',
+      'Formula Mifflin-St Jeor × activitate. 1 kg de grăsime are cam 7.700 kcal, deci 0,5 kg pe săptămână înseamnă 550 kcal mai puțin pe zi. Ținta nu coboară sub 1.500 kcal la bărbați și 1.200 la femei. Proteine 2 g/kg la slăbire (altfel 1,6), cel mult 40% din calorii; grăsimi 0,8 g/kg, cel mult 35%; restul carbohidrați.',
     maxSodium: 'Sodiu maxim',
     save: 'Salvează țintele',
   },

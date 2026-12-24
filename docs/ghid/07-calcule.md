@@ -95,7 +95,12 @@ Exemplu: bărbat, 30 de ani, 180 cm, 85 kg, ușor activ, slăbire cu 0,5 kg pe s
 | Fibre (14 g la 1000 kcal) | 1970 / 1000 × 14 | **28 g** |
 | Sodiu (limită) | | **2300 mg** |
 
-Un kilogram de grăsime are cam 7.700 kcal, deci 0,5 kg pe săptămână înseamnă 3.850 kcal pe săptămână, adică 550 pe zi. Dacă ritmul ar coborî ținta sub metabolismul bazal (1830 aici), ținta rămâne la metabolismul bazal. Proteinele și carbohidrații au 4 kcal pe gram, grăsimile 9. Funcțiile sunt `energyPlan` și `computeTargets` din `targets.ts`. După calcul, poți schimba orice număr de mână, în Profil.
+Un kilogram de grăsime are cam 7.700 kcal, deci 0,5 kg pe săptămână înseamnă 3.850 kcal pe săptămână, adică 550 pe zi. Proteinele și carbohidrații au 4 kcal pe gram, grăsimile 9. Funcțiile sunt `energyPlan` și `computeTargets` din `targets.ts`. După calcul, poți schimba orice număr de mână, în Profil.
+
+Limitele, din aceleași funcții:
+- **Ținta nu coboară sub 1.500 kcal la bărbați și 1.200 la femei** (`minimumKcal`). Când limita oprește calculul, Profilul spune cât vei slăbi de fapt, de exemplu „cam 0,63 kg pe săptămână, nu 1”. Dacă cineva consumă mai puțin decât minimul, ținta rămâne la cât consumă.
+- **Sub metabolismul bazal apare un avertisment**, dar ținta rămâne cea cerută. Deficitul se măsoară față de cât consumi într-o zi (2516 aici), nu față de metabolismul bazal (1830).
+- **Proteinele au cel mult 40% din calorii, iar grăsimile cel mult 35%.** Se calculează pe kilogram, deci la un om greu cu o țintă mică ar depăși singure caloriile zilei și n-ar mai rămâne carbohidrați.
 
 ### Grame sau procente
 
@@ -138,10 +143,10 @@ Cu 85 kg la pornire, 78 kg țintă și 0,5 kg pe săptămână:
 |---|---|---|
 | Drumul întreg | 85 − 78 | 7 kg |
 | Cât ai făcut | pornire − media pe 7 zile de azi | 0 kg (0%) |
-| Data cu ritmul ales | 7 kg / 0,5 kg = 14 săptămâni = 98 de zile de azi | 10 ianuarie 2027 |
+| Data cu ținta ta de calorii | ținta de 1970 kcal dă (2516 − 1970) × 7 / 7700 = 0,5 kg pe săptămână, deci 7 kg / 0,5 kg = cam 14 săptămâni | peste 99 de zile |
 | Ritmul real | diferența dintre media pe 7 zile de acum 4 săptămâni (sau de la pornire) și cea de azi, împărțită la săptămâni | apare după 2 săptămâni de cântăriri |
 
-Greutatea „de azi” e media pe 7 zile, nu ultima cântărire, pentru că de la o zi la alta greutatea sare cu 1–2 kg din apă. Codul e în `goalProgress` și `weeklyRate` din `goals.ts`.
+Greutatea „de azi” e media pe 7 zile, nu ultima cântărire, pentru că de la o zi la alta greutatea sare cu 1–2 kg din apă. Data se calculează din caloriile salvate (`plannedWeeklyRate` din `targets.ts`), nu din ritmul ales: așa rămâne corectă și când minimul oprește ținta sau când scrii tu alte calorii. Restul codului e în `goalProgress` și `weeklyRate` din `goals.ts`.
 
 ## Cât mai ai azi
 

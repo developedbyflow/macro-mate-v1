@@ -38,7 +38,7 @@ export const progress = {
     progress: '{{change}} din {{total}} · {{percent}}%',
     reached: 'Ai ajuns la {{weight}}. Treci pe <strong>Menținere</strong> în Profil, ca ținta de calorii să nu mai scadă.',
     current: 'Acum: <strong>{{current}}</strong>. Mai ai {{remaining}}.',
-    plannedEnd: 'Cu ritmul ales, {{rate}}, ajungi pe {{date}}.',
+    plannedEnd: 'Cu ținta ta de calorii, adică {{rate}}, ajungi pe {{date}}.',
     actualPending: 'Ritmul tău real apare după două săptămâni de cântăriri.',
     actualEnd: 'Ritmul tău real, după media pe 7 zile, e {{rate}}: ajungi pe {{date}}.',
     wrongDirection: 'În ultimele săptămâni, media s-a mișcat în direcția opusă, cu {{rate}}.',
