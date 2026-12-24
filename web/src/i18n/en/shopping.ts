@@ -23,6 +23,7 @@ export const shopping = {
     dayCount_one: '× {{count}} day',
     dayCount_other: '× {{count}} days',
     noMeals: 'The chosen plans don’t have any meals yet.',
+    pantryHint: 'What you tick also goes into the pantry.',
     uncheckAll: 'Uncheck all',
     deleteTitle: 'Delete {{name}}?',
     deleteDescription: 'The list disappears for everyone.',

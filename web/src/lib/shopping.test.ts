@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Recipe, ShoppingList } from '@/api/types'
-import { buildShoppingList } from './shopping'
+import { buildShoppingList, pantryChange, type ShoppingItem } from './shopping'
 import { food, plan, variant } from './test-data'
 
 describe('buildShoppingList', () => {
@@ -37,5 +37,31 @@ describe('buildShoppingList', () => {
     expect(groups.map((g) => g.title)).toEqual(['Omletă', 'Alimente simple'])
     expect(groups[0].items[0]).toMatchObject({ name: 'Ou', grams: 550, units: 10 })
     expect(groups[1].items[0]).toMatchObject({ name: 'Banană', grams: 600, units: 5 })
+  })
+})
+
+describe('pantryChange', () => {
+  const eggs = { key: 'recipe:omleta:ou', foodId: 'ou' } as ShoppingItem
+  const state = (over: { checkedKeys?: string[]; pantry?: string[]; justAdded?: string[] }) => ({
+    checkedKeys: over.checkedKeys ?? [],
+    pantry: new Set(over.pantry),
+    justAdded: new Set(over.justAdded),
+  })
+
+  it('puts what you buy in the pantry, unless it is there already', () => {
+    expect(pantryChange(eggs, true, state({}))).toBe('add')
+    expect(pantryChange(eggs, true, state({ pantry: ['ou'] }))).toBeNull()
+  })
+
+  it('takes it back out after a wrong tap', () => {
+    expect(pantryChange(eggs, false, state({ checkedKeys: [eggs.key], pantry: ['ou'], justAdded: ['ou'] }))).toBe('remove')
+  })
+
+  it('leaves alone what was in the pantry before', () => {
+    expect(pantryChange(eggs, false, state({ checkedKeys: [eggs.key], pantry: ['ou'] }))).toBeNull()
+  })
+
+  it('keeps it while the same food is still ticked for another recipe', () => {
+    expect(pantryChange(eggs, false, state({ checkedKeys: [eggs.key, 'recipe:clatite:ou'], pantry: ['ou'], justAdded: ['ou'] }))).toBeNull()
   })
 })

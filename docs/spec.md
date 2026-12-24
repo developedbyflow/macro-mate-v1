@@ -165,7 +165,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - **Mese salvate**: le faci aici sau le salvezi din meniul ⋯ al unei mese, din plan sau din Azi.
 5. **Cumpărături**
    - Alegi planurile și câte zile, ex. „A × 5 zile” + „B × 5 zile”.
-   - Lista e grupată pe rețete, iar alimentele simple au grupul lor. Fiecare produs are bifă. Merge offline, în magazin.
+   - Lista e grupată pe rețete, iar alimentele simple au grupul lor. Fiecare produs are bifă. Ce bifezi intră și în cămară. Merge offline, în magazin.
 6. **Progres**
    - Perioada: 7, 30 sau 90 de zile. Zilele fără nimic notat nu intră în medii.
    - Calorii: media, ziua cea mai mare și cea mai mică, zilele în țintă (±10%), o bară pe zi față de țintă.

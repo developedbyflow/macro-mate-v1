@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Check, Plus, RotateCcw, Trash2, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ShoppingList } from '@/api/types'
 import { ConfirmDelete } from '@/components/app/confirm-delete'
@@ -10,10 +10,11 @@ import { PageHeader } from '@/components/app/page-header'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { deleteRow, saveRow } from '@/db/mutations'
-import { useCanEditKitchen, useFoodsById, useMealPlans, useMealPlansById, useRecipesById, useShoppingList, useVariantsById } from '@/hooks/use-data'
+import { useCanEditKitchen, useFoodsById, useMealPlans, useMealPlansById, usePantryFoodIds, useRecipesById, useShoppingList, useVariantsById } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
 import { grams, units } from '@/lib/format'
-import { buildShoppingList } from '@/lib/shopping'
+import { addToPantry, removeFromPantry } from '@/lib/pantry'
+import { buildShoppingList, pantryChange, type ShoppingItem } from '@/lib/shopping'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/_app/shopping/$listId')({
@@ -46,6 +47,8 @@ function ListEditor({ list }: { list: ShoppingList }) {
   const variants = useVariantsById()
   const recipes = useRecipesById()
   const foods = useFoodsById()
+  const pantry = usePantryFoodIds()
+  const justAdded = useRef(new Set<string>())
   const [name, setName] = useState(list.name)
   const [editingPlans, setEditingPlans] = useState(list.plans.length === 0)
 
@@ -58,8 +61,19 @@ function ListEditor({ list }: { list: ShoppingList }) {
     return saveRow('shoppingLists', { ...list, ...next }, ownerId)
   }
 
-  function toggle(key: string) {
-    void save({ checkedKeys: checked.has(key) ? list.checkedKeys.filter((k) => k !== key) : [...list.checkedKeys, key] })
+  function toggle(item: ShoppingItem) {
+    const ticked = !checked.has(item.key)
+    void save({ checkedKeys: ticked ? [...list.checkedKeys, item.key] : list.checkedKeys.filter((k) => k !== item.key) })
+
+    const change = pantryChange(item, ticked, { checkedKeys: list.checkedKeys, pantry, justAdded: justAdded.current })
+    const food = foods.get(item.foodId)
+    if (change === 'add' && food && !food.deletedAt) {
+      justAdded.current.add(item.foodId)
+      void addToPantry(item.foodId, ownerId)
+    } else if (change === 'remove') {
+      justAdded.current.delete(item.foodId)
+      void removeFromPantry(item.foodId)
+    }
   }
 
   return (
@@ -135,6 +149,7 @@ function ListEditor({ list }: { list: ShoppingList }) {
         </div>
 
         <div className="space-y-4">
+          {canEdit && groups.length > 0 && <p className="text-sm text-muted-foreground">{t('shopping.editor.pantryHint')}</p>}
           {groups.map((group) => (
             <section key={group.key} className="overflow-hidden rounded-2xl border bg-card">
               <div className="border-b px-4 py-2.5">
@@ -148,7 +163,7 @@ function ListEditor({ list }: { list: ShoppingList }) {
                     const done = checked.has(item.key)
                     return (
                       <li key={item.key}>
-                        <button type="button" disabled={!canEdit} onClick={() => toggle(item.key)} className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-muted">
+                        <button type="button" disabled={!canEdit} onClick={() => toggle(item)} className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-muted">
                           <span
                             className={cn(
                               'flex size-6 shrink-0 items-center justify-center rounded-md border-2 transition-colors',

@@ -27,6 +27,16 @@ type Lookups = {
 
 export const simpleGroupKey = 'simple'
 
+/**
+ * What ticking or unticking an item does to the pantry. What you buy goes in; unticking takes out only what this
+ * page has just put in, so a wrong tap is undone but an old list can be cleared and used again.
+ */
+export function pantryChange(item: ShoppingItem, ticked: boolean, state: { checkedKeys: string[]; pantry: Set<string>; justAdded: Set<string> }) {
+  if (ticked) return state.pantry.has(item.foodId) ? null : 'add'
+  const stillTicked = state.checkedKeys.some((key) => key !== item.key && key.endsWith(`:${item.foodId}`))
+  return state.justAdded.has(item.foodId) && !stillTicked ? 'remove' : null
+}
+
 export function buildShoppingList(list: ShoppingList, lookups: Lookups): ShoppingGroup[] {
   const groups = new Map<string, { title: string; variantNames: Set<string>; grams: Map<string, number> }>()
 

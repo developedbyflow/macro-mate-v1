@@ -96,6 +96,7 @@ Altfel, rândul e respins cu `not-owner`, iar dacă ești cititor, cu `read-only
 
 - Pe un aliment: **„Adaugă în cămară”** / **„Scoate din cămară”** (iconița de frigider).
 - Un aliment nou, scanat sau scris de tine, intră în bucătăria ta și direct în cămară (`addToPantry` din `routes/_app/foods/new.tsx`).
+- Ce bifezi pe lista de cumpărături intră și în cămară. Dacă ai bifat din greșeală și debifezi pe aceeași pagină, iese la loc. „Debifează tot” nu scoate nimic din cămară, ca să poți refolosi lista (`pantryChange` din `lib/shopping.ts`).
 - La „Adaugă” sunt patru taburi: Recente, Cămara, Toate, Rețete.
 - Pagina Alimente arată implicit cămara, dacă nu e goală; „Toată baza” e la un click.
 - Alternativele unui ingredient vin întâi din cămară, apoi după apropierea valorilor.

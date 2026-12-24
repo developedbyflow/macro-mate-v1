@@ -25,6 +25,7 @@ export const shopping = {
     dayCount_few: '× {{count}} zile',
     dayCount_other: '× {{count}} de zile',
     noMeals: 'Planurile alese n-au încă mese.',
+    pantryHint: 'Ce bifezi intră și în cămară.',
     uncheckAll: 'Debifează tot',
     deleteTitle: 'Ștergi {{name}}?',
     deleteDescription: 'Lista dispare pentru toți.',
