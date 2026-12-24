@@ -94,7 +94,6 @@ export const foods = {
       manual: 'scris manual',
       openFoodFacts: 'din Open Food Facts',
       labelPhoto: 'citit de pe etichetă',
-      generic: 'valori generice',
     },
   },
   edit: {

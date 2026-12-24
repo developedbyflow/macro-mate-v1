@@ -114,7 +114,7 @@ Reguli pentru toate tabelele sincronizate:
 
 | Tabel | Al cui e | Ce ține |
 |---|---|---|
-| `foods` | baza generală (`kitchen_id` gol) sau bucătăria | nume, marcă, cod de bare, categorie, valori la 100 g, greutatea unei bucăți, notele, motivul notelor, câmpurile estimate (`text[]`), sursa, poza, bucătăria |
+| `foods` | baza generală (`kitchen_id` gol) sau bucătăria | nume, marcă, cod de bare, categorie, valori la 100 g, greutatea unei bucăți, notele, motivul notelor, câmpurile estimate (`text[]`), sursa (Open Food Facts, etichetă sau manual), poza, bucătăria |
 | `recipes` | bucătăria | nume, preparare, timp, dificultate, poză, ingredientele main (`uuid[]`, fără cantități) |
 | `recipe_variants` | bucătăria | rețeta, nume, porții, ingredientele cu grame (`jsonb`) |
 | `meal_plans` | bucătăria | nume, mesele (`jsonb`: etichetă + elemente, fiecare element e rețetă cu porții sau aliment cu grame) |

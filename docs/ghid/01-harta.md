@@ -112,7 +112,7 @@ MacroMate/
 │       │   ├── application.yml     setările; application-dev.yml, cele pentru laptop
 │       │   ├── messages.properties mesajele API-ului în română; messages_en.properties, în engleză
 │       │   ├── db/migration/       migrările: fișiere SQL
-│       │   └── seed/foods.json     cele 75 de alimente de start, cu nume în engleză
+│       │   └── seed/foods.json     cele 53 de alimente de start, cu nume în engleză
 │       └── test/                   testele API-ului, pe un Postgres real
 ├── web/
 │   └── src/

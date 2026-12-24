@@ -25,15 +25,15 @@
     ]
   },
   {
-    "name": "Iaurt cu afine și ovăz",
-    "nameEn": "Yogurt with blueberries and oats",
-    "prepTimeMin": 5,
-    "instructions": "Amesteci iaurtul cu ovăzul.\nPui afinele și mierea deasupra.",
-    "instructionsEn": "Mix the yogurt with the oats.\nTop with the blueberries and honey.",
+    "name": "Ovăz cu afine și nuci",
+    "nameEn": "Oats with blueberries and walnuts",
+    "prepTimeMin": 10,
+    "instructions": "Fierbi ovăzul în apă 5 minute.\nPui afinele, nucile și mierea deasupra.",
+    "instructionsEn": "Simmer the oats in water for 5 minutes.\nTop with the blueberries, walnuts and honey.",
     "ingredients": [
-      { "food": "Iaurt grecesc 2%", "grams": 200 },
+      { "food": "Fulgi de ovăz", "grams": 50 },
       { "food": "Afine", "grams": 100 },
-      { "food": "Fulgi de ovăz", "grams": 30 },
+      { "food": "Nuci", "grams": 15 },
       { "food": "Miere", "grams": 10 }
     ]
   }

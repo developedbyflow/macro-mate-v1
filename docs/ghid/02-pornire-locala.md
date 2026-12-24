@@ -48,7 +48,7 @@ JAVA_HOME=$(/usr/libexec/java_home -v 25) mvn -f api/pom.xml spring-boot:run -Ds
 Caută: `Tomcat started on port 5180`, apoi `Started MacroMateApplication`. La prima pornire, API-ul face singur trei lucruri:
 1. creează tabelele, rulând migrările din `api/src/main/resources/db/migration`;
 2. creează două conturi de test, din `application-dev.yml`, la `dev-seed`, fiecare cu bucătăria lui. Primul (Florin) primește rolul de admin, al doilea e utilizator obișnuit;
-3. adaugă cele 75 de alimente din `seed/foods.json`.
+3. adaugă cele 53 de alimente din `seed/foods.json`.
 
 Instalezi pachetele frontend-ului, o singură dată:
 

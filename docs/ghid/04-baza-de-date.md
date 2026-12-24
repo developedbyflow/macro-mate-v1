@@ -201,7 +201,7 @@ WHERE name = 'Afine' AND kitchen_id IS NULL;
 Exemplu: vrei să ții la aliment și zahărul (`sugarG`).
 
 1. Adaugi câmpul în `data/Food.java`: `private Double sugarG;`. E `Double`, nu `double`, pentru că alimentele existente nu-l au.
-2. Scrii migrarea, cu următorul număr liber, de exemplu `db/migration/V8__food_sugar.sql`:
+2. Scrii migrarea, cu următorul număr liber, de exemplu `db/migration/V9__food_sugar.sql`:
    ```sql
    ALTER TABLE foods ADD COLUMN sugar_g double precision;
    ```

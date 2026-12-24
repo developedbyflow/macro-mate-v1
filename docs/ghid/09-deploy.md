@@ -443,13 +443,13 @@ Caută: `Contul adresa-ta@exemplu.com are acum rolul admin.`
 
 **Dacă serverul rula deja o versiune mai veche**, comanda asta o rulezi o dată, după primul deploy cu versiunea care are rolurile. Actualizarea nu face pe nimeni admin. Apoi reîncarci aplicația în telefon: în Profil și în meniul din stânga apare „Administrare”. Rolurile sunt explicate în [capitolul 15](15-conturi-si-roluri.md).
 
-Pui cele 75 de alimente de start, cu tine ca autor:
+Pui cele 53 de alimente de start, cu tine ca autor:
 
 ```bash
 docker compose -f compose.prod.yaml exec api java -jar app.jar seed-foods --as adresa-ta@exemplu.com
 ```
 
-Caută: `Am adăugat 75 alimente.` Dacă o rulezi din nou, scrie `Am adăugat 0 alimente.`: id-ul fiecărui aliment de start se calculează din numele lui, deci comanda vede ce există deja. Alimentele intră în baza generală, pe care o văd toate conturile. Cămara ta pornește goală.
+Caută: `Am adăugat 53 alimente.` Dacă o rulezi din nou, scrie `Am adăugat 0 alimente.`: id-ul fiecărui aliment de start se calculează din numele lui (din `idName`, la cele redenumite), deci comanda vede ce există deja. Alimentele intră în baza generală, pe care o văd toate conturile. Cămara ta pornește goală.
 
 **Prietena ta intră printr-o invitație:**
 1. Te loghezi pe `https://macromate.exemplu.com`.

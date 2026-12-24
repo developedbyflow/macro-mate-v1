@@ -36,7 +36,6 @@ const sources = {
   manual: 'foods.detail.sources.manual',
   open_food_facts: 'foods.detail.sources.openFoodFacts',
   label_photo: 'foods.detail.sources.labelPhoto',
-  generic: 'foods.detail.sources.generic',
 } as const
 
 function sourceKey(source: string) {

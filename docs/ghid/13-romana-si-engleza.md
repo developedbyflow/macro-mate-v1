@@ -144,7 +144,7 @@ export function foodName(food: Named | null | undefined) {
 - Căutarea merge pe ambele nume: `foodSearchText` pune numele, numele în engleză și marca într-un singur text. „blueberries” găsește „Afine” și în română.
 - Formularul de aliment arată întâi numele în limba de acum, apoi pe celălalt: „Nume în engleză” în română, „Name in Romanian” în engleză.
 - DeepSeek întoarce mereu `name` și `nameEn`, `reason` și `reasonEn`. Dacă ai scris tu un nume, îl păstrează și îl traduce pentru celălalt.
-- `seed/foods.json`, din resursele API-ului, are `nameEn` și `reasonEn` la toate cele 75 de alimente de start.
+- `seed/foods.json`, din resursele API-ului, are `nameEn` și `reasonEn` la toate cele 53 de alimente de start.
 
 ### Dacă schimbi alimente direct în bază
 

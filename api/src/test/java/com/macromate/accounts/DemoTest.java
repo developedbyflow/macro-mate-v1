@@ -34,14 +34,14 @@ class DemoTest extends ApiTest {
         assertThat(Instant.parse(me.get("demoExpiresAt").asString())).isBetween(Instant.now().plus(Duration.ofHours(23)), Instant.now().plus(Duration.ofHours(24)));
 
         var view = demo.pull(0);
-        assertThat(names(view.get("recipes"))).containsExactlyInAnyOrder("Spinach omelette", "Chicken with rice and broccoli", "Yogurt with blueberries and oats");
+        assertThat(names(view.get("recipes"))).containsExactlyInAnyOrder("Spinach omelette", "Chicken with rice and broccoli", "Oats with blueberries and walnuts");
         assertThat(names(view.get("recipeVariants"))).contains("350 kcal");
         assertThat(view.at("/mealPlans/0/meals")).hasSize(4);
         assertThat(view.get("pantryItems")).hasSize(12);
         assertThat(view.get("weightEntries")).hasSize(8);
         assertThat(view.get("dayPlans")).hasSize(7);
         assertThat(view.get("journalEntries")).hasSize(6 * 5 + 1);
-        assertThat(names(view.get("journalEntries"))).contains("Salmon");
+        assertThat(names(view.get("journalEntries"))).contains("Salmon (uncooked)");
         assertThat(view.at("/userProfiles/0/targetKcal").asInt()).isEqualTo(1800);
 
         var romanian = guest();

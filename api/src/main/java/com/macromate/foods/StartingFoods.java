@@ -18,10 +18,15 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 @RequiredArgsConstructor
 public class StartingFoods {
+    /** {@code idName} is the name a renamed food had at first: its id is still made from that one. */
     private record SeedFood(
-            String name, String nameEn, String category,
+            String idName, String name, String nameEn, String category,
             double kcal, double proteinG, double carbsG, double fatG, double fiberG, double sodiumMg,
-            Double unitWeightG, String glycemicGrade, String reason, String reasonEn) {}
+            Double unitWeightG, String glycemicGrade, String reason, String reasonEn) {
+        UUID id() {
+            return SeedFoodIds.of(idName == null ? name : idName);
+        }
+    }
 
     private final SyncWriter writer;
     private final EntityManager entities;
@@ -35,14 +40,14 @@ public class StartingFoods {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        var missing = foods.stream().filter(food -> entities.find(Food.class, SeedFoodIds.of(food.name())) == null).toList();
+        var missing = foods.stream().filter(food -> entities.find(Food.class, food.id()) == null).toList();
         if (missing.isEmpty()) {
             return 0;
         }
         return writer.write(stamp -> {
             for (var seedFood : missing) {
                 var food = new Food();
-                food.setId(SeedFoodIds.of(seedFood.name()));
+                food.setId(seedFood.id());
                 food.setName(seedFood.name());
                 food.setNameEn(seedFood.nameEn());
                 food.setCategory(seedFood.category());
@@ -56,7 +61,7 @@ public class StartingFoods {
                 food.setGlycemicGrade(seedFood.glycemicGrade());
                 food.setGradesReason(seedFood.reason());
                 food.setGradesReasonEn(seedFood.reasonEn());
-                food.setSource("generic");
+                food.setSource("manual");
                 food.setCreatedBy(createdBy);
                 food.setCreatedAt(stamp.now());
                 food.setUpdatedAt(stamp.now());

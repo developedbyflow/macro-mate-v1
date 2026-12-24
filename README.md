@@ -31,7 +31,7 @@ Sau pe rând, fiecare în terminalul lui. Pornești Postgres:
 docker compose up -d
 ```
 
-Pornești API-ul pe `http://localhost:5180`. La prima pornire creează tabelele, două conturi de test și 75 de alimente:
+Pornești API-ul pe `http://localhost:5180`. La prima pornire creează tabelele, două conturi de test și 53 de alimente:
 
 ```bash
 JAVA_HOME=$(/usr/libexec/java_home -v 25) mvn -f api/pom.xml spring-boot:run -Dspring-boot.run.profiles=dev

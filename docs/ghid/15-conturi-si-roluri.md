@@ -176,7 +176,7 @@ Coloana `kitchen_id` din tabelul `foods` spune al cui e un aliment:
 | gol (`null`) | din **baza generală** | toate conturile | doar adminii |
 | id-ul unei bucătării | al **bucătăriei** | doar membrii ei | doar membrii ei |
 
-Cele 75 de alimente de start sunt în baza generală.
+Cele 53 de alimente de start sunt în baza generală.
 
 ```mermaid
 flowchart TD
@@ -373,7 +373,7 @@ Pe login, sub formular, e butonul **„Încearcă fără cont”**. Cine vrea s�
 2. Face un cont `demo-<32 de caractere>@demo.invalid`, cu numele „Vizitator”, o parolă aleatoare pe care n-o știe nimeni, `is_demo = true` și `demo_expires_at` = peste 24 de ore. Contul are bucătăria lui.
 3. Pune date de exemplu (`accounts/DemoData.java`), din alimentele de start:
    - profilul, cu ținta de 1800 kcal și 150 g proteine;
-   - trei rețete: omletă cu spanac, pui cu orez și broccoli, iaurt cu afine și ovăz;
+   - trei rețete: omletă cu spanac, pui cu orez și broccoli, ovăz cu afine și nuci;
    - planul „Zi obișnuită”, cu patru mese;
    - ultimele 7 zile cu planul ales și jurnalul completat. Azi are doar micul dejun;
    - opt cântăriri, la 3 zile una, de la 78 kg în jos;

@@ -93,7 +93,6 @@ export const foods = {
       manual: 'entered manually',
       openFoodFacts: 'from Open Food Facts',
       labelPhoto: 'read from the label',
-      generic: 'generic values',
     },
   },
   edit: {
