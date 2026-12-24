@@ -64,6 +64,22 @@ export function shareOfKcal(grams: number, nutrient: keyof typeof kcalPerGram, k
   return Math.round(((grams * kcalPerGram[nutrient]) / kcal) * 100)
 }
 
+export type Macros = Record<keyof typeof kcalPerGram, number>
+
+/**
+ * The macros as whole shares of the calories. Carbohydrates take the rounding, and a total less than 1% away from
+ * the calories, which whole grams alone can cause, counts as 100%.
+ */
+export function macroShares(macros: Macros, kcal: number): Macros | null {
+  const { proteinG, carbsG, fatG } = macros
+  const total = ((proteinG * kcalPerGram.proteinG + carbsG * kcalPerGram.carbsG + fatG * kcalPerGram.fatG) / kcal) * 100
+  const protein = shareOfKcal(proteinG, 'proteinG', kcal)
+  const fat = shareOfKcal(fatG, 'fatG', kcal)
+  if (protein == null || fat == null || shareOfKcal(carbsG, 'carbsG', kcal) == null) return null
+  const roundedTotal = Math.abs(total - 100) < 1 ? 100 : Math.round(total)
+  return { proteinG: protein, fatG: fat, carbsG: Math.max(0, roundedTotal - protein - fat) }
+}
+
 export type TargetInputs = {
   sex: Sex
   birthYear: number
@@ -113,7 +129,7 @@ export function computeTargets(inputs: TargetInputs, year = new Date().getFullYe
   const fatG = Math.round(Math.min(inputs.weightKg * 0.8, (kcal * 0.35) / kcalPerGram.fatG))
   const carbsG = Math.max(0, Math.round((kcal - proteinG * 4 - fatG * 9) / 4))
   const fiberG = Math.round((kcal / 1000) * 14)
-  return { kcal, proteinG, carbsG, fatG, fiberG, sodiumMg: 2300 }
+  return { kcal, proteinG, carbsG, fatG, fiberG, sodiumMg: 2000 }
 }
 
 export type Target = Partial<Nutrients> & { kcal: number }

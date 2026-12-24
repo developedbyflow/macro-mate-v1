@@ -93,7 +93,7 @@ Exemplu: bărbat, 30 de ani, 180 cm, 85 kg, ușor activ, slăbire cu 0,5 kg pe s
 | Grăsimi (0,8 g/kg) | 85 × 0,8 | **68 g** |
 | Carbohidrați (ce rămâne) | (1970 − 170 × 4 − 68 × 9) / 4 | **170 g** |
 | Fibre (14 g la 1000 kcal) | 1970 / 1000 × 14 | **28 g** |
-| Sodiu (limită) | | **2300 mg** |
+| Sodiu (limită fixă, recomandarea OMS: 5 g de sare) | | **2000 mg** |
 
 Un kilogram de grăsime are cam 7.700 kcal, deci 0,5 kg pe săptămână înseamnă 3.850 kcal pe săptămână, adică 550 pe zi. Proteinele și carbohidrații au 4 kcal pe gram, grăsimile 9. Funcțiile sunt `energyPlan` și `computeTargets` din `targets.ts`. După calcul, poți schimba orice număr de mână, în Profil.
 
@@ -119,7 +119,7 @@ Deasupra câmpurilor din Profil e un comutator: **Macro în: grame / procente**.
 - **Pe grame** scrii gramele, iar lângă etichetă apare procentul, de exemplu „34% din calorii”.
 - **Pe procente** scrii procentele, iar gramele se calculează invers: calorii × procent / 100 / calorii pe gram. La 40% proteine din 2010 kcal ies 2010 × 40 / 100 / 4 = 201 g, iar lângă etichetă apare „201 g”.
 - Dacă schimbi caloriile pe procente, procentele rămân și gramele se recalculează: la 2500 kcal, 40% proteine înseamnă 250 g.
-- Dacă cele trei procente nu adună între 95 și 105%, sub câmpuri apare cât adună.
+- Dacă cele trei nu adună 100%, sub câmpuri apare cât adună. Gramele sunt numere întregi, deci pot greși totalul cu sub 1%; diferența asta se trece la carbohidrați și nu pornește avertismentul (`macroShares`).
 
 Se salvează tot în grame, deci restul aplicației (inelul din Azi, barele, Progresul) nu se schimbă. Comutatorul e doar o altă cale de a scrie aceleași numere. Alegerea se ține în telefon, în localStorage, la cheia `macromate.macroMode`.
 

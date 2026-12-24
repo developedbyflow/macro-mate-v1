@@ -22,7 +22,7 @@ import { locale } from '@/i18n'
 import { categoryCodes, categoryLabel } from '@/lib/categories'
 import { today } from '@/lib/dates'
 import { decimal, kcal } from '@/lib/format'
-import { type ActivityLevel, activityLevels, computeTargets, energyPlan, type Goal, goals, gramsFromShare, proteinForWeight, type Sex, shareOfKcal } from '@/lib/targets'
+import { type ActivityLevel, activityLevels, computeTargets, energyPlan, type Goal, goals, gramsFromShare, macroShares, proteinForWeight, type Sex, shareOfKcal } from '@/lib/targets'
 import { toggleInProfile } from '@/lib/profile'
 import { cn } from '@/lib/utils'
 import { foodName } from '@/lib/food-name'
@@ -102,7 +102,9 @@ function gramsText(percent: string, key: MacroKey, kcal: string) {
 
 function percentsFrom(targets: Record<TargetKey, string>): Record<MacroKey, string> {
   const kcal = parseInput(targets.targetKcal)
-  const share = (key: MacroKey) => shareOfKcal(parseInput(targets[key]), macroNutrients[key], kcal)
+  const grams = (key: MacroKey) => parseInput(targets[key])
+  const all = macroShares({ proteinG: grams('targetProteinG'), carbsG: grams('targetCarbsG'), fatG: grams('targetFatG') }, kcal)
+  const share = (key: MacroKey) => (all ? all[macroNutrients[key]] : shareOfKcal(grams(key), macroNutrients[key], kcal))
   return {
     targetProteinG: share('targetProteinG')?.toString() ?? '',
     targetCarbsG: share('targetCarbsG')?.toString() ?? '',
@@ -376,7 +378,7 @@ function TargetsSection({ profile }: { profile: UserProfile }) {
             {field.key === 'targetProteinG' && proteinNote && <span className="block text-xs text-muted-foreground tabular-nums">{proteinNote}</span>}
           </Field>
         ))}
-        {macroTotal != null && Math.abs(macroTotal - 100) > 5 && <p className="col-span-2 text-xs text-kcal">{t('profile.targets.macroTotal', { percent: macroTotal })}</p>}
+        {macroTotal != null && macroTotal !== 100 && <p className="col-span-2 text-xs text-kcal">{t('profile.targets.macroTotal', { percent: macroTotal })}</p>}
         <Button className="col-span-2 h-11" onClick={() => void save()}>
           {t('profile.targets.save')}
         </Button>

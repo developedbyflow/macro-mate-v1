@@ -121,7 +121,7 @@ class DemoData {
             profile.setTargetCarbsG(165.0);
             profile.setTargetFatG(60.0);
             profile.setTargetFiberG(25.0);
-            profile.setTargetSodiumMg(2300.0);
+            profile.setTargetSodiumMg(2000.0);
             add(profile, user.getId());
         }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { UserProfile } from '@/api/types'
-import { basalMetabolicRate, computeTargets, energyPlan, gramsFromShare, plannedWeeklyRate, projectedWeight, proteinForWeight, shareOfKcal } from './targets'
+import { basalMetabolicRate, computeTargets, energyPlan, gramsFromShare, macroShares, plannedWeeklyRate, projectedWeight, proteinForWeight, shareOfKcal } from './targets'
 
 describe('computeTargets', () => {
   const inputs = { sex: 'male', birthYear: 1996, heightCm: 180, weightKg: 85, activityLevel: 'moderate', goal: 'lose' } as const
@@ -111,6 +111,33 @@ describe('shareOfKcal', () => {
   it('has no share without calories or grams', () => {
     expect(shareOfKcal(170, 'proteinG', 0)).toBeNull()
     expect(shareOfKcal(Number.NaN, 'proteinG', 2010)).toBeNull()
+  })
+})
+
+describe('macroShares', () => {
+  const sum = (m: ReturnType<typeof macroShares>) => m && m.proteinG + m.carbsG + m.fatG
+
+  it('adds up to 100% for any calculated target, despite the rounding', () => {
+    for (let weightKg = 45; weightKg <= 150; weightKg++) {
+      for (const weeklyRateKg of [0.25, 0.5, 0.75, 1]) {
+        const t = computeTargets({ sex: 'female', birthYear: 1990, heightCm: 165, weightKg, activityLevel: 'light', goal: 'lose', weeklyRateKg }, 2026)
+        expect(sum(macroShares(t, t.kcal))).toBe(100)
+      }
+    }
+  })
+
+  it('gives back the percentages the grams came from', () => {
+    const [proteinG, carbsG, fatG] = [gramsFromShare(33, 'proteinG', 1500)!, gramsFromShare(34, 'carbsG', 1500)!, gramsFromShare(33, 'fatG', 1500)!]
+    expect(macroShares({ proteinG, carbsG, fatG }, 1500)).toEqual({ proteinG: 33, carbsG: 34, fatG: 33 })
+  })
+
+  it('shows what is missing or too much', () => {
+    expect(sum(macroShares({ proteinG: 166, carbsG: 190, fatG: 42 }, 1900))).toBe(95)
+    expect(sum(macroShares({ proteinG: 200, carbsG: 119, fatG: 74 }, 1900))).toBe(102)
+  })
+
+  it('needs all three', () => {
+    expect(macroShares({ proteinG: 166, carbsG: Number.NaN, fatG: 42 }, 1900)).toBeNull()
   })
 })
 
