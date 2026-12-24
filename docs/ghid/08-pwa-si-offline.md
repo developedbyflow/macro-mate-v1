@@ -50,6 +50,10 @@ Când faci un deploy nou:
 3. apare mesajul „Există o versiune nouă a aplicației” cu butonul **Actualizează**;
 4. apeși butonul, iar pagina se reîncarcă pe versiunea nouă.
 
+Browserul caută o versiune nouă doar când încarcă pagina. Dacă lași aplicația deschisă, nu ar afla de ea. De aceea aplicația mai caută singură (`keepLooking`): când revii în ea și o dată pe oră. Compară `sw.js` de pe server cu cel pe care îl are; dacă diferă, e o versiune nouă.
+
+Mesajul rămâne pe ecran până apeși butonul. Până atunci lucrezi în versiunea veche.
+
 Codul e `UpdatePrompt` din `web/src/routes/__root.tsx`. `registerType: 'prompt'` înseamnă că actualizarea nu se face fără să întrebe. Așa nu se reîncarcă pagina cât ești în mijlocul unei rețete.
 
 ## Instalarea pe telefon

@@ -20,12 +20,24 @@ function Root() {
   )
 }
 
+const hour = 60 * 60 * 1000
+
+/** The browser looks for a new version only when the page loads, so an app left open would never hear of one. */
+function keepLooking(registration: ServiceWorkerRegistration) {
+  function look() {
+    if (document.visibilityState === 'visible' && navigator.onLine) registration.update().catch(() => {}) // the next look may work
+  }
+  document.addEventListener('visibilitychange', look)
+  window.addEventListener('focus', look)
+  setInterval(look, hour)
+}
+
 function UpdatePrompt() {
   const { t } = useTranslation()
   const {
     needRefresh: [needRefresh],
     updateServiceWorker,
-  } = useRegisterSW()
+  } = useRegisterSW({ onRegisteredSW: (_url, registration) => registration && keepLooking(registration) })
 
   useEffect(() => {
     if (!needRefresh) return
