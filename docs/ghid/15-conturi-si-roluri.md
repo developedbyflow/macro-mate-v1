@@ -209,7 +209,7 @@ protected void setOwner(Food food, FoodRow row, SyncActor actor) {
 ### Un aliment nou
 
 - **Utilizator**: alimentul intră în bucătăria ta. În liste are fundal verde și eticheta „bucătăria mea”, iar pe fișă scrie „Din bucătăria ta · adăugat de …”.
-- **Admin**: pe pagina „Aliment nou” e bifa **„Adaugă în baza generală”**, debifată de la început: alimentul rămâne în bucătăria adminului, ca la oricine. Bifată, alimentul intră direct în baza generală. Dacă te hotărăști mai târziu, apeși **„Pune în baza generală”** pe pagina alimentului tău: deschide formularul de verificare descris la [Cerere](#cerere), iar la salvare intră în bază o copie. Al tău rămâne la tine.
+- **Admin**: pe pagina „Aliment nou” e bifa **„Adaugă în baza generală”**, bifată de la început: contul de admin e mai ales pentru baza generală. Debifată, alimentul rămâne în bucătăria adminului. Dacă îl vrei mai târziu pentru toți, apeși **„Pune în baza generală”** pe pagina alimentului tău: deschide formularul de verificare descris la [Cerere](#cerere), iar la salvare intră în bază o copie. Al tău rămâne la tine.
 
 În telefon, `saveRow` din `web/src/db/mutations.ts` pune `kitchenId` pe aliment: gol pentru baza generală, altfel bucătăria ținută în Dexie.
 

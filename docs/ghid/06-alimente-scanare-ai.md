@@ -1,6 +1,6 @@
 # 6. Alimente, scanare și AI
 
-Un aliment nou intră în aplicație pe unul din trei drumuri: scanezi codul de bare, faci o poză la etichetă sau îl scrii de mână. Toate trei ajung în același formular, unde verifici ce s-a completat și salvezi. Alimentul intră în **bucătăria ta**, unde îl văd doar membrii ei. În cămară nu intră singur. Un admin are în plus bifa **„Adaugă în baza generală”**, debifată de la început: așa alimentul îl văd toate conturile. Cine modifică ce aliment e explicat în [capitolul 15](15-conturi-si-roluri.md).
+Un aliment nou intră în aplicație pe unul din trei drumuri: scanezi codul de bare, faci o poză la etichetă sau îl scrii de mână. Toate trei ajung în același formular, unde verifici ce s-a completat și salvezi. Alimentul intră în **bucătăria ta**, unde îl văd doar membrii ei. În cămară nu intră singur. Un admin are în plus bifa **„Adaugă în baza generală”**, bifată de la început: așa alimentul îl văd toate conturile. Cine modifică ce aliment e explicat în [capitolul 15](15-conturi-si-roluri.md).
 
 ```mermaid
 flowchart TD

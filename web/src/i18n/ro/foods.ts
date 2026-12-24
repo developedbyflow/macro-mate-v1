@@ -51,7 +51,7 @@ export const foods = {
     needsInternet: 'Ai nevoie de internet.',
     saveFood: 'Salvează alimentul',
     addToBase: 'Adaugă în baza generală',
-    addToBaseHint: 'Bifează doar dacă vrei să-l vadă toți utilizatorii. Altfel rămâne în bucătăria ta.',
+    addToBaseHint: 'Îl văd toți utilizatorii. Dacă debifezi, rămâne doar în bucătăria ta.',
     translated: 'Tradus automat: „{{name}}”. Dacă nu e bine, îl corectezi la „Editează”.',
     notTranslated: 'Numele nu a putut fi tradus acum. Îl scrii tu la „Editează”, din lista de limbi.',
     addedToBase: '{{name}} a fost adăugat în baza generală.',
