@@ -41,11 +41,11 @@ docker compose -f compose.prod.yaml up -d --build --remove-orphans
 1. Aduce de pe GitHub commit-urile noi.
 2. Trece exact pe commit-ul care a trecut testele. GitHub îi trimite id-ul lui, cele 40 de caractere din `git log`. Dacă între timp ai mai dat un push, fiecare deploy pune commit-ul lui, în ordine.
 3. Reconstruiește imaginile și reface containerele care s-au schimbat. Migrările bazei (Flyway) rulează singure la pornirea API-ului.
-4. Întreabă API-ul `/api/health`, din containerul `web`, de cel mult 30 de ori, la 2 secunde. Dacă răspunde, șterge imaginile vechi și iese cu succes. Dacă nu, afișează ultimele 50 de rânduri din logurile API-ului și iese cu eroare, iar job-ul din GitHub devine roșu.
+4. Întreabă API-ul `/api/health`, din containerul `web`, din 2 în 2 secunde, cel mult 5 minute. Dacă răspunde, șterge imaginile vechi și iese cu succes. Dacă nu, afișează ultimele 50 de rânduri din logurile API-ului și iese cu eroare, iar job-ul din GitHub devine roșu.
 
 După `deploy.sh`, GitHub mai verifică o dată `https://macromate.developedbyflow.com/api/health`, de pe internet.
 
-Cât durează: 2–4 minute pentru teste, apoi 1–3 minute pentru build pe server. Aplicația e oprită doar cât se reface containerul, câteva secunde.
+Cât durează: 2–4 minute pentru teste, apoi 1–3 minute pentru build pe server. Aplicația e oprită cât pornește containerul nou, cam un minut.
 
 ## Cheia de deploy: poate face un singur lucru
 

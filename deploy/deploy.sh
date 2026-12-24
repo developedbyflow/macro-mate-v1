@@ -20,8 +20,10 @@ main() {
   cd deploy
   docker compose -f compose.prod.yaml up -d --build --remove-orphans
 
-  for _ in $(seq 1 30); do
-    if docker compose -f compose.prod.yaml exec -T web wget -qO- http://macromate-api:8080/api/health >/dev/null 2>&1; then
+  # The API needs about a minute to start on the server.
+  local deadline=$((SECONDS + 300))
+  while [ "$SECONDS" -lt "$deadline" ]; do
+    if docker compose -f compose.prod.yaml exec -T web wget -T 5 -qO- http://macromate-api:8080/api/health >/dev/null 2>&1; then
       docker image prune -f >/dev/null
       docker builder prune -f --filter until=168h >/dev/null
       echo "Deployed $(git rev-parse --short HEAD)"
