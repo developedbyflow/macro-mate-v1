@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { UserProfile } from '@/api/types'
-import { basalMetabolicRate, computeTargets, energyPlan, gramsFromShare, plannedWeeklyRate, projectedWeight, shareOfKcal } from './targets'
+import { basalMetabolicRate, computeTargets, energyPlan, gramsFromShare, plannedWeeklyRate, projectedWeight, proteinForWeight, shareOfKcal } from './targets'
 
 describe('computeTargets', () => {
   const inputs = { sex: 'male', birthYear: 1996, heightCm: 180, weightKg: 85, activityLevel: 'moderate', goal: 'lose' } as const
@@ -60,6 +60,18 @@ describe('computeTargets', () => {
   it('uses -161 for women', () => {
     const female = { ...inputs, sex: 'female' } as const
     expect(basalMetabolicRate(female, 2026)).toBe(basalMetabolicRate(inputs, 2026) - 166)
+  })
+})
+
+describe('proteinForWeight', () => {
+  it('tells the grams per kilogram and what the goal asks for', () => {
+    expect(proteinForWeight(162, 100, 'lose')).toEqual({ perKg: 1.6, recommendedPerKg: 2, recommendedG: 200 })
+    expect(proteinForWeight(160, 100, 'maintain')).toEqual({ perKg: 1.6, recommendedPerKg: 1.6, recommendedG: 160 })
+  })
+
+  it('needs both the protein and the weight', () => {
+    expect(proteinForWeight(Number.NaN, 100, 'lose')).toBeNull()
+    expect(proteinForWeight(150, 0, 'lose')).toBeNull()
   })
 })
 

@@ -22,7 +22,7 @@ import { locale } from '@/i18n'
 import { categoryCodes, categoryLabel } from '@/lib/categories'
 import { today } from '@/lib/dates'
 import { decimal, kcal } from '@/lib/format'
-import { type ActivityLevel, activityLevels, computeTargets, energyPlan, type Goal, goals, gramsFromShare, type Sex, shareOfKcal } from '@/lib/targets'
+import { type ActivityLevel, activityLevels, computeTargets, energyPlan, type Goal, goals, gramsFromShare, proteinForWeight, type Sex, shareOfKcal } from '@/lib/targets'
 import { toggleInProfile } from '@/lib/profile'
 import { cn } from '@/lib/utils'
 import { foodName } from '@/lib/food-name'
@@ -179,6 +179,13 @@ function TargetsSection({ profile }: { profile: UserProfile }) {
     if (mode === 'percent') return targets[key] ? t('profile.targets.gramsHint', { grams: targets[key] }) : undefined
     return shares[key] ? t('profile.targets.ofKcal', { percent: shares[key] }) : undefined
   }
+
+  const protein = proteinForWeight(parseInput(targets.targetProteinG), weightKg, inputs.goal)
+  const proteinNote =
+    protein &&
+    (protein.perKg === protein.recommendedPerKg
+      ? t('profile.targets.proteinPerKg', { value: decimal(protein.perKg) })
+      : t('profile.targets.proteinPerKgOther', { value: decimal(protein.perKg), recommended: decimal(protein.recommendedPerKg), grams: protein.recommendedG }))
 
   function chooseGoal(goal: Goal) {
     setInputs((s) => ({ ...s, goal, weeklyRateKg: goals[goal].defaultRate }))
@@ -366,6 +373,7 @@ function TargetsSection({ profile }: { profile: UserProfile }) {
               />
               <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-muted-foreground">{mode === 'percent' && isMacroKey(field.key) ? '%' : field.unit}</span>
             </div>
+            {field.key === 'targetProteinG' && proteinNote && <span className="block text-xs text-muted-foreground tabular-nums">{proteinNote}</span>}
           </Field>
         ))}
         {macroTotal != null && Math.abs(macroTotal - 100) > 5 && <p className="col-span-2 text-xs text-kcal">{t('profile.targets.macroTotal', { percent: macroTotal })}</p>}

@@ -15,10 +15,11 @@ function activity(level: ActivityLevel, factor: number) {
   }
 }
 
-function goal(name: Goal, rates: number[], defaultRate: number) {
+function goal(name: Goal, rates: number[], defaultRate: number, proteinPerKg: number) {
   return {
     rates,
     defaultRate,
+    proteinPerKg,
     get label() {
       return i18n.t(`targets.goal.${name}`)
     },
@@ -32,13 +33,21 @@ export const activityLevels: Record<ActivityLevel, { label: string; factor: numb
   very_active: activity('very_active', 1.725),
 }
 
-export const goals: Record<Goal, { label: string; rates: number[]; defaultRate: number }> = {
-  lose: goal('lose', [0.25, 0.5, 0.75, 1], 0.5),
-  maintain: goal('maintain', [], 0),
-  gain: goal('gain', [0.25, 0.5], 0.25),
+export const goals: Record<Goal, { label: string; rates: number[]; defaultRate: number; proteinPerKg: number }> = {
+  lose: goal('lose', [0.25, 0.5, 0.75, 1], 0.5, 2),
+  maintain: goal('maintain', [], 0, 1.6),
+  gain: goal('gain', [0.25, 0.5], 0.25, 1.6),
 }
 
 export const kcalPerKg = 7700
+
+/** How much protein a target means for this weight, and what the goal asks for. */
+export function proteinForWeight(proteinG: number, weightKg: number, goal: Goal) {
+  if (!(proteinG > 0) || !(weightKg > 0)) return null
+  const { proteinPerKg } = goals[goal]
+  const recommendedG = Math.round(weightKg * proteinPerKg)
+  return { perKg: Math.round((proteinG / weightKg) * 10) / 10, recommendedPerKg: proteinPerKg, recommendedG }
+}
 
 /** What a weight loss target never goes below, whatever the pace. */
 export const minimumKcal: Record<Sex, number> = { male: 1500, female: 1200 }
@@ -100,7 +109,7 @@ function weeklyChange(kcal: number, tdee: number) {
 export function computeTargets(inputs: TargetInputs, year = new Date().getFullYear()): Nutrients {
   const { kcal } = energyPlan(inputs, year)
   // Per kilogram, a heavy person on a low target would get more calories from protein and fat than the whole day has.
-  const proteinG = Math.round(Math.min(inputs.weightKg * (inputs.goal === 'lose' ? 2 : 1.6), (kcal * 0.4) / kcalPerGram.proteinG))
+  const proteinG = Math.round(Math.min(inputs.weightKg * goals[inputs.goal].proteinPerKg, (kcal * 0.4) / kcalPerGram.proteinG))
   const fatG = Math.round(Math.min(inputs.weightKg * 0.8, (kcal * 0.35) / kcalPerGram.fatG))
   const carbsG = Math.max(0, Math.round((kcal - proteinG * 4 - fatG * 9) / 4))
   const fiberG = Math.round((kcal / 1000) * 14)

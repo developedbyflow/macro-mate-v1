@@ -30,6 +30,8 @@ export const profile = {
     modePercent: 'procente',
     gramsHint: '{{grams}} g',
     ofKcal: '{{percent}}% din calorii',
+    proteinPerKg: '{{value}} g pe kg',
+    proteinPerKgOther: '{{value}} g pe kg. La {{recommended}} g pe kg: {{grams}} g',
     macroTotal: 'Proteinele, carbohidrații și grăsimile adună {{percent}}% din calorii. Ajustează-le ca să ajungi la 100%.',
     title: 'Ținte zilnice',
     saved: 'Țintele sunt salvate.',

@@ -246,7 +246,7 @@ flowchart TD
 - Înmulțit cu nivelul de activitate: sedentar 1,2 · ușor 1,375 · moderat 1,55 · foarte activ 1,725.
 - Obiectiv: greutatea țintă și ritmul pe săptămână (slăbire 0,25 / 0,5 / 0,75 / 1 kg, masă 0,25 / 0,5 kg). 1 kg are cam 7.700 kcal, deci ritmul se scade (sau se adaugă) zilnic: 0,5 kg pe săptămână = 550 kcal pe zi. La menținere nu se schimbă nimic.
 - Ținta nu coboară sub 1.500 kcal la bărbați și 1.200 la femei; calculatorul spune atunci ritmul care rămâne. Sub metabolismul bazal apare un avertisment.
-- Proteine 2 g/kg la slăbire, altfel 1,6 g/kg, cel mult 40% din calorii. Grăsimi 0,8 g/kg, cel mult 35%. Carbohidrații sunt caloriile rămase.
+- Proteine 2 g/kg la slăbire, altfel 1,6 g/kg, cel mult 40% din calorii; sub câmp apare cât înseamnă în g pe kg. Grăsimi 0,8 g/kg, cel mult 35%. Carbohidrații sunt caloriile rămase.
 - Fibre 14 g la fiecare 1000 kcal. Sodiu maxim 2300 mg.
 
 **Lista de cumpărături**

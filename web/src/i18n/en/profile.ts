@@ -30,6 +30,8 @@ export const profile = {
     modePercent: 'percent',
     gramsHint: '{{grams}} g',
     ofKcal: '{{percent}}% of calories',
+    proteinPerKg: '{{value}} g per kg',
+    proteinPerKgOther: '{{value}} g per kg. At {{recommended}} g per kg: {{grams}} g',
     macroTotal: 'Protein, carbs and fat add up to {{percent}}% of calories. Adjust them to reach 100%.',
     title: 'Daily targets',
     saved: 'Targets saved.',

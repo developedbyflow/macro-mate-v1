@@ -102,6 +102,8 @@ Limitele, din aceleași funcții:
 - **Sub metabolismul bazal apare un avertisment**, dar ținta rămâne cea cerută. Deficitul se măsoară față de cât consumi într-o zi (2516 aici), nu față de metabolismul bazal (1830).
 - **Proteinele au cel mult 40% din calorii, iar grăsimile cel mult 35%.** Se calculează pe kilogram, deci la un om greu cu o țintă mică ar depăși singure caloriile zilei și n-ar mai rămâne carbohidrați.
 
+Sub câmpul Proteine scrie câte grame ies pe kilogram și, dacă diferă, cât ar fi la valoarea recomandată: „1,6 g pe kg. La 2 g pe kg: 200 g”. Se vede și pe grame, și pe procente. Funcția e `proteinForWeight` din `targets.ts`.
+
 ### Grame sau procente
 
 Deasupra câmpurilor din Profil e un comutator: **Macro în: grame / procente**.
