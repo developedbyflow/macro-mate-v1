@@ -147,6 +147,7 @@ class AiTest extends ApiTest {
         var userId = UUID.fromString(ana.get("/api/auth/me").body().get("id").asString());
         var tofu = addFood(ana, "Tofu afumat", "legumes");
         var disliked = addFood(ana, "Ceapa Anei", "vegetables");
+        addFood(ana, "Shaorma Anei", "ready_meals");
         addFood(newUser("Dan"), "Tofu al lui Dan", "legumes");
         var kitchenId = UUID.fromString(ana.get("/api/kitchen").body().get("id").asString());
         assertThat(ana.push(
@@ -157,7 +158,7 @@ class AiTest extends ApiTest {
         assertThat(generate(ana, "ceva cald").detail()).isEqualTo("DeepSeek n-a folosit niciun aliment din bază.");
         var list = deepSeek.lastText();
         assertThat(list).contains("Craving: ceva cald\nBudget: No strict budget", "|Tofu afumat|legumes|123.5|0|0|0|0|pantry|liked\n")
-                .doesNotContain("Ceapa Anei", "Tofu al lui Dan", "|sweets|");
+                .doesNotContain("Ceapa Anei", "Shaorma Anei", "Tofu al lui Dan", "|sweets|");
 
         var index = indexOf("Tofu afumat");
         deepSeek.answers("""

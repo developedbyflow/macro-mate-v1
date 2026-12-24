@@ -143,7 +143,7 @@ export const foods = {
     choose: 'Alege…',
     valuesPer100: 'Valori la 100 g',
     state: 'Valorile sunt pentru produsul',
-    stateHint: 'Alege „gătit” la conserve sau mâncare gata făcută.',
+    stateHint: 'Alege „gătit” la conserve sau la ce cumperi deja gătit.',
     barcode: 'Cod de bare {{code}}',
     thinking: 'Se gândește…',
     aiFill: 'Completează cu AI',

@@ -225,7 +225,7 @@ flowchart TD
   - **C**: peste 400 kcal (nuci, uleiuri, dulciuri).
   - Cerealele și pastele sunt în bază negătite, deci ies B, deși fierte ar avea volum A.
 
-**Categorii** (listă fixă, AI-ul alege una dintre ele): legume, legume cu amidon, fructe, fructe de pădure, carne albă, carne roșie, mezeluri, pește și fructe de mare, ouă, lactate, brânzeturi, cereale și paste, pâine și panificație, leguminoase, nuci și semințe, uleiuri și grăsimi, sosuri și condimente, dulciuri, băuturi.
+**Categorii** (listă fixă, AI-ul alege una dintre ele): legume, legume cu amidon, fructe, fructe de pădure, carne albă, carne roșie, mezeluri, pește și fructe de mare, ouă, lactate, brânzeturi, cereale și paste, pâine și panificație, leguminoase, nuci și semințe, uleiuri și grăsimi, sosuri și condimente, dulciuri, băuturi, mâncare gata făcută (feluri cumpărate, ca shaorma; nu intră în rețetele făcute de AI).
 
 ---
 

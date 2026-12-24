@@ -20,6 +20,7 @@ export const categoryCodes = [
   'sauces_condiments',
   'sweets',
   'drinks',
+  'ready_meals',
 ] as const
 
 export type CategoryCode = (typeof categoryCodes)[number]

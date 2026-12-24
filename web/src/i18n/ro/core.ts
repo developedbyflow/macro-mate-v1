@@ -96,6 +96,7 @@ export const core = {
     sauces_condiments: 'sosuri și condimente',
     sweets: 'dulciuri',
     drinks: 'băuturi',
+    ready_meals: 'mâncare gata făcută',
   },
   units: {
     serving_one: '{{value}} porție',

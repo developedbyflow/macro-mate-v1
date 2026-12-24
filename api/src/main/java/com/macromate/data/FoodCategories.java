@@ -5,6 +5,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class FoodCategories {
+    /** A whole dish bought ready to eat, like a shaorma. */
+    public static final String READY_MEALS = "ready_meals";
+
     /** Code → Romanian name, in the order the app shows them. */
     public static final Map<String, String> LABELS;
 
@@ -29,6 +32,7 @@ public final class FoodCategories {
         labels.put("sauces_condiments", "sosuri și condimente");
         labels.put("sweets", "dulciuri");
         labels.put("drinks", "băuturi");
+        labels.put(READY_MEALS, "mâncare gata făcută");
         LABELS = Collections.unmodifiableMap(labels);
     }
 

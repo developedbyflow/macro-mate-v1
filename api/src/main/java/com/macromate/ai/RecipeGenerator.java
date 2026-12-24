@@ -7,6 +7,7 @@ import static com.macromate.ai.PromptText.trimmed;
 import com.macromate.common.ApiException;
 import com.macromate.common.Messages;
 import com.macromate.data.Food;
+import com.macromate.data.FoodCategories;
 import com.macromate.data.FoodRepository;
 import com.macromate.data.UserProfile;
 import com.macromate.data.UserProfileRepository;
@@ -21,7 +22,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
-/** Makes a recipe for a craving, only from foods the person can see and hasn't excluded, first from their pantry. */
+/** Makes a recipe for a craving, only from foods the person can see and hasn't excluded, first from their pantry. A dish bought ready to eat is not an ingredient. */
 @Service
 @RequiredArgsConstructor
 class RecipeGenerator {
@@ -49,6 +50,7 @@ class RecipeGenerator {
         var kitchenId = users.getLoggedIn(userId).getKitchenId();
         var profile = profiles.findById(userId).orElseGet(UserProfile::new);
         var usable = foods.findUsableIn(kitchenId).stream()
+                .filter(food -> !FoodCategories.READY_MEALS.equals(food.getCategory()))
                 .filter(food -> !profile.getExcludedFoodIds().contains(food.getId()) && !profile.getExcludedCategories().contains(food.getCategory()))
                 .toList();
         if (usable.isEmpty()) {

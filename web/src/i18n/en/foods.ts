@@ -142,7 +142,7 @@ export const foods = {
     choose: 'Choose…',
     valuesPer100: 'Values per 100 g',
     state: 'The values are for the product',
-    stateHint: 'Choose “cooked” for canned or ready-made food.',
+    stateHint: 'Choose “cooked” for canned food or food sold already cooked.',
     barcode: 'Barcode {{code}}',
     thinking: 'Thinking…',
     aiFill: 'Fill with AI',

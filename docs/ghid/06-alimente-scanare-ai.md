@@ -57,12 +57,22 @@ Valorile de pe etichetă țin de țara în care se vinde produsul. Câmpul **„
 
 Lista țărilor și ghicitul sunt în `web/src/lib/countries.ts`. Serverul primește doar coduri din standardul ISO (`FoodTable.java`); pentru altceva răspunde `invalid-country`.
 
+## Mâncare gata făcută
+
+O shaorma cumpărată e, teoretic, o rețetă, dar nu știi ce și cât au pus în ea. Categoria **„mâncare gata făcută”** e pentru astfel de feluri: shaorma, pizza, o ciorbă la pachet. O adaugi ca pe orice aliment, cu valorile la 100 g, și apoi notezi doar câte grame ai mâncat.
+
+- Valorile sunt o estimare, dacă localul nu le scrie: fiecare face altfel shaorma. La „Marcă” poți scrie localul.
+- La „Greutatea unei bucăți” poți pune cât are o porție, de exemplu 400 g. Atunci o adaugi și cu bucata.
+- Nu apare „negătit / gătit”, pentru că e mereu gata de mâncat.
+- „Generează” din Rețete nu o folosește ca ingredient.
+- Ce gătești tu rămâne la **Rețete**, unde caloriile se calculează exact, din ingrediente.
+
 ## Negătit sau gătit
 
 100 g de orez negătit au 365 kcal, iar 100 g de orez fiert cam 130. Câmpul **„Valorile sunt pentru produsul”** spune la care din ele se referă cifrele, ca să știi ce cântărești.
 
 - Apare doar la carne albă, carne roșie, pește și fructe de mare, cereale și paste, leguminoase. La restul (fructe, legume, lactate…) nu apare, ca să nu ai ce alege degeaba.
-- **„negătit”** e ales de la început. Alegi **„gătit”** la conserve sau mâncare gata făcută, de exemplu năut la conservă.
+- **„negătit”** e ales de la început. Alegi **„gătit”** la conserve sau la ce cumperi deja gătit, de exemplu năut la conservă sau pui la rotisor.
 - Aplicația arată singură starea, tradusă: „Orez alb · negătit” în rețete, planuri, cumpărături și „Azi”, sau în fața valorilor, în listele de pe telefon. Nu o scrii în nume.
 - „Orez” gătit și „Orez” negătit sunt două alimente diferite, și la „deja în baza generală”.
 
@@ -164,7 +174,7 @@ sequenceDiagram
 Câteva alegeri, cu motivul lor:
 - **Alimentele sunt trimise numerotate (0, 1, 2…), nu cu id-ul lor.** Un număr scurt e mai greu de greșit pentru AI decât un id de 36 de caractere. API-ul verifică fiecare număr și îl transformă înapoi în id. Numerele care nu există se aruncă.
 - **Doar alimentele pe care le vezi.** API-ul trimite alimentele din baza generală și din bucătăria ta. Alimentele altor bucătării nu ajung la DeepSeek.
-- **Excluderile se aplică pe server.** Alimentele și categoriile excluse nici nu ajung la DeepSeek, așa că nu are cum să le folosească.
+- **Excluderile se aplică pe server.** Alimentele și categoriile excluse nici nu ajung la DeepSeek, așa că nu are cum să le folosească. La fel și „mâncare gata făcută”: o shaorma nu e un ingredient.
 - **Cămara are întâietate.** În listă, alimentele din cămara bucătăriei tale au semnul `pantry`, iar cele care îți plac semnul `liked`. Promptul cere să le folosească întâi pe cele din cămară, apoi pe cele care îți plac.
 - **Valorile le calculează aplicația, nu AI-ul.** Ciorna arată calorii calculate din alimentele din bază, cu aceleași formule ca peste tot în aplicație.
 - **Ce lipsește din bază vine separat** („Lipsesc din bază”). Nu intră în calcul până nu adaugi alimentul.

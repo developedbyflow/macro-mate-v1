@@ -96,6 +96,7 @@ export const core = {
     sauces_condiments: 'sauces and condiments',
     sweets: 'sweets',
     drinks: 'drinks',
+    ready_meals: 'ready-made meals',
   },
   units: {
     serving_one: '{{value}} serving',

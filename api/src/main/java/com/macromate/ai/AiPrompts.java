@@ -13,7 +13,7 @@ final class AiPrompts {
             Tasks:
             1. If a label photo is present, read the values per 100 g from it. List in "fromLabel" the fields you read from the label.
             2. Fill every missing value per 100 g with your best estimate for this exact product. Meat, fish, grains, pasta and legumes are raw or dry, unless the state says cooked or, when the state is unknown, the product is sold ready to eat (canned beans, rotisserie chicken). "cooked" is true only when your values are for the cooked food.
-            3. Choose one category code from this list: {categories}.
+            3. Choose one category code from this list: {categories}. "ready_meals" is only for a whole dish bought ready to eat (shaorma, pizza, a takeaway soup).
             4. Give a glycemic grade, for people with insulin resistance. Judge the glycemic load of one usual portion of this food: glycemic index × grams of carbohydrates in the portion / 100.
                - "A": glycemic load 10 or less.
                - "B": glycemic load 11 to 19.
@@ -36,8 +36,8 @@ final class AiPrompts {
             Tasks:
             1. List every food you can see on the plate, in the bowl or in the glass, including sauces, dressings and visible fat.
             2. Estimate "servedGrams": how many grams of each one are on the plate, as served. Use the plate, the cutlery and the hands for scale, and think in usual portion sizes.
-            3. If a food matches one from the list, put its index in "food". Match by what the food is, not by brand. Split a composed dish (a sandwich, a salad, a bowl) into its main foods from the list when you can see them; keep it as one item only when you cannot.
-            4. The values in the list are per 100 g of the food as it is bought: rice, pasta, oats, quinoa, bulgur and dry lentils are dry, and meat and fish are raw, except the foods marked [cooked]. For a matched food, "grams" is the amount in that same state that makes the portion you see: cooked rice and pasta weigh about 2.5 to 3 times their dry weight, and cooked meat and fish weigh about 25 to 30 percent less than raw. For foods eaten as bought (vegetables, fruit, bread, cheese, yogurt, canned foods, those marked [cooked]), "grams" equals "servedGrams".
+            3. If a food matches one from the list, put its index in "food". Match by what the food is, not by brand. Split a composed dish (a sandwich, a salad, a bowl) into its main foods from the list when you can see them and the dish itself is not in the list; keep it as one item only when you cannot.
+            4. The values in the list are per 100 g of the food as it is bought: rice, pasta, oats, quinoa, bulgur and dry lentils are dry, and meat and fish are raw, except the foods marked [cooked]. For a matched food, "grams" is the amount in that same state that makes the portion you see: cooked rice and pasta weigh about 2.5 to 3 times their dry weight, and cooked meat and fish weigh about 25 to 30 percent less than raw. For foods eaten as bought (vegetables, fruit, bread, cheese, yogurt, canned foods, ready_meals, those marked [cooked]), "grams" equals "servedGrams".
             5. For an item without a match, set "food" to null, set "grams" equal to "servedGrams", and estimate kcal, protein, carbohydrates, fat, fiber and sodium for that portion, not per 100 g.
             6. "name" is a short name of the item in {language}.
             7. "note" is one short sentence in {language} about what the photo cannot show (cooking oil, butter, sugar, hidden ingredients), or an empty string. If there is no food in the photo, return no items and say so in "note".
