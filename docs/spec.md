@@ -151,7 +151,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Fără reclame. Baza generală o îngrijește adminul; ce adaugi tu rămâne în bucătăria ta.
 2. **Alimente**
    - Listă cu căutare (după numele în română sau în engleză) și filtre: categorie, notă glicemică, de proteină și de volum, cămara.
-   - Fișa alimentului arată valorile (la 100 g, pe o bucată sau la orice gramaj), notele, motivul notelor și de unde e: „Din baza generală” sau „Din bucătăria ta · adăugat de …”. Un aliment din baza generală nu se poate edita decât de admin; ceilalți au „Raportează o greșeală”.
+   - Fișa alimentului arată valorile (la 100 g, pe o bucată sau la orice gramaj), notele, motivul notelor și de unde e: „✓ Verificat” (din baza generală, unde adaugă doar adminul) sau „Din bucătăria ta · adăugat de …”. Un aliment din baza generală nu se poate edita decât de admin; ceilalți au „Raportează o greșeală”.
    - Un aliment nou se adaugă scanând codul, cu o poză la etichetă sau manual (§6).
 3. **Rețete**
    - Listă cu poză, timp, dificultate și note.

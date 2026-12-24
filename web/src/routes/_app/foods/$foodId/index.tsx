@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { Ban, Flag, Heart, Pencil, Refrigerator, Trash2, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, Ban, Flag, Heart, Pencil, Refrigerator, Trash2, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -136,7 +136,14 @@ function FoodPage() {
           <PortionNutrients food={food} />
 
           <p className="text-center text-xs text-muted-foreground">
-            {food.kitchenId == null ? t('foods.origin.base') : t('foods.origin.kitchen', { name: users.get(food.createdBy) ?? '—' })} · {source ? t(source) : food.source}
+            {food.kitchenId == null ? (
+              <span className="font-medium text-primary">
+                <BadgeCheck className="inline size-3.5 align-text-bottom" aria-hidden /> {t('foods.origin.base')}
+              </span>
+            ) : (
+              t('foods.origin.kitchen', { name: users.get(food.createdBy) ?? '—' })
+            )}{' '}
+            · {source ? t(source) : food.source}
             {food.barcode && ` · ${t('foods.detail.barcode', { code: food.barcode })}`}
           </p>
 

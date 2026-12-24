@@ -215,6 +215,8 @@ protected void setOwner(Food food, FoodRow row, SyncActor actor) {
 
 ### Un aliment din baza generală, pentru un utilizator
 
+Sub valori scrie **„✓ Verificat”**: în baza generală adaugă doar adminul, deci el garantează valorile.
+
 Fișa nu are creionul de editare și nici butonul de ștergere. În locul lor scrie „Alimentele din baza generală le modifică doar adminul.” și e butonul **„Raportează o greșeală”**.
 
 ### Ce primește telefonul

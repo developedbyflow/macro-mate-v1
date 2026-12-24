@@ -60,7 +60,7 @@ export const foods = {
     read: 'Read label',
   },
   origin: {
-    base: 'From the shared base',
+    base: 'Verified',
     kitchen: 'From your kitchen · added by {{name}}',
     kitchenShort: 'your kitchen',
   },

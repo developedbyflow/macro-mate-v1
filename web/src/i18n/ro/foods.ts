@@ -61,7 +61,7 @@ export const foods = {
     read: 'Citește eticheta',
   },
   origin: {
-    base: 'Din baza generală',
+    base: 'Verificat',
     kitchen: 'Din bucătăria ta · adăugat de {{name}}',
     kitchenShort: 'bucătăria ta',
   },
