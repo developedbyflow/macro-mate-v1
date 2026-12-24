@@ -151,13 +151,11 @@ export function FoodTable({ foods, pantry }: { foods: Food[]; pantry: Set<string
                   </Link>
                 </td>
                 {nutrientColumns.map((c) => {
-                  const estimated = food.estimatedFields.includes(c.key)
                   const value = food[c.key]
                   return (
                     <td
                       key={c.key}
-                      title={estimated ? t('foods.table.estimatedByAi') : undefined}
-                      className={cn('py-2 pr-[1.625rem] pl-2 text-right tabular-nums', c.key === 'kcal' && 'font-semibold', estimated && 'text-kcal', c.wide && 'hidden min-[88rem]:table-cell')}
+                      className={cn('py-2 pr-[1.625rem] pl-2 text-right tabular-nums', c.key === 'kcal' && 'font-semibold', c.wide && 'hidden min-[88rem]:table-cell')}
                     >
                       {c.key === 'kcal' || c.key === 'sodiumMg' ? kcal(value) : num(value)}
                     </td>
@@ -178,12 +176,7 @@ export function FoodTable({ foods, pantry }: { foods: Food[]; pantry: Set<string
           })}
         </tbody>
       </table>
-      <div className="flex justify-between border-t px-4 py-2.5 text-xs text-muted-foreground">
-        <span>{t('foods.table.count', { count: rows.length })}</span>
-        <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-kcal" /> {t('foods.table.legend')}
-        </span>
-      </div>
+      <p className="border-t px-4 py-2.5 text-xs text-muted-foreground">{t('foods.table.count', { count: rows.length })}</p>
     </div>
   )
 }

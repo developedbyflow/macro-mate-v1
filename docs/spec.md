@@ -197,7 +197,7 @@ flowchart TD
   AI --> VER[Verifici și salvezi]
 ```
 
-- Ce citește DeepSeek din poza etichetei e exact. Ce completează doar după nume e marcat „estimat”.
+- Ce citește DeepSeek din poza etichetei e exact. Ce completează doar după nume e marcat „estimat”, în formular și pe pagina alimentului. Când adminul salvează alimentul în baza generală, marcajul dispare: valorile sunt verificate.
 - La fiecare aliment, DeepSeek întoarce: valorile care lipsesc, categoria, `glycemic_grade` și un motiv de o propoziție.
 - Fără internet, alimentul se salvează cu ce ai completat tu. Notele vin când revine internetul.
 - Alimentul nou intră în bucătăria ta. Un admin are bifa „Adaugă în baza generală”.

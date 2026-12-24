@@ -23,10 +23,8 @@ export const foods = {
     pantry: 'Pantry',
     food: 'Food',
     carbs: 'Carbs',
-    estimatedByAi: 'Value estimated by AI',
     count_one: '{{count}} food · values per 100 g',
     count_other: '{{count}} foods · values per 100 g',
-    legend: 'orange = estimated by AI',
   },
   new: {
     title: 'New food',

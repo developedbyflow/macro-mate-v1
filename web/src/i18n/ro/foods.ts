@@ -23,11 +23,9 @@ export const foods = {
     pantry: 'Cămară',
     food: 'Aliment',
     carbs: 'Carbo',
-    estimatedByAi: 'Valoare estimată de AI',
     count_one: '{{count}} aliment · valori la 100 g',
     count_few: '{{count}} alimente · valori la 100 g',
     count_other: '{{count}} de alimente · valori la 100 g',
-    legend: 'portocaliu = estimat de AI',
   },
   new: {
     title: 'Aliment nou',

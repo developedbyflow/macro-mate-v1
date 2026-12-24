@@ -4,6 +4,7 @@ import com.macromate.data.Food;
 import com.macromate.data.FoodCategories;
 import com.macromate.sync.SyncActor;
 import com.macromate.sync.rows.FoodRow;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
@@ -45,7 +46,8 @@ public class FoodTable extends SyncTable<Food, FoodRow> {
         e.setGlycemicGrade(row.glycemicGrade());
         e.setGradesReason(row.gradesReason());
         e.setGradesReasonEn(row.gradesReasonEn());
-        e.setEstimatedFields(row.estimatedFields());
+        // Only an admin saves a food of the general base, after checking its values, so none is an estimate any more.
+        e.setEstimatedFields(e.getKitchenId() == null ? List.of() : row.estimatedFields());
         e.setSource(row.source());
         e.setPhotoId(row.photoId());
     }

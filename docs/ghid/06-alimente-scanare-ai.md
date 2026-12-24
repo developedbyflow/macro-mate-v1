@@ -89,7 +89,7 @@ Notele de proteină și de volum nu vin de la AI: le calculează aplicația din 
 **Regula după care API-ul combină răspunsul** (`enrich` din `ai/FoodEnricher.java`):
 - o valoare pe care ai dat-o tu sau Open Food Facts **rămâne**. AI-ul nu o poate schimba;
 - o valoare citită de pe etichetă e **exactă**;
-- o valoare completată de AI fără etichetă e **„estimat”** și apare în formular cu un chenar portocaliu;
+- o valoare completată de AI fără etichetă e **„estimat”**: apare în formular cu un chenar portocaliu și e marcată pe pagina alimentului. Când adminul salvează alimentul în baza generală, marcajul dispare, pentru că a verificat valorile (`copy` din `FoodTable.java`);
 - tot ce vine de la AI e adus în limite: calorii 0–900, macro 0–100 g, nota glicemică A/B/C (altceva devine B). O categorie care nu e în listă rămâne goală, ca s-o alegi tu.
 
 ## Poza la etichetă

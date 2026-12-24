@@ -265,7 +265,7 @@ return SPACES.matcher(letters).replaceAll(" ").strip();
 
 `Normalizer.normalize(…, NFD)` desparte fiecare literă de semnul ei: „â” devine „a” plus „^”. `ACCENTS` găsește semnele, care se șterg. `SPACES` face din mai multe spații unul singur.
 
-**„Pune în bază”** (`POST /api/admin/food-demand/{foodId}/promote`) face o **copie** a alimentului în baza generală, cu id nou și cu tine ca autor. Alimentele din bucătării rămân neatinse: cine le avea vede de acum și copia din baza generală. Dacă alimentul e deja în bază, de exemplu l-a pus alt admin între timp, nu se mai face o copie.
+**„Pune în bază”** (`POST /api/admin/food-demand/{foodId}/promote`) face o **copie** a alimentului în baza generală, cu id nou și cu tine ca autor. Alimentele din bucătării rămân neatinse: cine le avea vede de acum și copia din baza generală. Dacă alimentul e deja în bază, de exemplu l-a pus alt admin între timp, nu se mai face o copie. Lista nu arată valorile, deci cele estimate rămân marcate „estimat” până deschizi alimentul și îl salvezi.
 
 ### Rapoarte
 
