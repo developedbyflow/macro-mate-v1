@@ -46,7 +46,7 @@ Produsele românești lipsesc des. Atunci formularul se deschide doar cu codul c
 
 Valorile de pe etichetă țin de țara în care se vinde produsul. Câmpul **„Țara de unde l-ai luat”** ține minte asta, ca cineva din altă țară să știe de unde sunt valorile. Pe pagina alimentului scrie „înregistrat în România”, iar lista de alimente se poate filtra după țară.
 
-- La un produs, adică la un aliment cu marcă sau cu cod de bare, țara vine completată. Telefonul o află din **fusul lui orar**: `Europe/Bucharest` înseamnă România, `Europe/Athens` înseamnă Grecia. Nu cere permisiune și merge offline. Dacă l-ai luat din altă parte, o schimbi.
+- La un produs, adică la un aliment cu marcă sau cu cod de bare, țara vine completată. Telefonul o află din **fusul lui orar**: `Europe/Bucharest` înseamnă România, `Europe/Athens` înseamnă Grecia. Nu cere permisiune și merge offline. Dacă l-ai luat din altă parte, o schimbi. Până scrii marca, câmpul e gol, iar sub el scrie că se completează singur.
 - Bananele sau ouăle sunt la fel peste tot, deci rămân fără țară. Filtrul le arată mereu.
 - Filtrul apare când lista are alimente din cel puțin două țări. Cu una singură n-ar avea ce ascunde.
 
@@ -101,7 +101,7 @@ Instrucțiunile pentru AI sunt în `ai/AiPrompts.java`, la `FOOD_ENRICH`. Pe scu
 5. să scrie motivul notei glicemice într-o propoziție, în română (`reason`) și în engleză (`reasonEn`);
 6. să dea numele în română (`name`) și în engleză (`nameEn`). Un nume pe care l-ai scris tu rămâne; AI-ul îl traduce pentru celălalt.
 
-Numele și motivul ajung în coloanele `name`, `name_en`, `grades_reason` și `grades_reason_en`. Aplicația arată varianta limbii de acum, cu `foodName` și `foodReason` din `web/src/lib/food-name.ts`. Căutarea merge pe ambele nume: „blueberries” găsește „Afine”. Formularul arată întâi numele în limba de acum, apoi pe celălalt.
+Numele și motivul ajung în coloanele `name`, `name_en`, `grades_reason` și `grades_reason_en`. Aplicația arată varianta limbii de acum, cu `foodName` și `foodReason` din `web/src/lib/food-name.ts`. Căutarea merge pe ambele nume: „blueberries” găsește „Afine”. Formularul are un singur câmp, „Nume în [română]”; din listă alegi limba în care scrii ([capitolul 13](13-romana-si-engleza.md)).
 
 Notele de proteină și de volum nu vin de la AI: le calculează aplicația din valori, în `proteinGrade` și `volumeGrade` din `web/src/lib/nutrition.ts`.
 

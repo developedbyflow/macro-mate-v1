@@ -1,5 +1,5 @@
 import type { Food } from '@/api/types'
-import { currentLanguage } from '@/i18n'
+import { currentLanguage, type Language } from '@/i18n'
 
 type Named = Pick<Food, 'name' | 'nameEn'>
 
@@ -18,6 +18,9 @@ export function foodSearchText(food: Named & Pick<Food, 'brand'>) {
   return [food.name, food.nameEn, food.brand].filter(Boolean).join(' ')
 }
 
-export function primaryNameField(): 'name' | 'nameEn' {
-  return currentLanguage() === 'en' ? 'nameEn' : 'name'
+/** Where the name in each language is kept. */
+export const nameFields = { ro: 'name', en: 'nameEn' } as const satisfies Record<Language, keyof Food>
+
+export function primaryNameField() {
+  return nameFields[currentLanguage()]
 }

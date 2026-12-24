@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { Sparkles } from 'lucide-react'
+import { ChevronDown, Sparkles } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAiStatus } from '@/hooks/use-ai-status'
-import { draftCountry, draftValues, enrichDraft, nutrientFields, type FoodDraft, type NutrientKey } from '@/lib/food-draft'
+import { draftCountry, draftValues, enrichDraft, isProduct, nutrientFields, type FoodDraft, type NutrientKey } from '@/lib/food-draft'
 import { categoryCodes, categoryLabel } from '@/lib/categories'
 import { countryOptions } from '@/lib/countries'
 import { proteinGrade, volumeGrade } from '@/lib/nutrition'
@@ -18,7 +18,8 @@ import { EstimatedBadge, GlycemicBadge, ProteinBadge, VolumeBadge } from './badg
 import { ExistingFoods } from './existing-foods'
 import { NativeSelect } from './native-select'
 import { PhotoInput } from './photo'
-import { foodReason, primaryNameField } from '@/lib/food-name'
+import { currentLanguage, languages, locale, type Language } from '@/i18n'
+import { foodReason, nameFields } from '@/lib/food-name'
 
 type Props = {
   initial: FoodDraft
@@ -30,8 +31,6 @@ type Props = {
 
 export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
   const { t } = useTranslation()
-  const primary = primaryNameField()
-  const secondary = primary === 'name' ? 'nameEn' : 'name'
   const [draft, setDraft] = useState(initial)
   const [errors, setErrors] = useState<string[]>([])
   const countries = useMemo(() => countryOptions(), [])
@@ -85,16 +84,7 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
         <PhotoInput value={draft.photoId} onChange={(id) => set('photoId', id)} label={t('foods.form.photo')} />
 
         <div className="grid gap-3">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="name">{t('foods.form.name')}</Label>
-              <Input id="name" value={draft[primary]} onChange={(e) => set(primary, e.target.value)} placeholder={t('foods.form.namePlaceholder')} className="h-10" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="name-other">{t('foods.form.nameOther')}</Label>
-              <Input id="name-other" value={draft[secondary]} onChange={(e) => set(secondary, e.target.value)} placeholder={t('foods.form.nameOtherPlaceholder')} className="h-10" />
-            </div>
-          </div>
+          <NameInput draft={draft} onChange={set} />
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="brand">{t('foods.form.brand')}</Label>
@@ -123,6 +113,7 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
               ))}
             </NativeSelect>
             {draft.country == null && country && <p className="text-xs text-muted-foreground">{t('foods.form.countryGuessed')}</p>}
+            {draft.country == null && !isProduct(draft) && <p className="text-xs text-muted-foreground">{t('foods.form.countryLater')}</p>}
           </div>
         </div>
         {existing && <ExistingFoods draft={draft} foods={existing.foods} onChoose={(food) => existing.onChoose(food, draft)} />}
@@ -221,5 +212,49 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
         </Button>
       </div>
     </form>
+  )
+}
+
+const nameExamples: Record<Language, string> = { ro: 'Iaurt grecesc 2%', en: 'Greek yogurt 2%' }
+
+/** One field for the name in every language: the list says which one is being written. */
+function NameInput({ draft, onChange }: { draft: FoodDraft; onChange: (field: 'name' | 'nameEn', value: string) => void }) {
+  const { t } = useTranslation()
+  const [language, setLanguage] = useState(currentLanguage)
+  const languageName = new Intl.DisplayNames(locale(), { type: 'language' })
+  const field = nameFields[language]
+  const named = languages.some((l) => draft[nameFields[l]].trim())
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-1.5 text-sm font-medium">
+        <span id="name-in">{t('foods.form.nameIn')}</span>
+        <span className="relative">
+          <select
+            id="name-language"
+            aria-label={t('foods.form.nameLanguage')}
+            value={language}
+            onChange={(e) => setLanguage(e.target.value as Language)}
+            className="cursor-pointer appearance-none rounded-md border border-input bg-card py-0.5 pr-6 pl-2 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {languages.map((l) => (
+              <option key={l} value={l}>
+                {languageName.of(l)}
+                {named && l !== language && !draft[nameFields[l]].trim() && ` · ${t('foods.form.untranslated')}`}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute top-1/2 right-1.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+        </span>
+      </div>
+      <Input
+        id="name"
+        aria-labelledby="name-in name-language"
+        value={draft[field]}
+        onChange={(e) => onChange(field, e.target.value)}
+        placeholder={t('foods.form.namePlaceholder', { name: nameExamples[language] })}
+        className="h-10"
+      />
+    </div>
   )
 }

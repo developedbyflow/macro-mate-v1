@@ -142,7 +142,8 @@ export function foodName(food: Named | null | undefined) {
 
 - În engleză se arată `nameEn`, dacă există; altfel numele în română. La fel `foodReason`, cu motivul.
 - Căutarea merge pe ambele nume: `foodSearchText` pune numele, numele în engleză și marca într-un singur text. „blueberries” găsește „Afine” și în română.
-- Formularul de aliment arată întâi numele în limba de acum, apoi pe celălalt: „Nume în engleză” în română, „Name in Romanian” în engleză.
+- Formularul de aliment are un singur câmp, **„Nume în [română]”**. Limba aplicației e aleasă de la început; din listă treci pe alta și scrii numele și în ea. Limbile fără nume au semnul „netradus”. Așa, o limbă în plus înseamnă o opțiune în plus în listă, nu încă un câmp (`NameInput` din `food-form.tsx`).
+- Dacă scrii numele într-o singură limbă, îl vede toată lumea așa, până îl traduci tu sau „Completează cu AI”.
 - DeepSeek întoarce mereu `name` și `nameEn`, `reason` și `reasonEn`. Dacă ai scris tu un nume, îl păstrează și îl traduce pentru celălalt.
 - `seed/foods.json`, din resursele API-ului, are `nameEn` și `reasonEn` la toate cele 53 de alimente de start.
 

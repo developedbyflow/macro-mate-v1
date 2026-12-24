@@ -82,8 +82,12 @@ export function draftFromFood(food: Food): FoodDraft {
   }
 }
 
+export function isProduct(draft: FoodDraft) {
+  return draft.brand.trim() !== '' || draft.barcode !== ''
+}
+
 export function draftCountry(draft: FoodDraft) {
-  return draft.country ?? (draft.brand.trim() || draft.barcode ? countryOfTimeZone() : '')
+  return draft.country ?? (isProduct(draft) ? countryOfTimeZone() : '')
 }
 
 export function parseNumber(text: string) {
