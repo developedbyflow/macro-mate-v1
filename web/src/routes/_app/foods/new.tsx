@@ -17,7 +17,6 @@ import { db } from '@/db/database'
 import { newId, saveBarcode, saveRow } from '@/db/mutations'
 import { useOwnerId } from '@/hooks/use-owner'
 import { useCanAddFood, useCanEditKitchen, useFoods, useMe } from '@/hooks/use-data'
-import { addToPantry } from '@/lib/pantry'
 import { imageToDataUrl } from '@/lib/photos'
 import { foodName, primaryNameField } from '@/lib/food-name'
 
@@ -116,7 +115,6 @@ function NewFoodPage() {
     const id = newId()
     const row = foodFromDraft(base ? await translateDraft(draft) : draft)
     await saveRow('foods', { id, ...row }, ownerId, { base })
-    if (canEditKitchen) await addToPantry(id, ownerId)
     toast.success(t(base ? 'foods.new.addedToBase' : 'foods.new.added', { name: foodName(row) }))
     await navigate({ to: '/foods/$foodId', params: { foodId: id }, replace: true })
   }

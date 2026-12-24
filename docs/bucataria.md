@@ -34,7 +34,7 @@ flowchart TD
 
 - Pe un aliment din baza generală: **„Adaugă în cămară”** / **„Scoate din cămară”**. Steluța de favorit dispare.
 - La trecerea pe modelul nou, favoritele fiecăruia intră în cămara bucătăriei lui.
-- Un aliment nou, scanat sau scris de tine, intră în baza generală și direct în cămara ta.
+- Un aliment nou, scanat sau scris de tine, intră în bucătăria ta, dar nu și în cămară. În cămară intră ce bifezi pe lista de cumpărături sau ce pui tu.
 - Cămara e prima peste tot:
   - primul tab la „Adaugă”, în locul lui „Favorite”;
   - filtrul implicit din Alimente, cu baza generală la un click;

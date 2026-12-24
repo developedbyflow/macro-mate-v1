@@ -46,7 +46,7 @@ function compareFoods({ key, dir }: Sort) {
   }
 }
 
-export function FoodTable({ foods, pantry }: { foods: Food[]; pantry: Set<string> }) {
+export function FoodTable({ foods, pantry, markKitchen }: { foods: Food[]; pantry: Set<string>; markKitchen: boolean }) {
   const { t } = useTranslation()
   const ownerId = useOwnerId()
   const canEdit = useCanEditKitchen()
@@ -113,7 +113,10 @@ export function FoodTable({ foods, pantry }: { foods: Food[]; pantry: Set<string
               <tr
                 key={food.id}
                 onClick={() => void navigate({ to: '/foods/$foodId', params: { foodId: food.id } })}
-                className="group cursor-pointer transition-colors hover:bg-muted/60 [&>td]:border-b [&>td]:border-border/60 last:[&>td]:border-b-0"
+                className={cn(
+                  'group cursor-pointer transition-colors hover:bg-muted/60 [&>td]:border-b [&>td]:border-border/60 last:[&>td]:border-b-0',
+                  markKitchen && food.kitchenId != null && 'bg-primary/10',
+                )}
               >
                 <td className="py-2 pr-0 pl-3">
                   {(canEdit || inPantry) && <button

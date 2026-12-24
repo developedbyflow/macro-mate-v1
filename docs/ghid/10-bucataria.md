@@ -95,10 +95,10 @@ Altfel, rândul e respins cu `not-owner`, iar dacă ești cititor, cu `read-only
 **Cămara** e lista de alimente pe care bucătăria le are de obicei acasă. A înlocuit favoritele.
 
 - Pe un aliment: **„Adaugă în cămară”** / **„Scoate din cămară”** (iconița de frigider).
-- Un aliment nou, scanat sau scris de tine, intră în bucătăria ta și direct în cămară (`addToPantry` din `routes/_app/foods/new.tsx`).
+- Un aliment nou, scanat sau scris de tine, **nu** intră singur în cămară: cămara arată ce ai în casă, nu ce ai scris în aplicație.
 - Ce bifezi pe lista de cumpărături intră și în cămară. Dacă ai bifat din greșeală și debifezi pe aceeași pagină, iese la loc. „Debifează tot” nu scoate nimic din cămară, ca să poți refolosi lista (`pantryChange` din `lib/shopping.ts`).
 - La „Adaugă” sunt patru taburi: Recente, Cămara, Toate, Rețete.
-- Pagina Alimente arată implicit cămara, dacă nu e goală; „Toată baza” e la un click.
+- Pagina Alimente are trei butoane: **Cămara** (ce ai în casă; e cea implicită, dacă nu e goală), **Bucătăria mea** (alimentele care nu sunt în baza generală) și **Toate**. La „Toate”, alimentele bucătăriei tale au fundal verde, ca să le deosebești de cele din baza generală.
 - Alternativele unui ingredient vin întâi din cămară, apoi după apropierea valorilor.
 - DeepSeek primește lista de alimente cu un semn „pantry” la cele din cămară și le folosește întâi.
 

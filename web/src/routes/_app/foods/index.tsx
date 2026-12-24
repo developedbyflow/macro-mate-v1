@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ChevronDown, Droplet, Dumbbell, MapPin, Plus, Refrigerator, Salad, Search, type LucideIcon } from 'lucide-react'
+import { ChevronDown, Droplet, Dumbbell, House, MapPin, Plus, Refrigerator, Salad, Search, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GradeBadges } from '@/components/app/badges'
@@ -22,6 +22,7 @@ export const Route = createFileRoute('/_app/foods/')({
   component: FoodsPage,
 })
 
+type Scope = 'pantry' | 'kitchen' | 'all'
 type Filter = { category: string | null; glycemic: string | null; protein: string | null; volume: string | null; country: string | null }
 
 function FoodsPage() {
@@ -33,8 +34,10 @@ function FoodsPage() {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>({ category: null, glycemic: null, protein: null, volume: null, country: null })
   const pantry = usePantryFoodIds()
-  const [chosenScope, setScope] = useState<'pantry' | 'all' | null>(null)
+  const [chosenScope, setScope] = useState<Scope | null>(null)
   const scope = chosenScope ?? (pantry.size > 0 ? 'pantry' : 'all')
+
+  const kitchenCount = useMemo(() => foods.filter((f) => f.kitchenId != null).length, [foods])
 
   const visible = useMemo(() => {
     const filtered = foods.filter((f) => {
@@ -42,7 +45,7 @@ function FoodsPage() {
       return (
         !isExcluded(f, exclusions) &&
         (!filter.category || f.category === filter.category) &&
-        (scope === 'all' || pantry.has(f.id)) &&
+        (scope === 'all' || (scope === 'pantry' ? pantry.has(f.id) : f.kitchenId != null)) &&
         matchesCountry(f, filter.country) &&
         (!filter.glycemic || grades.glycemic === filter.glycemic) &&
         (!filter.protein || grades.protein === filter.protein) &&
@@ -77,20 +80,15 @@ function FoodsPage() {
           </div>
           <div className="scrollbar-none -mx-4 flex gap-1.5 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
             <div className="flex shrink-0 overflow-hidden rounded-full border text-xs font-medium">
-              <button
-                type="button"
-                onClick={() => setScope('pantry')}
-                className={cn('flex items-center gap-1 px-3 py-1', scope === 'pantry' ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground')}
-              >
+              <ScopeButton active={scope === 'pantry'} onClick={() => setScope('pantry')}>
                 <Refrigerator className="size-3.5" /> {t('foods.pantry.count', { value: pantry.size })}
-              </button>
-              <button
-                type="button"
-                onClick={() => setScope('all')}
-                className={cn('px-3 py-1', scope === 'all' ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground')}
-              >
-                {t('foods.list.wholeDatabase')}
-              </button>
+              </ScopeButton>
+              <ScopeButton active={scope === 'kitchen'} onClick={() => setScope('kitchen')}>
+                <House className="size-3.5" /> {t('foods.list.kitchen', { value: kitchenCount })}
+              </ScopeButton>
+              <ScopeButton active={scope === 'all'} onClick={() => setScope('all')}>
+                {t('foods.list.all')}
+              </ScopeButton>
             </div>
             <GradeSelect icon={Droplet} label={t('foods.glycemic')} value={filter.glycemic} onChange={(glycemic) => setFilter((f) => ({ ...f, glycemic }))} />
             <GradeSelect icon={Dumbbell} label={t('grades.protein.label')} value={filter.protein} onChange={(protein) => setFilter((f) => ({ ...f, protein }))} />
@@ -115,12 +113,12 @@ function FoodsPage() {
       </div>
       <main className="mx-auto max-w-2xl px-2 pt-1 lg:mx-0 lg:max-w-none lg:px-8 lg:pt-2 lg:pb-8">
         {desktop ? (
-          visible.length > 0 && <FoodTable foods={visible} pantry={pantry} />
+          visible.length > 0 && <FoodTable foods={visible} pantry={pantry} markKitchen={scope === 'all'} />
         ) : (
           <ul>
             {visible.map((food) => (
               <li key={food.id}>
-                <Link to="/foods/$foodId" params={{ foodId: food.id }} className="flex items-center gap-3 rounded-xl px-2 py-2.5 active:bg-muted">
+                <Link to="/foods/$foodId" params={{ foodId: food.id }} className={cn('flex items-center gap-3 rounded-xl px-2 py-2.5 active:bg-muted', scope === 'all' && food.kitchenId != null && 'bg-primary/10')}>
                   <Photo id={food.photoId} className="size-11 shrink-0 rounded-lg" fallback={<span className="text-sm font-semibold">{foodName(food).slice(0, 1)}</span>} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 text-sm font-medium">
@@ -143,11 +141,24 @@ function FoodsPage() {
         )}
         {visible.length === 0 && (
           <div className="px-6 py-16 text-center text-sm text-muted-foreground">
-            {foods.length === 0 ? t('foods.list.emptyDatabase') : t('foods.list.noResults')}
+            {t(foods.length === 0 ? 'foods.list.emptyDatabase' : scope === 'kitchen' && kitchenCount === 0 ? 'foods.list.emptyKitchen' : 'foods.list.noResults')}
           </div>
         )}
       </main>
     </>
+  )
+}
+
+function ScopeButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn('flex items-center gap-1 px-3 py-1 whitespace-nowrap', active ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground')}
+    >
+      {children}
+    </button>
   )
 }
 
