@@ -101,6 +101,18 @@ class AiTest extends ApiTest {
     }
 
     @Test
+    void knowsTheStateSomeoneChoseAndGuessesItOtherwise() {
+        var ana = newUser("Ana");
+        deepSeek.answers("{\"category\": \"legumes\", \"cooked\": true}");
+        assertThat(enrich(ana, "Năut la conservă", Map.of(), null).body().get("cooked").asBoolean()).isTrue();
+        assertThat(deepSeek.lastText()).contains("State: (unknown)");
+
+        var uncooked = ana.post("/api/ai/foods/enrich", Map.of("name", "Năut", "cooked", false)).body();
+        assertThat(uncooked.get("cooked").asBoolean()).as("chosen, so kept").isFalse();
+        assertThat(deepSeek.lastText()).contains("State: raw or dry");
+    }
+
+    @Test
     void translatesOnlyTheMissingName() {
         var ana = newUser("Ana");
         deepSeek.answers("{\"name\": \" Iaurt grecesc \"}");

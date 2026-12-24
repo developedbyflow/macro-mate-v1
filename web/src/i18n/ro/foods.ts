@@ -75,6 +75,10 @@ export const foods = {
     other: 'Nu, e altul',
     barcodeSaved: 'Codul de bare a fost salvat la {{name}}. Data viitoare îl găsești scanând.',
   },
+  state: {
+    uncooked: 'negătit',
+    cooked: 'gătit',
+  },
   toBase: {
     action: 'Pune în baza generală',
     already: 'Alimentul e și în baza generală.',
@@ -138,6 +142,8 @@ export const foods = {
     countryGuessed: 'Completată după fusul orar al telefonului. Schimb-o dacă l-ai luat din altă parte.',
     choose: 'Alege…',
     valuesPer100: 'Valori la 100 g',
+    state: 'Valorile sunt pentru produsul',
+    stateHint: 'Alege „gătit” la conserve sau mâncare gata făcută.',
     barcode: 'Cod de bare {{code}}',
     thinking: 'Se gândește…',
     aiFill: 'Completează cu AI',

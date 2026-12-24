@@ -114,7 +114,7 @@ Reguli pentru toate tabelele sincronizate:
 
 | Tabel | Al cui e | Ce ține |
 |---|---|---|
-| `foods` | baza generală (`kitchen_id` gol) sau bucătăria | nume, marcă, cod de bare, țara de unde a fost luat (`country`, gol la cele fără marcă), categorie, valori la 100 g, greutatea unei bucăți, notele, motivul notelor, câmpurile estimate (`text[]`), sursa (Open Food Facts, etichetă sau manual), poza, bucătăria |
+| `foods` | baza generală (`kitchen_id` gol) sau bucătăria | nume, marcă, cod de bare, țara de unde a fost luat (`country`, gol la cele fără marcă), categorie, dacă valorile sunt pentru produsul gătit (`cooked`), valori la 100 g, greutatea unei bucăți, notele, motivul notelor, câmpurile estimate (`text[]`), sursa (Open Food Facts, etichetă sau manual), poza, bucătăria |
 | `recipes` | bucătăria | nume, preparare, timp, dificultate, poză, ingredientele main (`uuid[]`, fără cantități) |
 | `recipe_variants` | bucătăria | rețeta, nume, porții, ingredientele cu grame (`jsonb`) |
 | `meal_plans` | bucătăria | nume, mesele (`jsonb`: etichetă + elemente, fiecare element e rețetă cu porții sau aliment cu grame) |
@@ -199,6 +199,7 @@ flowchart TD
 
 - Ce citește DeepSeek din poza etichetei e exact. Ce completează doar după nume e marcat „estimat”, în formular și pe pagina alimentului. Când adminul salvează alimentul în baza generală, marcajul dispare: valorile sunt verificate.
 - Țara vine completată la produse (cu marcă sau cod de bare), după fusul orar al telefonului; se poate schimba.
+- „Valorile sunt pentru produsul: negătit / gătit” apare la carne, pește, cereale și paste, leguminoase, cu „negătit” ales. Starea se vede lângă nume sau în fața valorilor, nu se scrie în nume.
 - „Există deja?” apare sub nume când un aliment existent seamănă cu cel scris: „Da, e acesta” îl deschide pe cel existent, „Nu, e altul” continuă.
 - La fiecare aliment, DeepSeek întoarce: valorile care lipsesc, categoria, `glycemic_grade` și un motiv de o propoziție.
 - La salvarea în baza generală, dacă numele e scris într-o singură limbă, DeepSeek îl traduce în cealaltă. Dacă nu răspunde, alimentul se salvează cu numele scris.
@@ -221,7 +222,7 @@ flowchart TD
   - **A**: până la 150 kcal (legume, fructe, carne slabă, lactate degresate).
   - **B**: 151–400 kcal.
   - **C**: peste 400 kcal (nuci, uleiuri, dulciuri).
-  - Cerealele și pastele sunt în bază crude, deci ies B, deși fierte ar avea volum A.
+  - Cerealele și pastele sunt în bază negătite, deci ies B, deși fierte ar avea volum A.
 
 **Categorii** (listă fixă, AI-ul alege una dintre ele): legume, legume cu amidon, fructe, fructe de pădure, carne albă, carne roșie, mezeluri, pește și fructe de mare, ouă, lactate, brânzeturi, cereale și paste, pâine și panificație, leguminoase, nuci și semințe, uleiuri și grăsimi, sosuri și condimente, dulciuri, băuturi.
 

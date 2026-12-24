@@ -23,6 +23,14 @@ describe('draftCountry', () => {
   })
 })
 
+describe('the state in the draft', () => {
+  it('is saved only for the categories that have one', () => {
+    const cooked = { ...emptyDraft(), name: 'Năut', cooked: true }
+    expect(foodFromDraft({ ...cooked, category: 'legumes' }).cooked).toBe(true)
+    expect(foodFromDraft({ ...cooked, category: 'fruits' }).cooked).toBe(false)
+  })
+})
+
 describe('translateDraft', () => {
   const ask = vi.spyOn(api, 'translateFoodName')
 

@@ -23,7 +23,7 @@ import { today } from '@/lib/dates'
 import { kcal, servings } from '@/lib/format'
 import { entryNutrients } from '@/lib/journal'
 import { forGrams, sum, variantGrades, variantTotals } from '@/lib/nutrition'
-import { foodName } from '@/lib/food-name'
+import { foodLabel } from '@/lib/food-state'
 
 export const Route = createFileRoute('/_app/recipes/generate')({
   component: GeneratePage,
@@ -173,7 +173,7 @@ function DraftPreview({ draft, onSave, onRetry, retrying }: { draft: RecipeDraft
           const food = foods.get(i.foodId)
           return (
             <li key={i.foodId} className="flex justify-between px-3 py-2 text-sm">
-              <span>{foodName(food) ?? t('recipes.generate.unknownFood')}</span>
+              <span>{foodLabel(food) ?? t('recipes.generate.unknownFood')}</span>
               <span className="text-muted-foreground tabular-nums">
                 {Math.round(i.grams)} g{food ? ` · ${Math.round(forGrams(food, i.grams).kcal)} kcal` : ''}
               </span>

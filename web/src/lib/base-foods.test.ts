@@ -28,6 +28,12 @@ describe('isInBase', () => {
     expect(isInBase(food({ name: 'branza de VACI', category: 'dairy', kcal: 85, kitchenId: 'k' }), [base])).toBe(true)
   })
 
+  it('keeps the cooked food apart from the uncooked one', () => {
+    const rice = { name: 'Orez alb', category: 'grains_pasta', kcal: 130 }
+    expect(isInBase(food({ ...rice, cooked: true, kitchenId: 'k' }), [food(rice)])).toBe(false)
+    expect(isInBase(food({ ...rice, kitchenId: 'k' }), [food(rice)])).toBe(true)
+  })
+
   it('ignores foods of kitchens and deleted ones', () => {
     const mine = food({ name: 'Zacuscă', category: 'vegetables', kcal: 90, kitchenId: 'k' })
     expect(isInBase(mine, [mine, food({ name: 'Zacuscă', category: 'vegetables', kcal: 90, deletedAt: '2026-10-05T00:00:00Z' })])).toBe(false)

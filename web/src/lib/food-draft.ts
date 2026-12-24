@@ -3,6 +3,7 @@ import { api } from '@/api/client'
 import type { Food } from '@/api/types'
 import i18n from '@/i18n'
 import { countryOfTimeZone } from './countries'
+import { hasState } from './food-state'
 
 const nutrientLabels = { kcal: 'kcal', proteinG: 'protein', carbsG: 'carbs', fatG: 'fat', fiberG: 'fiber', sodiumMg: 'sodium' } as const
 
@@ -35,6 +36,8 @@ export type FoodDraft = {
   /** Null until someone chooses. Until then a product, so a food with a brand or a barcode, gets the country the phone is in. */
   country: string | null
   category: string
+  /** Counts only for the categories with a state. */
+  cooked: boolean
   values: Record<NutrientKey, string>
   unitWeightG: string
   glycemicGrade: string | null
@@ -53,6 +56,7 @@ export function emptyDraft(): FoodDraft {
     barcode: '',
     country: null,
     category: '',
+    cooked: false,
     values: { kcal: '', proteinG: '', carbsG: '', fatG: '', fiberG: '', sodiumMg: '' },
     unitWeightG: '',
     glycemicGrade: null,
@@ -72,6 +76,7 @@ export function draftFromFood(food: Food): FoodDraft {
     barcode: food.barcode ?? '',
     country: food.country ?? '',
     category: food.category,
+    cooked: food.cooked ?? false,
     values: Object.fromEntries(nutrientFields.map((f) => [f.key, String(food[f.key])])) as Record<NutrientKey, string>,
     unitWeightG: food.unitWeightG ? String(food.unitWeightG) : '',
     glycemicGrade: food.glycemicGrade,
@@ -106,6 +111,7 @@ export async function enrichDraft(draft: FoodDraft, labelImageDataUrl?: string):
     name: draft.name.trim() || null,
     nameEn: draft.nameEn.trim() || null,
     brand: draft.brand.trim() || null,
+    cooked: hasState(draft.category) ? draft.cooked : null,
     values,
     labelImageDataUrl: labelImageDataUrl ?? null,
   })
@@ -114,6 +120,7 @@ export async function enrichDraft(draft: FoodDraft, labelImageDataUrl?: string):
     name: draft.name.trim() || result.name,
     nameEn: draft.nameEn.trim() || result.nameEn,
     category: draft.category || result.category,
+    cooked: draft.category ? draft.cooked : result.cooked,
     values: Object.fromEntries(nutrientFields.map((f) => [f.key, String(result[f.key])])) as Record<NutrientKey, string>,
     glycemicGrade: result.glycemicGrade,
     gradesReason: result.reason,
@@ -147,6 +154,7 @@ export function foodFromDraft(draft: FoodDraft) {
     barcode: draft.barcode.trim() || null,
     country: draftCountry(draft) || null,
     category: draft.category,
+    cooked: hasState(draft.category) && draft.cooked,
     kcal: values.kcal ?? 0,
     proteinG: values.proteinG ?? 0,
     carbsG: values.carbsG ?? 0,

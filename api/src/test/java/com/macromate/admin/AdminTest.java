@@ -164,6 +164,21 @@ class AdminTest extends ApiTest {
     }
 
     @Test
+    void theCookedFoodIsNotTheUncookedOne() {
+        var admin = login(ADMIN);
+        var name = "Orez " + UUID.randomUUID();
+        admin.push(upsert("foods", UUID.randomUUID(), Map.of("name", name, "category", "grains_pasta", "kcal", 350)));
+        var cooked = UUID.randomUUID();
+        newUser("Ana").push(upsert("foods", cooked, Map.of("name", name, "category", "grains_pasta", "cooked", true, "kcal", 130)));
+
+        assertThat(demandFor(admin, name)).singleElement().satisfies(row -> {
+            assertThat(row.get("cooked").asBoolean()).isTrue();
+            assertThat(row.get("inBase").asBoolean()).isFalse();
+        });
+        assertThat(admin.get("/api/admin/food-demand/" + cooked).body().get("cooked").asBoolean()).isTrue();
+    }
+
+    @Test
     void deletedFoodsAndThoseOfDemoAccountsAreNotAskedFor() {
         var admin = login(ADMIN);
         var ana = newUser("Ana");

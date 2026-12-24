@@ -1586,6 +1586,9 @@
           "brand" : {
             "type" : [ "string", "null" ]
           },
+          "cooked" : {
+            "type" : [ "boolean", "null" ]
+          },
           "values" : {
             "$ref" : "#/components/schemas/NutritionValues"
           },
@@ -1593,7 +1596,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "brand", "labelImageDataUrl", "name", "nameEn", "values" ]
+        "required" : [ "brand", "cooked", "labelImageDataUrl", "name", "nameEn", "values" ]
       },
       "NutritionValues" : {
         "properties" : {
@@ -1665,6 +1668,9 @@
           "category" : {
             "type" : "string"
           },
+          "cooked" : {
+            "type" : "boolean"
+          },
           "glycemicGrade" : {
             "type" : "string"
           },
@@ -1675,7 +1681,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "carbsG", "category", "estimatedFields", "fatG", "fiberG", "glycemicGrade", "kcal", "name", "nameEn", "proteinG", "reason", "reasonEn", "sodiumMg" ]
+        "required" : [ "carbsG", "category", "cooked", "estimatedFields", "fatG", "fiberG", "glycemicGrade", "kcal", "name", "nameEn", "proteinG", "reason", "reasonEn", "sodiumMg" ]
       },
       "DayPlanRow" : {
         "properties" : {
@@ -1741,6 +1747,9 @@
           },
           "category" : {
             "type" : "string"
+          },
+          "cooked" : {
+            "type" : "boolean"
           },
           "kcal" : {
             "type" : "number",
@@ -1817,7 +1826,7 @@
             "format" : "int64"
           }
         },
-        "required" : [ "barcode", "brand", "carbsG", "category", "country", "createdAt", "createdBy", "deletedAt", "estimatedFields", "fatG", "fiberG", "glycemicGrade", "gradesReason", "gradesReasonEn", "id", "kcal", "kitchenId", "name", "nameEn", "photoId", "proteinG", "sodiumMg", "source", "unitWeightG", "updatedAt", "version" ]
+        "required" : [ "barcode", "brand", "carbsG", "category", "cooked", "country", "createdAt", "createdBy", "deletedAt", "estimatedFields", "fatG", "fiberG", "glycemicGrade", "gradesReason", "gradesReasonEn", "id", "kcal", "kitchenId", "name", "nameEn", "photoId", "proteinG", "sodiumMg", "source", "unitWeightG", "updatedAt", "version" ]
       },
       "JournalEntryRow" : {
         "properties" : {
@@ -2612,6 +2621,9 @@
           "category" : {
             "type" : "string"
           },
+          "cooked" : {
+            "type" : "boolean"
+          },
           "kitchens" : {
             "type" : "integer",
             "format" : "int32"
@@ -2620,7 +2632,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "barcode", "brand", "category", "foodId", "inBase", "kitchens", "name", "nameEn" ]
+        "required" : [ "barcode", "brand", "category", "cooked", "foodId", "inBase", "kitchens", "name", "nameEn" ]
       }
     }
   }

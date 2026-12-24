@@ -30,6 +30,7 @@ import { togglePantry } from '@/lib/pantry'
 import { inProfile, toggleInProfile } from '@/lib/profile'
 import { cn } from '@/lib/utils'
 import { foodName, foodReason } from '@/lib/food-name'
+import { foodState } from '@/lib/food-state'
 
 export const Route = createFileRoute('/_app/foods/$foodId/')({
   component: FoodPage,
@@ -79,7 +80,7 @@ function FoodPage() {
     <>
       <PageHeader
         title={foodName(food)}
-        subtitle={[food.brand, categoryLabel(food.category)].filter(Boolean).join(' · ')}
+        subtitle={[food.brand, categoryLabel(food.category), foodState(food)].filter(Boolean).join(' · ')}
         back
         actions={
           canEdit && (

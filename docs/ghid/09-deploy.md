@@ -449,7 +449,7 @@ Pui cele 53 de alimente de start, cu tine ca autor:
 docker compose -f compose.prod.yaml exec api java -jar app.jar seed-foods --as adresa-ta@exemplu.com
 ```
 
-Caută: `Am adăugat 53 alimente.` Dacă o rulezi din nou, scrie `Am adăugat 0 alimente.`: id-ul fiecărui aliment de start se calculează din numele lui (din `idName`, la cele redenumite), deci comanda vede ce există deja. Alimentele intră în baza generală, pe care o văd toate conturile. Cămara ta pornește goală.
+Caută: `Am adăugat 53 alimente.` Dacă o rulezi din nou, scrie `Am adăugat 0 alimente.`: id-ul fiecărui aliment de start se calculează din numele lui, deci comanda vede ce există deja. Alimentele intră în baza generală, pe care o văd toate conturile. Cămara ta pornește goală.
 
 **Prietena ta intră printr-o invitație:**
 1. Te loghezi pe `https://macromate.exemplu.com`.

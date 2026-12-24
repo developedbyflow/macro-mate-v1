@@ -59,7 +59,7 @@ class FoodDemands {
     private static FoodDemand describe(List<Food> same, boolean inBase) {
         var latest = Collections.max(same, Comparator.comparing(Food::getUpdatedAt));
         var kitchens = (int) same.stream().map(Food::getKitchenId).distinct().count();
-        return new FoodDemand(latest.getId(), latest.getName(), latest.getNameEn(), latest.getBrand(), latest.getBarcode(), latest.getCategory(), kitchens, inBase);
+        return new FoodDemand(latest.getId(), latest.getName(), latest.getNameEn(), latest.getBrand(), latest.getBarcode(), latest.getCategory(), latest.isCooked(), kitchens, inBase);
     }
 
     private Map<String, UUID> baseByKey() {
@@ -71,13 +71,13 @@ class FoodDemands {
         return base;
     }
 
-    /** Two foods are the same if they have the same barcode or, without one, the same name. */
+    /** Two foods are the same if they have the same barcode or, without one, the same name and state. */
     private static String key(Food food) {
         return StringUtils.hasText(food.getBarcode()) ? "barcode:" + food.getBarcode() : nameKey(food);
     }
 
     private static String nameKey(Food food) {
-        return "name:" + normalize(food.getName());
+        return (food.isCooked() ? "cooked:" : "name:") + normalize(food.getName());
     }
 
     /** "  Brânză  TELEMEA" → "branza telemea". */

@@ -41,7 +41,7 @@ class DemoTest extends ApiTest {
         assertThat(view.get("weightEntries")).hasSize(8);
         assertThat(view.get("dayPlans")).hasSize(7);
         assertThat(view.get("journalEntries")).hasSize(6 * 5 + 1);
-        assertThat(names(view.get("journalEntries"))).contains("Salmon (uncooked)");
+        assertThat(names(view.get("journalEntries"))).contains("Salmon");
         assertThat(view.at("/userProfiles/0/targetKcal").asInt()).isEqualTo(1800);
 
         var romanian = guest();

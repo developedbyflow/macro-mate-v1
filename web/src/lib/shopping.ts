@@ -1,6 +1,6 @@
 import type { Food, MealPlan, Recipe, RecipeVariant, ShoppingList } from '@/api/types'
 import i18n, { locale } from '@/i18n'
-import { foodName } from './food-name'
+import { foodLabel } from './food-state'
 
 export type ShoppingItem = {
   key: string
@@ -82,7 +82,7 @@ export function buildShoppingList(list: ShoppingList, lookups: Lookups): Shoppin
           return {
             key: `${key}:${foodId}`,
             foodId,
-            name: foodName(food) ?? i18n.t('fallback.deletedFood'),
+            name: foodLabel(food) ?? i18n.t('fallback.deletedFood'),
             grams: Math.round(grams),
             units: unit ? Math.ceil(grams / unit) : null,
             category: food?.category ?? '',

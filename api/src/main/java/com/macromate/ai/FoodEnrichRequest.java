@@ -4,7 +4,10 @@ import com.macromate.foods.NutritionValues;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
-record FoodEnrichRequest(@Nullable String name, @Nullable String nameEn, @Nullable String brand, NutritionValues values, @Nullable String labelImageDataUrl) {
+/** {@code cooked} is null while nobody has chosen the state. */
+record FoodEnrichRequest(
+        @Nullable String name, @Nullable String nameEn, @Nullable String brand, @Nullable Boolean cooked,
+        NutritionValues values, @Nullable String labelImageDataUrl) {
     FoodEnrichRequest {
         values = Objects.requireNonNullElse(values, NutritionValues.UNKNOWN);
     }

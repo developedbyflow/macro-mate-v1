@@ -17,6 +17,7 @@ public record FoodRow(
         @Nullable String barcode,
         @Nullable String country,
         String category,
+        Boolean cooked,
         Double kcal,
         Double proteinG,
         Double carbsG,
@@ -40,6 +41,7 @@ public record FoodRow(
     public FoodRow {
         name = orEmpty(name);
         category = orEmpty(category);
+        cooked = or(cooked, false);
         kcal = orZero(kcal);
         proteinG = orZero(proteinG);
         carbsG = orZero(carbsG);

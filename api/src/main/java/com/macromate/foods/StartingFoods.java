@@ -18,13 +18,12 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 @RequiredArgsConstructor
 public class StartingFoods {
-    /** {@code idName} is the name a renamed food had at first: its id is still made from that one. */
     private record SeedFood(
-            String idName, String name, String nameEn, String category,
+            String name, String nameEn, String category,
             double kcal, double proteinG, double carbsG, double fatG, double fiberG, double sodiumMg,
             Double unitWeightG, String glycemicGrade, String reason, String reasonEn) {
         UUID id() {
-            return SeedFoodIds.of(idName == null ? name : idName);
+            return SeedFoodIds.of(name);
         }
     }
 

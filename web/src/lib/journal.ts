@@ -4,7 +4,7 @@ import { newId, saveRow } from '@/db/mutations'
 import i18n from '@/i18n'
 import { rememberRecentFood } from '@/hooks/use-data'
 import { mealItemNutrients, type FoodsById, type Nutrients, type VariantsById } from './nutrition'
-import { foodName } from './food-name'
+import { foodLabel } from './food-state'
 
 type EntryInput = Omit<JournalEntry, 'userId' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'version'>
 
@@ -24,11 +24,11 @@ function round(value: number) {
 }
 
 export function entryDisplayName(entry: JournalEntry, foods: FoodsById) {
-  return (entry.kind === 'food' && entry.foodId ? foodName(foods.get(entry.foodId)) : undefined) ?? entry.name
+  return (entry.kind === 'food' && entry.foodId ? foodLabel(foods.get(entry.foodId)) : undefined) ?? entry.name
 }
 
 export function entryName(item: MealItem, foods: FoodsById, variants: VariantsById, recipeName: (recipeId: string) => string) {
-  if (item.kind === 'food' && item.foodId) return foodName(foods.get(item.foodId)) ?? i18n.t('fallback.food')
+  if (item.kind === 'food' && item.foodId) return foodLabel(foods.get(item.foodId)) ?? i18n.t('fallback.food')
   if (item.kind === 'variant' && item.variantId) {
     const variant = variants.get(item.variantId)
     return variant ? `${recipeName(variant.recipeId)} · ${variant.name}` : i18n.t('fallback.recipe')

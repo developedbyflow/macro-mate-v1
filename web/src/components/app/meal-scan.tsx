@@ -9,7 +9,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { useFoodsById } from '@/hooks/use-data'
 import { useDesktop } from '@/hooks/use-desktop'
 import { errorText } from '@/lib/errors'
-import { foodName } from '@/lib/food-name'
+import { foodLabel } from '@/lib/food-state'
 import { num } from '@/lib/format'
 import { mealLabel } from '@/lib/meals'
 import { forGrams, scale, sum, zero, type Nutrients } from '@/lib/nutrition'
@@ -94,7 +94,7 @@ export function MealScan({ open, onOpenChange, meals, defaultMeal, onAdd }: Prop
   }
 
   function nameOf(line: ScanLine) {
-    return line.kind === 'estimated' ? line.name : (foodName(foods.get(line.foodId)) ?? t('fallback.deletedFood'))
+    return line.kind === 'estimated' ? line.name : (foodLabel(foods.get(line.foodId)) ?? t('fallback.deletedFood'))
   }
 
   function update(key: string, grams: number) {
@@ -167,7 +167,7 @@ export function MealScan({ open, onOpenChange, meals, defaultMeal, onAdd }: Prop
                         <li key={line.key} className="flex items-center gap-2 px-3 py-2.5">
                           <div className="min-w-0 flex-1 space-y-0.5">
                             <div className="flex items-center gap-1.5 text-sm font-medium">
-                              <span className="truncate">{name}</span>
+                              <span className="line-clamp-2">{name}</span>
                               {line.kind === 'estimated' && <EstimatedBadge />}
                             </div>
                             {line.kind === 'food' && Math.abs(line.served - line.grams) > line.served * 0.15 && (

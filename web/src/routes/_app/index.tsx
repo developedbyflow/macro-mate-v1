@@ -353,7 +353,7 @@ function TodayPage() {
                       </button>
                       <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setEditing(entry)}>
                         <div className="flex items-center gap-1.5 text-sm font-medium">
-                          <span className="truncate">{entryDisplayName(entry, foods)}</span>
+                          <span className="line-clamp-2">{entryDisplayName(entry, foods)}</span>
                           {entry.kind === 'food' && !entry.foodId && <EstimatedBadge />}
                         </div>
                         <div className="text-xs text-muted-foreground">
@@ -373,7 +373,7 @@ function TodayPage() {
                         className="size-7 shrink-0 rounded-full border-2 border-dashed border-muted-foreground/40 transition-colors active:bg-accent"
                       />
                       <div className="min-w-0 flex-1 opacity-70">
-                        <div className="truncate text-sm">{nameOf(item)}</div>
+                        <div className="line-clamp-2 text-sm">{nameOf(item)}</div>
                         <div className="text-xs text-muted-foreground">
                           {item.kind === 'food' ? `${Math.round(item.grams ?? 0)} g` : servings(item.servings ?? 0)}
                           {' · '}

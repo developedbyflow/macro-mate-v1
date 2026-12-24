@@ -14,6 +14,7 @@ import { GlycemicBadge, ProteinBadge, VolumeBadge } from './badges'
 import { KitchenLabel } from './kitchen-label'
 import { Photo } from './photo'
 import { foodName } from '@/lib/food-name'
+import { foodLabel } from '@/lib/food-state'
 import { locale } from '@/i18n'
 
 type NutrientKey = 'kcal' | 'proteinG' | 'carbsG' | 'fatG' | 'fiberG' | 'sodiumMg'
@@ -148,7 +149,7 @@ export function FoodTable({ foods, pantry, markKitchen }: { foods: Food[]; pantr
                     <Photo id={food.photoId} className="size-9 shrink-0 rounded-lg" fallback={<span className="text-xs font-semibold">{foodName(food).slice(0, 1)}</span>} />
                     <span className="min-w-0">
                       <span className="flex items-center gap-1.5 font-medium">
-                        <span className="truncate">{foodName(food)}</span>
+                        <span className="truncate">{foodLabel(food)}</span>
                         <KitchenLabel food={food} />
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">

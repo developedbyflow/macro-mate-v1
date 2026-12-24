@@ -21,7 +21,7 @@ import { useDesktop } from '@/hooks/use-desktop'
 import { useOwnerId } from '@/hooks/use-owner'
 import { kcal, servings } from '@/lib/format'
 import { alternativesFor, foodGrades, forGrams, scaleToKcal, variantGrades, variantTotals } from '@/lib/nutrition'
-import { foodName } from '@/lib/food-name'
+import { foodLabel } from '@/lib/food-state'
 
 export const Route = createFileRoute('/_app/recipes/$recipeId/variants/$variantId')({
   validateSearch: (search: Record<string, unknown>): { from?: string } => ({
@@ -170,7 +170,7 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
                   <li key={`${ingredient.foodId}-${index}`} className="space-y-2 p-3">
                     <div className="flex items-center gap-2">
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-medium">{foodName(food) ?? t('fallback.deletedFood')}</div>
+                        <div className="line-clamp-2 text-sm font-medium">{foodLabel(food) ?? t('fallback.deletedFood')}</div>
                         {food && <div className="text-xs text-muted-foreground tabular-nums">{kcal(forGrams(food, ingredient.grams).kcal)} kcal</div>}
                       </div>
                       {!canEdit && <span className="text-sm font-medium tabular-nums">{Math.round(ingredient.grams)} g</span>}
@@ -193,7 +193,7 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
                       unit="g"
                       size="sm"
                       className="w-full"
-                      label={t('recipes.variant.gramsOf', { food: foodName(food) ?? '' })}
+                      label={t('recipes.variant.gramsOf', { food: foodLabel(food) ?? '' })}
                     />}
                   </li>
                 )
@@ -271,7 +271,7 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
               >
                 <div className="min-w-0 flex-1">
                   <div className="font-medium">
-                    {foodName(food)} <span className="text-muted-foreground">· {grams} g</span>
+                    {foodLabel(food)} <span className="text-muted-foreground">· {grams} g</span>
                   </div>
                   <MacroLine n={forGrams(food, grams)} />
                 </div>

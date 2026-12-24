@@ -40,6 +40,7 @@ public class FoodTable extends SyncTable<Food, FoodRow> {
         e.setBarcode(row.barcode());
         e.setCountry(row.country());
         e.setCategory(row.category());
+        e.setCooked(row.cooked());
         e.setKcal(row.kcal());
         e.setProteinG(row.proteinG());
         e.setCarbsG(row.carbsG());
@@ -66,6 +67,7 @@ public class FoodTable extends SyncTable<Food, FoodRow> {
                 e.getBarcode(),
                 e.getCountry(),
                 e.getCategory(),
+                e.isCooked(),
                 e.getKcal(),
                 e.getProteinG(),
                 e.getCarbsG(),

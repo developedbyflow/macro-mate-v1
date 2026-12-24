@@ -23,6 +23,8 @@ public class Food extends SharedEntity {
     /** Two letters, like "RO": where someone bought it. Null for foods that are the same everywhere. */
     private String country;
     private String category;
+    /** The values are for the cooked food. Only for meat, fish, grains and legumes; the app shows the others without a state. */
+    private boolean cooked;
     private double kcal;
     private double proteinG;
     private double carbsG;

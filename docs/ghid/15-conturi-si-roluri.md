@@ -253,7 +253,7 @@ Tabul arată ce alimente adaugă utilizatorii în bucătăriile lor, ca să ști
 1. Ia toate alimentele din bucătării, fără bucătăriile conturilor de probă.
 2. Le grupează: după **codul de bare**, dacă au; altfel după **nume**, scris cu litere mici și fără diacritice. „Brânză de vaci” și „branza de vaci” ajung în același grup.
 3. Pentru fiecare grup numără **în câte bucătării** apare.
-4. Pune semnul **„deja în bază”** dacă un aliment din baza generală are același cod de bare sau același nume.
+4. Pune semnul **„deja în bază”** dacă un aliment din baza generală are același cod de bare sau același nume și aceeași stare (negătit sau gătit).
 5. Ordinea: întâi cele care nu sunt în bază, apoi după numărul de bucătării. Trimite cel mult 100 de rânduri.
 
 **Utilizatorii nu trimit nimic.** Ei doar își folosesc alimentele, iar adminul decide din numărul de bucătării. Nimic nu intră singur în baza generală, ca ea să aibă doar valori verificate.

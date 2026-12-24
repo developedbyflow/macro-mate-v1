@@ -4,7 +4,7 @@ import type { Food } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { countryName } from '@/lib/countries'
 import type { FoodDraft } from '@/lib/food-draft'
-import { foodName } from '@/lib/food-name'
+import { foodLabel } from '@/lib/food-state'
 import { kcal, num } from '@/lib/format'
 import { similarFoods } from '@/lib/similar-foods'
 import { KitchenLabel } from './kitchen-label'
@@ -32,7 +32,7 @@ export function ExistingFoods({ draft, foods, onChoose }: Props) {
           <li key={food.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
             <div className="min-w-0 flex-1 basis-40">
               <div className="font-medium">
-                {foodName(food)}
+                {foodLabel(food)}
                 {food.brand && <span className="text-muted-foreground"> · {food.brand}</span>} <KitchenLabel food={food} />
               </div>
               <div className="text-xs text-muted-foreground tabular-nums">

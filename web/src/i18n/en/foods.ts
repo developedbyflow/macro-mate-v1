@@ -74,6 +74,10 @@ export const foods = {
     other: 'No, it’s different',
     barcodeSaved: 'The barcode was saved to {{name}}. Next time a scan finds it.',
   },
+  state: {
+    uncooked: 'uncooked',
+    cooked: 'cooked',
+  },
   toBase: {
     action: 'Add to the shared base',
     already: 'This food is in the shared base too.',
@@ -137,6 +141,8 @@ export const foods = {
     countryGuessed: 'Filled in from your phone’s time zone. Change it if you bought it somewhere else.',
     choose: 'Choose…',
     valuesPer100: 'Values per 100 g',
+    state: 'The values are for the product',
+    stateHint: 'Choose “cooked” for canned or ready-made food.',
     barcode: 'Barcode {{code}}',
     thinking: 'Thinking…',
     aiFill: 'Fill with AI',

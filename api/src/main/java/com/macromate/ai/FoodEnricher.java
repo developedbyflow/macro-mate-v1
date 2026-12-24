@@ -27,7 +27,7 @@ class FoodEnricher {
     private record Answer(
             String name, String nameEn,
             Double kcal, Double proteinG, Double carbsG, Double fatG, Double fiberG, Double sodiumMg,
-            List<String> fromLabel, String category, String glycemicGrade, String reason, String reasonEn) {}
+            List<String> fromLabel, String category, Boolean cooked, String glycemicGrade, String reason, String reasonEn) {}
 
     FoodEnrichResponse enrich(UUID userId, FoodEnrichRequest food) {
         var label = food.labelImageDataUrl();
@@ -54,6 +54,7 @@ class FoodEnricher {
                 values.pick("sodiumMg", given.sodiumMg(), answer.sodiumMg(), 40_000),
                 values.estimated(),
                 FoodCategories.isValid(answer.category()) ? answer.category() : "",
+                Objects.requireNonNullElse(food.cooked(), Boolean.TRUE.equals(answer.cooked())),
                 GRADES.contains(grade) ? grade : "B",
                 trimmed(answer.reason()),
                 trimmed(answer.reasonEn()));
@@ -65,6 +66,7 @@ class FoodEnricher {
                 Romanian name: %s
                 English name: %s
                 Brand: %s
+                State: %s
                 Known values per 100 g (null = missing):
                 kcal=%s, proteinG=%s, carbsG=%s, fatG=%s, fiberG=%s, sodiumMg=%s
                 %s
@@ -72,6 +74,7 @@ class FoodEnricher {
                 StringUtils.hasText(food.name()) ? food.name().strip() : "(unknown)",
                 StringUtils.hasText(food.nameEn()) ? food.nameEn().strip() : "(unknown)",
                 Objects.requireNonNullElse(food.brand(), "(unknown)"),
+                food.cooked() == null ? "(unknown)" : food.cooked() ? "cooked" : "raw or dry",
                 number(v.kcal()), number(v.proteinG()), number(v.carbsG()), number(v.fatG()), number(v.fiberG()), number(v.sodiumMg()),
                 food.labelImageDataUrl() == null ? "No label photo." : "The nutrition label photo is attached.");
     }

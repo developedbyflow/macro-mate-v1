@@ -7,4 +7,4 @@ record FoodEnrichResponse(
         String name, String nameEn,
         double kcal, double proteinG, double carbsG, double fatG, double fiberG, double sodiumMg,
         List<String> estimatedFields,
-        String category, String glycemicGrade, String reason, String reasonEn) {}
+        String category, boolean cooked, String glycemicGrade, String reason, String reasonEn) {}

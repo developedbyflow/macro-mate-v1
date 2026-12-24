@@ -15,7 +15,7 @@ import { servings } from '@/lib/format'
 import { variantGrades, variantTotals } from '@/lib/nutrition'
 import { inProfile, toggleInProfile } from '@/lib/profile'
 import { cn } from '@/lib/utils'
-import { foodName } from '@/lib/food-name'
+import { foodLabel } from '@/lib/food-state'
 
 export const Route = createFileRoute('/_app/recipes/$recipeId/')({
   component: RecipePage,
@@ -128,7 +128,7 @@ function RecipePage() {
             <ul className="flex flex-wrap gap-1.5">
               {recipe.ingredientFoodIds.map((id) => (
                 <li key={id} className="rounded-full bg-muted px-3 py-1 text-sm">
-                  {foodName(foods.get(id)) ?? t('fallback.deletedFood')}
+                  {foodLabel(foods.get(id)) ?? t('fallback.deletedFood')}
                 </li>
               ))}
               {recipe.ingredientFoodIds.length === 0 && <li className="text-sm text-muted-foreground">{t('recipes.detail.noIngredients')}</li>}

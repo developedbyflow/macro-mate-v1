@@ -22,6 +22,7 @@ import { MacroLine } from './nutrients'
 import { NumberStepper } from './number-stepper'
 import { Scanner } from './scanner'
 import { foodName, foodSearchText } from '@/lib/food-name'
+import { foodLabel, foodState } from '@/lib/food-state'
 
 export type PickedItem =
   | { kind: 'food'; food: Food; grams: number }
@@ -242,6 +243,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
                             <KitchenLabel food={food} />
                           </div>
                           <div className="text-xs text-muted-foreground">
+                            {foodState(food) && `${foodState(food)} · `}
                             {Math.round(food.kcal)} kcal / 100 g · {categoryLabel(food.category)}
                           </div>
                         </div>
@@ -270,7 +272,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
 function pickedTitle(picked: PickedItem) {
   switch (picked.kind) {
     case 'food':
-      return foodName(picked.food)
+      return foodLabel(picked.food)
     case 'variant':
       return picked.recipe.name
     case 'meal':

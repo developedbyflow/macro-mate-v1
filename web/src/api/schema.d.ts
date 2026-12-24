@@ -853,6 +853,7 @@ export interface components {
             name: string | null;
             nameEn: string | null;
             brand: string | null;
+            cooked: boolean | null;
             values: components["schemas"]["NutritionValues"];
             labelImageDataUrl: string | null;
         };
@@ -887,6 +888,7 @@ export interface components {
             sodiumMg: number;
             estimatedFields: string[];
             category: string;
+            cooked: boolean;
             glycemicGrade: string;
             reason: string;
             reasonEn: string;
@@ -920,6 +922,7 @@ export interface components {
             barcode: string | null;
             country: string | null;
             category: string;
+            cooked: boolean;
             /** Format: double */
             kcal: number;
             /** Format: double */
@@ -1272,6 +1275,7 @@ export interface components {
             brand: string | null;
             barcode: string | null;
             category: string;
+            cooked: boolean;
             /** Format: int32 */
             kitchens: number;
             inBase: boolean;

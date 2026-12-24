@@ -27,7 +27,7 @@ export function MealItems({ items, onChange }: { items: MealItem[]; onChange?: (
           <li key={item.id} className="space-y-2 px-3 py-2.5">
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-medium">{entryName(item, foods, variants, recipeName)}</div>
+                <div className="line-clamp-2 text-sm font-medium">{entryName(item, foods, variants, recipeName)}</div>
                 <MacroLine n={mealItemNutrients(item, foods, variants)} />
               </div>
               {onChange ? (

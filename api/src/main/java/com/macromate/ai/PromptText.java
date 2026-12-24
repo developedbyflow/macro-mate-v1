@@ -27,7 +27,8 @@ final class PromptText {
     }
 
     static String name(Food food) {
-        return food.getBrand() == null ? food.getName() : food.getName() + " (" + food.getBrand() + ")";
+        var name = food.getBrand() == null ? food.getName() : food.getName() + " (" + food.getBrand() + ")";
+        return food.isCooked() ? name + " [cooked]" : name;
     }
 
     static String trimmed(String text) {

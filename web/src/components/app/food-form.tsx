@@ -20,6 +20,7 @@ import { NativeSelect } from './native-select'
 import { PhotoInput } from './photo'
 import { currentLanguage, languages, locale, type Language } from '@/i18n'
 import { foodReason, nameFields } from '@/lib/food-name'
+import { hasState } from '@/lib/food-state'
 
 type Props = {
   initial: FoodDraft
@@ -132,6 +133,16 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
             </Button>
           </div>
           {aiHint && <p className="text-xs text-muted-foreground">{aiHint}</p>}
+          {hasState(draft.category) && (
+            <div className="space-y-1.5">
+              <Label htmlFor="state">{t('foods.form.state')}</Label>
+              <NativeSelect id="state" value={draft.cooked ? 'cooked' : 'uncooked'} onChange={(e) => set('cooked', e.target.value === 'cooked')}>
+                <option value="uncooked">{t('foods.state.uncooked')}</option>
+                <option value="cooked">{t('foods.state.cooked')}</option>
+              </NativeSelect>
+              <p className="text-xs text-muted-foreground">{t('foods.form.stateHint')}</p>
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3">
             {nutrientFields.map((field) => (
               <label key={field.key} className="space-y-1.5">

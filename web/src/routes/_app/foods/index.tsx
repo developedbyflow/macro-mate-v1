@@ -18,6 +18,7 @@ import { foodGrades, isExcluded } from '@/lib/nutrition'
 import { search } from '@/lib/search'
 import { cn } from '@/lib/utils'
 import { foodName, foodSearchText } from '@/lib/food-name'
+import { foodState } from '@/lib/food-state'
 
 export const Route = createFileRoute('/_app/foods/')({
   component: FoodsPage,
@@ -129,6 +130,7 @@ function FoodsPage() {
                       <KitchenLabel food={food} />
                     </div>
                     <div className="truncate text-xs text-muted-foreground tabular-nums">
+                      {foodState(food) && `${foodState(food)} · `}
                       {kcal(food.kcal)} kcal · {t('nutrients.proteinShort')} {num(food.proteinG)} · {t('nutrients.carbsShort')} {num(food.carbsG)} · {t('nutrients.fatShort')} {num(food.fatG)} · {categoryLabel(food.category)}
                     </div>
                   </div>

@@ -14,7 +14,7 @@ import { baseFoods, minKitchens, needsAnswer } from '@/lib/base-foods'
 import { categoryLabel } from '@/lib/categories'
 import { longDate } from '@/lib/dates'
 import { errorText } from '@/lib/errors'
-import { foodName } from '@/lib/food-name'
+import { foodLabel, foodState } from '@/lib/food-state'
 import { similarFoods } from '@/lib/similar-foods'
 import { currentLanguage } from '@/i18n'
 
@@ -71,7 +71,7 @@ function Loading({ error }: { error: unknown }) {
 }
 
 function demandName(row: FoodDemand) {
-  return currentLanguage() === 'en' && row.nameEn ? row.nameEn : row.name
+  return [currentLanguage() === 'en' && row.nameEn ? row.nameEn : row.name, foodState(row)].filter(Boolean).join(' · ')
 }
 
 function DemandTab() {
@@ -82,7 +82,7 @@ function DemandTab() {
   const all = demand.data ?? []
   const rows = showAll ? all : all.filter(needsAnswer)
   const base = baseFoods(foods)
-  const similarTo = (row: FoodDemand) => (row.inBase ? [] : similarFoods(row, base)).map((food) => [foodName(food), food.brand].filter(Boolean).join(' '))
+  const similarTo = (row: FoodDemand) => (row.inBase ? [] : similarFoods(row, base)).map((food) => [foodLabel(food), food.brand].filter(Boolean).join(' '))
 
   return (
     <section className="space-y-3 pt-2">

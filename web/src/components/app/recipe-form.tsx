@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 import { ItemPicker } from './item-picker'
 import { NumberStepper } from './number-stepper'
 import { PhotoInput } from './photo'
-import { foodName } from '@/lib/food-name'
+import { foodLabel } from '@/lib/food-state'
 
 export function RecipeForm({ initial, submitLabel, onSubmit }: { initial: RecipeDraft; submitLabel: string; onSubmit: (draft: RecipeDraft) => Promise<void> }) {
   const { t } = useTranslation()
@@ -79,7 +79,7 @@ export function RecipeForm({ initial, submitLabel, onSubmit }: { initial: Recipe
           <ul className="divide-y rounded-xl border bg-card">
             {draft.ingredientFoodIds.map((id) => (
               <li key={id} className="flex items-center gap-2 py-1 pr-1 pl-4">
-                <span className="flex-1 truncate text-sm">{foodName(foods.get(id)) ?? t('fallback.deletedFood')}</span>
+                <span className="line-clamp-2 flex-1 text-sm">{foodLabel(foods.get(id)) ?? t('fallback.deletedFood')}</span>
                 <Button
                   type="button"
                   variant="ghost"

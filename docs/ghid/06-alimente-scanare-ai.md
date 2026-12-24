@@ -52,6 +52,17 @@ Valorile de pe etichetă țin de țara în care se vinde produsul. Câmpul **„
 
 Lista țărilor și ghicitul sunt în `web/src/lib/countries.ts`. Serverul primește doar coduri din standardul ISO (`FoodTable.java`); pentru altceva răspunde `invalid-country`.
 
+## Negătit sau gătit
+
+100 g de orez negătit au 365 kcal, iar 100 g de orez fiert cam 130. Câmpul **„Valorile sunt pentru produsul”** spune la care din ele se referă cifrele, ca să știi ce cântărești.
+
+- Apare doar la carne albă, carne roșie, pește și fructe de mare, cereale și paste, leguminoase. La restul (fructe, legume, lactate…) nu apare, ca să nu ai ce alege degeaba.
+- **„negătit”** e ales de la început. Alegi **„gătit”** la conserve sau mâncare gata făcută, de exemplu năut la conservă.
+- Aplicația arată singură starea, tradusă: „Orez alb · negătit” în rețete, planuri, cumpărături și „Azi”, sau în fața valorilor, în listele de pe telefon. Nu o scrii în nume.
+- „Orez” gătit și „Orez” negătit sunt două alimente diferite, și la „deja în baza generală”.
+
+Pe server e `foods.cooked` (adevărat sau fals). Categoriile la care contează și textul sunt în `web/src/lib/food-state.ts`.
+
 ## „Există deja?”
 
 Scanarea recunoaște un produs doar dacă alimentul are codul de bare salvat. Dacă nu îl are, același iaurt s-ar adăuga a doua oară. De aceea formularul compară ce scrii cu alimentele pe care le ai deja și arată cel mult trei care seamănă:
@@ -176,7 +187,7 @@ sequenceDiagram
 ```
 
 1. Telefonul micșorează poza la 1280 px și o trimite ca text, ca la etichetă.
-2. API-ul trimite la DeepSeek poza și lista alimentelor din baza generală și din bucătăria ta: număr, nume în română, nume în engleză, categorie, valori la 100 g.
+2. API-ul trimite la DeepSeek poza și lista alimentelor din baza generală și din bucătăria ta: număr, nume în română, nume în engleză, categorie, valori la 100 g. Alimentele gătite au semnul `[cooked]`.
 3. DeepSeek întoarce, pentru fiecare lucru din farfurie:
    - dacă e în listă: numărul lui și gramele;
    - dacă nu e: numele, gramele și valorile estimate pentru porția aceea, nu la 100 g;
@@ -186,7 +197,7 @@ sequenceDiagram
 
 ### Gramele în starea din bază
 
-Valorile din bază sunt pentru alimentul cum îl cumperi: orezul, pastele, ovăzul și lintea sunt **uscate**, carnea și peștele sunt **crude**. În farfurie le vezi gătite. Orezul fiert cântărește cam de 2,5–3 ori cât cel uscat, iar carnea gătită cu 25–30% mai puțin decât cea crudă.
+Valorile din bază sunt pentru alimentul cum îl cumperi: orezul, pastele, ovăzul și lintea sunt **uscate**, carnea și peștele sunt **crude**, în afară de cele marcate „gătit”. În farfurie le vezi gătite. Orezul fiert cântărește cam de 2,5–3 ori cât cel uscat, iar carnea gătită cu 25–30% mai puțin decât cea crudă.
 
 Așa că DeepSeek întoarce două numere:
 - `grams`: cantitatea în starea din bază, din care se calculează valorile;
