@@ -19,6 +19,8 @@ public class Food extends SharedEntity {
     private String name;
     private String nameEn;
     private String brand;
+    /** What is in it, in the words of whoever added it. */
+    private String description;
     private String barcode;
     /** Two letters, like "RO": where someone bought it. Null for foods that are the same everywhere. */
     private String country;

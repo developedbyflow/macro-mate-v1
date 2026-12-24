@@ -8,6 +8,7 @@ import type { Food } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { useAiStatus } from '@/hooks/use-ai-status'
 import { draftCountry, draftValues, enrichDraft, isSameEverywhere, nutrientFields, type FoodDraft, type NutrientKey } from '@/lib/food-draft'
 import { categoryCodes, categoryLabel } from '@/lib/categories'
@@ -103,6 +104,11 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
                 ))}
               </NativeSelect>
             </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="description">{t('foods.form.description')}</Label>
+            <Textarea id="description" value={draft.description} onChange={(e) => set('description', e.target.value)} placeholder={t('foods.form.descriptionPlaceholder')} maxLength={500} />
+            <p className="text-xs text-muted-foreground">{t('foods.form.descriptionHint')}</p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="country">{t('foods.form.country')}</Label>

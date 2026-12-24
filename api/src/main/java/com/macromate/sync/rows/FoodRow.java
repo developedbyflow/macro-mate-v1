@@ -14,6 +14,7 @@ public record FoodRow(
         String name,
         @Nullable String nameEn,
         @Nullable String brand,
+        @Nullable String description,
         @Nullable String barcode,
         @Nullable String country,
         String category,

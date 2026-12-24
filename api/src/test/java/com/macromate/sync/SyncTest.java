@@ -66,6 +66,19 @@ class SyncTest extends ApiTest {
     }
 
     @Test
+    void aFoodKeepsItsDescription() {
+        var ana = newUser("Ana");
+        var shaorma = UUID.randomUUID();
+        var wrong = UUID.randomUUID();
+        var rejected = ana.push(
+                upsert("foods", shaorma, Map.of("name", "Shaorma", "description", "pui, cartofi", "category", "ready_meals", "kcal", 215)),
+                upsert("foods", wrong, Map.of("name", "Pizza", "description", "a".repeat(501), "category", "ready_meals", "kcal", 260)));
+
+        assertThat(rejected).isEqualTo(Map.of(wrong, "description-too-long"));
+        assertThat(find(ana.pull(0).get("foods"), shaorma).get("description").asString()).isEqualTo("pui, cartofi");
+    }
+
+    @Test
     void aFoodKeepsTheCountryItWasBoughtIn() {
         var ana = newUser("Ana");
         var olympus = UUID.randomUUID();

@@ -853,6 +853,7 @@ export interface components {
             name: string | null;
             nameEn: string | null;
             brand: string | null;
+            description: string | null;
             cooked: boolean | null;
             values: components["schemas"]["NutritionValues"];
             labelImageDataUrl: string | null;
@@ -919,6 +920,7 @@ export interface components {
             name: string;
             nameEn: string | null;
             brand: string | null;
+            description: string | null;
             barcode: string | null;
             country: string | null;
             category: string;

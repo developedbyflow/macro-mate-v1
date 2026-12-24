@@ -113,6 +113,16 @@ class AiTest extends ApiTest {
     }
 
     @Test
+    void estimatesFromTheDescription() {
+        var ana = newUser("Ana");
+        deepSeek.answers("{\"category\": \"ready_meals\"}");
+        ana.post("/api/ai/foods/enrich", Map.of("name", "Shaorma", "description", " pui, cartofi, fără sos "));
+        assertThat(deepSeek.lastText()).contains("Description: pui, cartofi, fără sos\n");
+        enrich(ana, "Shaorma", Map.of(), null);
+        assertThat(deepSeek.lastText()).contains("Description: (unknown)\n");
+    }
+
+    @Test
     void translatesOnlyTheMissingName() {
         var ana = newUser("Ana");
         deepSeek.answers("{\"name\": \" Iaurt grecesc \"}");

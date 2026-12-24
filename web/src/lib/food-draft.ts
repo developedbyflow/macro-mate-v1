@@ -34,6 +34,7 @@ export type FoodDraft = {
   name: string
   nameEn: string
   brand: string
+  description: string
   barcode: string
   /** Null until someone chooses. Until then a food with a name gets the country the phone is in. */
   country: string | null
@@ -55,6 +56,7 @@ export function emptyDraft(): FoodDraft {
     name: '',
     nameEn: '',
     brand: '',
+    description: '',
     barcode: '',
     country: null,
     category: '',
@@ -75,6 +77,7 @@ export function draftFromFood(food: Food): FoodDraft {
     name: food.name,
     nameEn: food.nameEn ?? '',
     brand: food.brand ?? '',
+    description: food.description ?? '',
     barcode: food.barcode ?? '',
     country: food.country ?? '',
     category: food.category,
@@ -113,6 +116,7 @@ export async function enrichDraft(draft: FoodDraft, labelImageDataUrl?: string):
     name: draft.name.trim() || null,
     nameEn: draft.nameEn.trim() || null,
     brand: draft.brand.trim() || null,
+    description: draft.description.trim() || null,
     cooked: hasState(draft.category) ? draft.cooked : null,
     values,
     labelImageDataUrl: labelImageDataUrl ?? null,
@@ -153,6 +157,7 @@ export function foodFromDraft(draft: FoodDraft) {
     name: formatFoodName(draft.name.trim() || draft.nameEn),
     nameEn: formatFoodName(draft.nameEn) || null,
     brand: draft.brand.trim() || null,
+    description: draft.description.trim() || null,
     barcode: draft.barcode.trim() || null,
     country: draftCountry(draft) || null,
     category: draft.category,

@@ -93,6 +93,7 @@ function FoodPage() {
       <main className="mx-auto max-w-2xl space-y-4 px-4 pt-4 pb-8 lg:mx-0 lg:grid lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0 lg:px-8">
         <div className="space-y-4">
           {food.photoId && <Photo id={food.photoId} className="aspect-[4/3] w-full rounded-2xl" />}
+          {food.description && <p className="rounded-2xl border bg-card p-4 text-sm whitespace-pre-line">{food.description}</p>}
 
           <section className="space-y-3 rounded-2xl border bg-card p-4">
             <div className="flex flex-wrap items-center gap-4 text-sm">

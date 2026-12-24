@@ -66,6 +66,7 @@ class FoodEnricher {
                 Romanian name: %s
                 English name: %s
                 Brand: %s
+                Description: %s
                 State: %s
                 Known values per 100 g (null = missing):
                 kcal=%s, proteinG=%s, carbsG=%s, fatG=%s, fiberG=%s, sodiumMg=%s
@@ -74,6 +75,7 @@ class FoodEnricher {
                 StringUtils.hasText(food.name()) ? food.name().strip() : "(unknown)",
                 StringUtils.hasText(food.nameEn()) ? food.nameEn().strip() : "(unknown)",
                 Objects.requireNonNullElse(food.brand(), "(unknown)"),
+                StringUtils.hasText(food.description()) ? food.description().strip() : "(unknown)",
                 food.cooked() == null ? "(unknown)" : food.cooked() ? "cooked" : "raw or dry",
                 number(v.kcal()), number(v.proteinG()), number(v.carbsG()), number(v.fatG()), number(v.fiberG()), number(v.sodiumMg()),
                 food.labelImageDataUrl() == null ? "No label photo." : "The nutrition label photo is attached.");

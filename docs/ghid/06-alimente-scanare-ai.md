@@ -57,11 +57,20 @@ Valorile de pe etichetă țin de țara în care se vinde produsul. Câmpul **„
 
 Lista țărilor și ghicitul sunt în `web/src/lib/countries.ts`. Serverul primește doar coduri din standardul ISO (`FoodTable.java`); pentru altceva răspunde `invalid-country`.
 
+## Descrierea
+
+Câmpul **„Descriere”** spune ce conține alimentul. E opțional și e la toate alimentele, dar ajută cel mai mult la mâncarea gata făcută: „pui, cartofi, varză, sos de usturoi”.
+
+- **Pentru oameni**: apare pe pagina alimentului, așa cum ai scris-o. Nu se traduce.
+- **Pentru AI**: „Completează cu AI” estimează valorile și din ce scrie aici. O shaorma „fără sos” iese cu mai puține calorii decât una „cu maioneză”.
+- O scrii **înainte** de „Completează cu AI”: AI-ul completează doar valorile goale. Dacă o schimbi după, golești valorile și apeși din nou.
+- Încap 500 de caractere. Pe server e `foods.description`.
+
 ## Mâncare gata făcută
 
 O shaorma cumpărată e, teoretic, o rețetă, dar nu știi ce și cât au pus în ea. Categoria **„mâncare gata făcută”** e pentru astfel de feluri: shaorma, pizza, o ciorbă la pachet. O adaugi ca pe orice aliment, cu valorile la 100 g, și apoi notezi doar câte grame ai mâncat.
 
-- Valorile sunt o estimare, dacă localul nu le scrie: fiecare face altfel shaorma. La „Marcă” poți scrie localul.
+- Valorile sunt o estimare, dacă localul nu le scrie: fiecare face altfel shaorma. La „Marcă” poți scrie localul, iar la „Descriere” ce conține.
 - La „Greutatea unei bucăți” poți pune cât are o porție, de exemplu 400 g. Atunci o adaugi și cu bucata.
 - Nu apare „negătit / gătit”, pentru că e mereu gata de mâncat.
 - „Generează” din Rețete nu o folosește ca ingredient.
@@ -117,12 +126,12 @@ DeepSeek primește ce se știe deja și întoarce JSON. Cererea pleacă din tele
 
 ```
 POST /api/ai/foods/enrich
-{ "name": "Iaurt grecesc", "nameEn": null, "brand": "Olympus", "values": { "kcal": 73, "proteinG": 10, "carbsG": null, ... }, "labelImageDataUrl": null }
+{ "name": "Iaurt grecesc", "nameEn": null, "brand": "Olympus", "description": null, "values": { "kcal": 73, "proteinG": 10, "carbsG": null, ... }, "labelImageDataUrl": null }
 ```
 
 Instrucțiunile pentru AI sunt în `ai/AiPrompts.java`, la `FOOD_ENRICH`. Pe scurt, îi cer:
 1. să citească valorile de pe etichetă, dacă e o poză;
-2. să completeze valorile lipsă;
+2. să completeze valorile lipsă, ținând cont de descriere, dacă e scrisă;
 3. să aleagă o categorie din lista fixă;
 4. să dea nota glicemică A, B sau C, după încărcătura glicemică a unei porții obișnuite (criteriile sunt în specificație);
 5. să scrie motivul notei glicemice într-o propoziție, în română (`reason`) și în engleză (`reasonEn`);

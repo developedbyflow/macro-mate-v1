@@ -29,6 +29,7 @@ public class FoodTable extends SyncTable<Food, FoodRow> {
         if (row.unitWeightG() != null && !inRange(row.unitWeightG(), 0.1, 5000)) return "invalid-unit-weight";
         if (row.glycemicGrade() != null && !GRADES.contains(row.glycemicGrade())) return "invalid-glycemic-grade";
         if (row.country() != null && !COUNTRIES.contains(row.country())) return "invalid-country";
+        if (row.description() != null && row.description().length() > 500) return "description-too-long";
         return null;
     }
 
@@ -37,6 +38,7 @@ public class FoodTable extends SyncTable<Food, FoodRow> {
         e.setName(row.name());
         e.setNameEn(row.nameEn());
         e.setBrand(row.brand());
+        e.setDescription(row.description());
         e.setBarcode(row.barcode());
         e.setCountry(row.country());
         e.setCategory(row.category());
@@ -64,6 +66,7 @@ public class FoodTable extends SyncTable<Food, FoodRow> {
                 e.getName(),
                 e.getNameEn(),
                 e.getBrand(),
+                e.getDescription(),
                 e.getBarcode(),
                 e.getCountry(),
                 e.getCategory(),
