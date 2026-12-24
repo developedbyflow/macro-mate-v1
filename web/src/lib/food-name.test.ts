@@ -35,7 +35,13 @@ describe('foodName', () => {
 describe('formatFoodName', () => {
   it('has a capital only at the start', () => {
     expect(formatFoodName('IAURT Grecesc 2%')).toBe('Iaurt grecesc 2%')
-    expect(formatFoodName('șuncă DE pui')).toBe('Șuncă de pui')
+    expect(formatFoodName('sunca DE pui')).toBe('Sunca de pui')
+  })
+
+  it('has no diacritics', () => {
+    expect(formatFoodName('Șuncă în mațe, brânză și țelină')).toBe('Sunca in mate, branza si telina')
+    expect(formatFoodName('Şuncă ţărănească')).toBe('Sunca taraneasca')
+    expect(formatFoodName('Jalapeño')).toBe('Jalapeno')
   })
 
   it('drops extra spaces', () => {

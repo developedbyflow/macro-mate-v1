@@ -44,7 +44,7 @@ Produsele românești lipsesc des. Atunci formularul se deschide doar cu codul c
 
 ## Cum se scriu numele și cifrele
 
-- **Numele** are doar prima literă mare: „IAURT Grecesc” devine „Iaurt grecesc” când ieși din câmp. Regula se aplică și numelor venite din Open Food Facts sau de la AI, ca toate alimentele să arate la fel. Marca rămâne cum o scrii. Regula e `formatFoodName`, din `web/src/lib/food-name.ts`.
+- **Numele** are doar prima literă mare și nu are diacritice: „BRÂNZĂ de Vaci” devine „Branza de vaci” când ieși din câmp. Nu trebuie să te gândești cum îl scrii. Regula se aplică și numelor venite din Open Food Facts sau de la AI, ca toate alimentele să arate la fel. Marca rămâne cum o scrii. Regula e `formatFoodName`, din `web/src/lib/food-name.ts`.
 - **Cifrele** au virgulă, ca în restul aplicației: dacă scrii punct, devine virgulă pe loc. Literele nu intră. În engleză e invers: virgula devine punct. La fel merg toate câmpurile cu zecimale, și la grame, și în Profil (`decimalText`, din `web/src/lib/decimal.ts`).
 
 ## Țara
