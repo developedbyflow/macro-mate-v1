@@ -2,9 +2,9 @@ import i18n, { currentLanguage } from '@/i18n'
 import type {
   AdminUser,
   AiStatus,
+  Food,
   FoodDemand,
   OpenReport,
-  PromotedFood,
   BarcodeProduct,
   FoodEnrichRequest,
   FoodEnrichResponse,
@@ -91,7 +91,7 @@ export const api = {
   adminUsers: () => request<AdminUser[]>('GET', '/api/admin/users'),
   setAdmin: (userId: string, admin: boolean) => request<AdminUser>('PUT', `/api/admin/users/${userId}/role`, { admin }),
   foodDemand: () => request<FoodDemand[]>('GET', '/api/admin/food-demand'),
-  promoteFood: (foodId: string) => request<PromotedFood>('POST', `/api/admin/food-demand/${foodId}/promote`),
+  wantedFood: (foodId: string) => request<Food>('GET', `/api/admin/food-demand/${foodId}`),
   openReports: () => request<OpenReport[]>('GET', '/api/admin/reports'),
   resolveReport: (reportId: string) => request<void>('POST', `/api/admin/reports/${reportId}/resolve`),
 

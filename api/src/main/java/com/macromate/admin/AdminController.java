@@ -1,6 +1,6 @@
 package com.macromate.admin;
 
-import com.macromate.auth.CurrentUser;
+import com.macromate.sync.rows.FoodRow;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,6 @@ class AdminController {
     private final UserRoles users;
     private final FoodDemands demand;
     private final FoodReports reports;
-    private final CurrentUser me;
 
     @GetMapping("/users")
     List<AdminUser> users() {
@@ -39,9 +38,9 @@ class AdminController {
         return demand.list();
     }
 
-    @PostMapping("/food-demand/{foodId}/promote")
-    PromotedFood promote(@PathVariable UUID foodId) {
-        return demand.promote(foodId, me.id());
+    @GetMapping("/food-demand/{foodId}")
+    FoodRow wantedFood(@PathVariable UUID foodId) {
+        return demand.find(foodId);
     }
 
     @GetMapping("/reports")

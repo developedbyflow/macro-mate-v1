@@ -762,33 +762,6 @@
         }
       }
     },
-    "/api/admin/food-demand/{foodId}/promote" : {
-      "post" : {
-        "tags" : [ "admin-controller" ],
-        "operationId" : "promote",
-        "parameters" : [ {
-          "name" : "foodId",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PromotedFood"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/kitchen" : {
       "get" : {
         "tags" : [ "kitchen-controller" ],
@@ -969,6 +942,33 @@
                   "items" : {
                     "$ref" : "#/components/schemas/FoodDemand"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/food-demand/{foodId}" : {
+      "get" : {
+        "tags" : [ "admin-controller" ],
+        "operationId" : "wantedFood",
+        "parameters" : [ {
+          "name" : "foodId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FoodRow"
                 }
               }
             }
@@ -1637,15 +1637,6 @@
           }
         },
         "required" : [ "carbsG", "category", "estimatedFields", "fatG", "fiberG", "glycemicGrade", "kcal", "name", "nameEn", "proteinG", "reason", "reasonEn", "sodiumMg" ]
-      },
-      "PromotedFood" : {
-        "properties" : {
-          "foodId" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        },
-        "required" : [ "foodId" ]
       },
       "DayPlanRow" : {
         "properties" : {

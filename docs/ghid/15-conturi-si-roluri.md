@@ -265,7 +265,9 @@ return SPACES.matcher(letters).replaceAll(" ").strip();
 
 `Normalizer.normalize(…, NFD)` desparte fiecare literă de semnul ei: „â” devine „a” plus „^”. `ACCENTS` găsește semnele, care se șterg. `SPACES` face din mai multe spații unul singur.
 
-**„Pune în bază”** (`POST /api/admin/food-demand/{foodId}/promote`) face o **copie** a alimentului în baza generală, cu id nou și cu tine ca autor. Alimentele din bucătării rămân neatinse: cine le avea vede de acum și copia din baza generală. Dacă alimentul e deja în bază, de exemplu l-a pus alt admin între timp, nu se mai face o copie. Lista nu arată valorile, deci cele estimate rămân marcate „estimat” până deschizi alimentul și îl salvezi.
+**„Pune în bază”** deschide formularul completat cu valorile alimentului (`GET /api/admin/food-demand/{foodId}`), pe pagina `/admin/foods/{foodId}`. Valorile ghicite de AI au marcajul „estimat”. Le compari cu eticheta, corectezi ce e greșit și salvezi. Abia atunci intră în baza generală o **copie**, cu id nou și cu tine ca autor, marcată „✓ Verificat”.
+
+Alimentele din bucătării rămân neatinse: cine le avea vede de acum și copia din baza generală. Dacă alimentul a fost șters sau e deja în bază, API-ul răspunde 404. Dacă îi schimbi numele și nu are cod de bare, rămâne în listă, pentru că numele nu se mai potrivesc.
 
 ### Rapoarte
 
@@ -448,6 +450,7 @@ Cât merge contul de probă (24 de ore) e în cod: `LIFETIME` din `DemoAccounts.
 | pagina de cont nou | `web/src/routes/register.tsx` |
 | pagina din linkul de confirmare | `web/src/routes/confirm-account.tsx` |
 | pagina Administrare | `web/src/routes/_app/admin.tsx` |
+| verificarea unui aliment înainte să intre în bază | `web/src/routes/_app/admin_.foods.$foodId.tsx` |
 | butonul „Încearcă fără cont” | `web/src/routes/login.tsx` |
 | banda contului de probă | `DemoBanner` din `web/src/routes/_app.tsx` |
 | „Șterge contul” | `web/src/components/app/account-section.tsx` |

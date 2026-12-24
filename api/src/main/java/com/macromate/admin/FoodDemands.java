@@ -4,8 +4,8 @@ import static java.util.stream.Collectors.groupingBy;
 
 import com.macromate.data.Food;
 import com.macromate.data.FoodRepository;
-import com.macromate.sync.SyncWriter;
-import jakarta.persistence.EntityManager;
+import com.macromate.sync.rows.FoodRow;
+import com.macromate.sync.tables.FoodTable;
 import java.text.Collator;
 import java.text.Normalizer;
 import java.util.Collections;
@@ -17,7 +17,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.BeanUtils;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -33,8 +32,7 @@ class FoodDemands {
     private static final Pattern SPACES = Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
 
     private final FoodRepository foods;
-    private final SyncWriter writer;
-    private final EntityManager entities;
+    private final FoodTable table;
 
     List<FoodDemand> list() {
         var base = baseByKey();
@@ -49,27 +47,13 @@ class FoodDemands {
                 .toList();
     }
 
-    /** Copies the food; the kitchen keeps its own. If another admin was faster, answers with theirs. */
-    PromotedFood promote(UUID foodId, UUID adminId) {
-        return writer.write(stamp -> {
-            var source = foods.findById(foodId)
-                    .filter(food -> food.getKitchenId() != null && food.getDeletedAt() == null)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-            var existing = baseByKey().get(key(source));
-            if (existing != null) {
-                return new PromotedFood(existing);
-            }
-            var food = new Food();
-            BeanUtils.copyProperties(source, food);
-            food.setId(UUID.randomUUID());
-            food.setKitchenId(null);
-            food.setCreatedBy(adminId);
-            food.setCreatedAt(stamp.now());
-            food.setUpdatedAt(stamp.now());
-            food.setVersion(stamp.version());
-            entities.persist(food);
-            return new PromotedFood(food.getId());
-        });
+    /** A kitchen's food with all its values, for the admin to check before adding it to the base. */
+    FoodRow find(UUID foodId) {
+        return foods.findById(foodId)
+                .filter(food -> food.getKitchenId() != null && food.getDeletedAt() == null)
+                .filter(food -> !baseByKey().containsKey(key(food)))
+                .map(table::toRow)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     private static FoodDemand describe(List<Food> same, boolean inBase) {

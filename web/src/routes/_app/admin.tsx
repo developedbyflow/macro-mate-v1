@@ -7,7 +7,6 @@ import type { FoodDemand } from '@/api/types'
 import { PageHeader } from '@/components/app/page-header'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { syncNow } from '@/db/sync'
 import { useMe } from '@/hooks/use-data'
 import { useOnline } from '@/hooks/use-online'
 import { categoryLabel } from '@/lib/categories'
@@ -73,17 +72,7 @@ function demandName(row: FoodDemand) {
 
 function DemandTab() {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
   const demand = useQuery({ queryKey: ['admin', 'demand'], queryFn: api.foodDemand })
-  const promote = useMutation({
-    mutationFn: (row: FoodDemand) => api.promoteFood(row.foodId),
-    onSuccess: async (_, row) => {
-      toast.success(t('admin.demand.promoted', { name: demandName(row) }))
-      await queryClient.invalidateQueries({ queryKey: ['admin', 'demand'] })
-      void syncNow()
-    },
-    onError: (error) => toast.error(errorText(error)),
-  })
 
   return (
     <section className="space-y-3 pt-2">
@@ -109,7 +98,7 @@ function DemandTab() {
               {row.inBase ? (
                 <span className="shrink-0 text-xs text-muted-foreground">{t('admin.demand.inBase')}</span>
               ) : (
-                <Button size="sm" variant="secondary" className="shrink-0" disabled={promote.isPending} onClick={() => promote.mutate(row)}>
+                <Button size="sm" variant="secondary" className="shrink-0" render={<Link to="/admin/foods/$foodId" params={{ foodId: row.foodId }} />} nativeButton={false}>
                   {t('admin.demand.promote')}
                 </Button>
               )}

@@ -57,7 +57,7 @@ class AdminTest extends ApiTest {
             assertThat(ana.get("/api/admin/" + path).status()).isEqualTo(403);
         }
         assertThat(setAdmin(ana, idOf(ana), true)).isEqualTo(403);
-        assertThat(ana.post("/api/admin/food-demand/" + id + "/promote", null).status()).isEqualTo(403);
+        assertThat(ana.get("/api/admin/food-demand/" + id).status()).isEqualTo(403);
         assertThat(ana.post("/api/admin/reports/" + id + "/resolve", null).status()).isEqualTo(403);
     }
 
@@ -132,15 +132,15 @@ class AdminTest extends ApiTest {
             assertThat(row.get("inBase").asBoolean()).isFalse();
         });
 
-        var promoted = admin.post("/api/admin/food-demand/" + anaFood + "/promote", null).body().get("foodId").asString();
-        var again = admin.post("/api/admin/food-demand/" + anaFood + "/promote", null).body().get("foodId").asString();
+        var toCheck = admin.get("/api/admin/food-demand/" + anaFood).body();
+        assertThat(toCheck.get("kcal").asInt()).isEqualTo(60);
+        assertThat(toCheck.at("/estimatedFields/0").asString()).as("the admin sees what is a guess").isEqualTo("fatG");
+        assertThat(baseFoods(dan, name)).as("looking adds nothing").isEmpty();
 
-        assertThat(again).as("not added twice").isEqualTo(promoted);
-        assertThat(baseFoods(dan, name)).singleElement().satisfies(food -> {
-            assertThat(food.get("id").asString()).isEqualTo(promoted);
-            assertThat(food.get("kcal").asInt()).isEqualTo(60);
-            assertThat(food.at("/estimatedFields/0").asString()).isEqualTo("fatG");
-        });
+        assertThat(admin.push(upsert("foods", UUID.randomUUID(), Map.of("name", name, "category", "dairy", "kcal", 65)))).isEmpty();
+
+        assertThat(baseFoods(dan, name)).singleElement().satisfies(food -> assertThat(food.get("kcal").asInt()).isEqualTo(65));
+        assertThat(admin.get("/api/admin/food-demand/" + anaFood).status()).as("already in the base").isEqualTo(404);
         assertThat(ana.pull(0).get("foods").valueStream().map(f -> f.get("id").asString())).as("Ana keeps hers").contains(anaFood.toString());
         assertThat(demandFor(admin, name)).singleElement().satisfies(row -> assertThat(row.get("inBase").asBoolean()).isTrue());
     }
@@ -167,7 +167,7 @@ class AdminTest extends ApiTest {
         addFood(demo, name, "");
 
         assertThat(demandFor(admin, name)).isEmpty();
-        assertThat(admin.post("/api/admin/food-demand/" + deleted + "/promote", null).status()).isEqualTo(404);
+        assertThat(admin.get("/api/admin/food-demand/" + deleted).status()).isEqualTo(404);
     }
 
     @ParameterizedTest

@@ -302,7 +302,7 @@ Adăugat apoi, tot pe 2026-10-04:
   - contul nou din pagina de login (`/register`), cu email de confirmare prin Resend (link `/confirm-account`, 2 ore), retrimiterea emailului și 403 la login până la confirmare; conturile vechi, cele din invitație și cele din `create-user` sunt confirmate direct;
   - rolul `admin` (tabelul `user_roles`), dat din pagina Administrare sau cu `set-role` pe server; pe laptop, primul cont de test e admin;
   - `foods.kitchen_id`: alimentele adăugate de utilizatori rămân în bucătăria lor; baza generală o modifică doar adminii; la plecarea din bucătărie, alimentele ei se copiază și tot ce arăta spre ele arată spre copii; AI-ul vede doar baza generală și bucătăria ta; lista de conturi din sincronizare are doar membrii bucătăriei;
-  - pagina Administrare: Cerere („Pune în bază” face o copie în baza generală), Rapoarte, Utilizatori;
+  - pagina Administrare: Cerere („Pune în bază” deschide formularul cu valorile, iar la salvare face o copie în baza generală), Rapoarte, Utilizatori;
   - „Raportează o greșeală” la alimentele din baza generală;
   - limita zilnică la AI: 20 pe utilizator, 5 pe cont de probă, 300 pe toată aplicația, fără limită pentru admini;
   - ștergerea contului din Profil;

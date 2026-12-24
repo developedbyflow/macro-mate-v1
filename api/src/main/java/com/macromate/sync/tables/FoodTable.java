@@ -53,7 +53,7 @@ public class FoodTable extends SyncTable<Food, FoodRow> {
     }
 
     @Override
-    protected FoodRow toRow(Food e) {
+    public FoodRow toRow(Food e) {
         return new FoodRow(
                 e.getId(),
                 e.getName(),

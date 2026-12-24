@@ -16,7 +16,8 @@ export const admin = {
     kitchens_other: 'în {{count}} de bucătării',
     inBase: 'deja în bază',
     promote: 'Pune în bază',
-    promoted: '{{name}} e acum în baza generală.',
+    check: 'Verifică valorile cu eticheta și corectează ce e greșit. După ce apeși „Pune în bază”, toți văd alimentul ca verificat.',
+    gone: 'Alimentul a fost șters sau e deja în bază.',
     empty: 'Utilizatorii n-au adăugat încă alimente în bucătăriile lor.',
   },
   reports: {

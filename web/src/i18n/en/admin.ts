@@ -15,7 +15,8 @@ export const admin = {
     kitchens_other: 'in {{count}} kitchens',
     inBase: 'already in the base',
     promote: 'Add to base',
-    promoted: '{{name}} is now in the shared base.',
+    check: 'Check the values against the label and fix what is wrong. Once you tap “Add to base”, everyone sees the food as verified.',
+    gone: 'This food was deleted or is already in the base.',
     empty: 'Nobody has added foods to their kitchen yet.',
   },
   reports: {

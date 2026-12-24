@@ -30,6 +30,7 @@ import { Route as AppRecipesGenerateRouteImport } from './routes/_app/recipes/ge
 import { Route as AppRecipesNewRouteImport } from './routes/_app/recipes/new'
 import { Route as AppShoppingIndexRouteImport } from './routes/_app/shopping/index'
 import { Route as AppShoppingListIdRouteImport } from './routes/_app/shopping/$listId'
+import { Route as AppAdminFoodsFoodIdRouteImport } from './routes/_app/admin_.foods.$foodId'
 import { Route as AppFoodsFoodIdIndexRouteImport } from './routes/_app/foods/$foodId/index'
 import { Route as AppFoodsFoodIdEditRouteImport } from './routes/_app/foods/$foodId/edit'
 import { Route as AppPlansMealsMealIdRouteImport } from './routes/_app/plans/meals/$mealId'
@@ -141,6 +142,11 @@ const AppShoppingListIdRoute = AppShoppingListIdRouteImport.update({
   path: '/shopping/$listId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAdminFoodsFoodIdRoute = AppAdminFoodsFoodIdRouteImport.update({
+  id: '/admin_/foods/$foodId',
+  path: '/admin/foods/$foodId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppFoodsFoodIdIndexRoute = AppFoodsFoodIdIndexRouteImport.update({
   id: '/foods/$foodId/',
   path: '/foods/$foodId/',
@@ -194,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/plans/': typeof AppPlansIndexRoute
   '/recipes/': typeof AppRecipesIndexRoute
   '/shopping/': typeof AppShoppingIndexRoute
+  '/admin/foods/$foodId': typeof AppAdminFoodsFoodIdRoute
   '/foods/$foodId/edit': typeof AppFoodsFoodIdEditRoute
   '/plans/meals/$mealId': typeof AppPlansMealsMealIdRoute
   '/recipes/$recipeId/edit': typeof AppRecipesRecipeIdEditRoute
@@ -222,6 +229,7 @@ export interface FileRoutesByTo {
   '/plans': typeof AppPlansIndexRoute
   '/recipes': typeof AppRecipesIndexRoute
   '/shopping': typeof AppShoppingIndexRoute
+  '/admin/foods/$foodId': typeof AppAdminFoodsFoodIdRoute
   '/foods/$foodId/edit': typeof AppFoodsFoodIdEditRoute
   '/plans/meals/$mealId': typeof AppPlansMealsMealIdRoute
   '/recipes/$recipeId/edit': typeof AppRecipesRecipeIdEditRoute
@@ -252,6 +260,7 @@ export interface FileRoutesById {
   '/_app/plans/': typeof AppPlansIndexRoute
   '/_app/recipes/': typeof AppRecipesIndexRoute
   '/_app/shopping/': typeof AppShoppingIndexRoute
+  '/_app/admin_/foods/$foodId': typeof AppAdminFoodsFoodIdRoute
   '/_app/foods/$foodId/edit': typeof AppFoodsFoodIdEditRoute
   '/_app/plans/meals/$mealId': typeof AppPlansMealsMealIdRoute
   '/_app/recipes/$recipeId/edit': typeof AppRecipesRecipeIdEditRoute
@@ -282,6 +291,7 @@ export interface FileRouteTypes {
     | '/plans/'
     | '/recipes/'
     | '/shopping/'
+    | '/admin/foods/$foodId'
     | '/foods/$foodId/edit'
     | '/plans/meals/$mealId'
     | '/recipes/$recipeId/edit'
@@ -310,6 +320,7 @@ export interface FileRouteTypes {
     | '/plans'
     | '/recipes'
     | '/shopping'
+    | '/admin/foods/$foodId'
     | '/foods/$foodId/edit'
     | '/plans/meals/$mealId'
     | '/recipes/$recipeId/edit'
@@ -339,6 +350,7 @@ export interface FileRouteTypes {
     | '/_app/plans/'
     | '/_app/recipes/'
     | '/_app/shopping/'
+    | '/_app/admin_/foods/$foodId'
     | '/_app/foods/$foodId/edit'
     | '/_app/plans/meals/$mealId'
     | '/_app/recipes/$recipeId/edit'
@@ -507,6 +519,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppShoppingListIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/admin_/foods/$foodId': {
+      id: '/_app/admin_/foods/$foodId'
+      path: '/admin/foods/$foodId'
+      fullPath: '/admin/foods/$foodId'
+      preLoaderRoute: typeof AppAdminFoodsFoodIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/foods/$foodId/': {
       id: '/_app/foods/$foodId/'
       path: '/foods/$foodId'
@@ -566,6 +585,7 @@ interface AppRouteChildren {
   AppPlansIndexRoute: typeof AppPlansIndexRoute
   AppRecipesIndexRoute: typeof AppRecipesIndexRoute
   AppShoppingIndexRoute: typeof AppShoppingIndexRoute
+  AppAdminFoodsFoodIdRoute: typeof AppAdminFoodsFoodIdRoute
   AppFoodsFoodIdEditRoute: typeof AppFoodsFoodIdEditRoute
   AppPlansMealsMealIdRoute: typeof AppPlansMealsMealIdRoute
   AppRecipesRecipeIdEditRoute: typeof AppRecipesRecipeIdEditRoute
@@ -588,6 +608,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPlansIndexRoute: AppPlansIndexRoute,
   AppRecipesIndexRoute: AppRecipesIndexRoute,
   AppShoppingIndexRoute: AppShoppingIndexRoute,
+  AppAdminFoodsFoodIdRoute: AppAdminFoodsFoodIdRoute,
   AppFoodsFoodIdEditRoute: AppFoodsFoodIdEditRoute,
   AppPlansMealsMealIdRoute: AppPlansMealsMealIdRoute,
   AppRecipesRecipeIdEditRoute: AppRecipesRecipeIdEditRoute,
