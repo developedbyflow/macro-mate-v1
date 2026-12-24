@@ -138,7 +138,7 @@ export const foods = {
     category: 'Categorie',
     country: 'Țara de unde l-ai luat',
     noCountry: 'fără țară, ex. banane',
-    countryLater: 'Se completează singură când scrii marca. La banane sau ouă rămâne goală.',
+    countryNotNeeded: 'Fructele, legumele și ouăle fără marcă sunt la fel peste tot, deci rămân fără țară.',
     countryGuessed: 'Completată după fusul orar al telefonului. Schimb-o dacă l-ai luat din altă parte.',
     choose: 'Alege…',
     valuesPer100: 'Valori la 100 g',

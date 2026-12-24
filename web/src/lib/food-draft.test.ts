@@ -6,10 +6,18 @@ import { food } from './test-data'
 vi.mock('./countries', () => ({ countryOfTimeZone: () => 'GR' }))
 
 describe('draftCountry', () => {
-  it('guesses the country only for products', () => {
-    expect(draftCountry({ ...emptyDraft(), name: 'Banană' })).toBe('')
-    expect(draftCountry({ ...emptyDraft(), brand: 'Olympus' })).toBe('GR')
+  it('guesses the country once the food has a name', () => {
+    expect(draftCountry(emptyDraft())).toBe('')
+    expect(draftCountry({ ...emptyDraft(), name: 'Shaorma' })).toBe('GR')
+    expect(draftCountry({ ...emptyDraft(), nameEn: 'Shawarma', category: 'ready_meals' })).toBe('GR')
     expect(draftCountry({ ...emptyDraft(), barcode: '5941' })).toBe('GR')
+  })
+
+  it('leaves out what is the same everywhere, unless it has a brand or a barcode', () => {
+    const beans = { ...emptyDraft(), name: 'Fasole verde', category: 'vegetables' }
+    expect(draftCountry(beans)).toBe('')
+    expect(draftCountry({ ...beans, brand: 'Carrefour' })).toBe('GR')
+    expect(draftCountry({ ...beans, barcode: '5941' })).toBe('GR')
   })
 
   it('keeps what the person chose, even no country', () => {

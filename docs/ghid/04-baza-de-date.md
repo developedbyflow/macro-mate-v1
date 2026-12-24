@@ -108,7 +108,7 @@ classDiagram
 
 | Tabel | Al cui e | Ce ține |
 |---|---|---|
-| `foods` | baza generală sau o bucătărie | numele în română și în engleză (`name_en`), valori la 100 g, note, motivul notei glicemice în română și în engleză (`grades_reason_en`), categorie, cod de bare, țara de unde a fost luat (`country`: două litere, ca `RO`; gol la alimentele fără marcă), dacă valorile sunt pentru produsul gătit (`cooked`), greutatea unei bucăți, bucătăria (`kitchen_id`: gol pentru baza generală) |
+| `foods` | baza generală sau o bucătărie | numele în română și în engleză (`name_en`), valori la 100 g, note, motivul notei glicemice în română și în engleză (`grades_reason_en`), categorie, cod de bare, țara de unde a fost luat (`country`: două litere, ca `RO`; gol la fructe, legume și ouă fără marcă), dacă valorile sunt pentru produsul gătit (`cooked`), greutatea unei bucăți, bucătăria (`kitchen_id`: gol pentru baza generală) |
 | `recipes` | bucătăria | rețeta principală: nume, preparare, timp, dificultate, lista de ingrediente fără cantități |
 | `recipe_variants` | bucătăria | o variantă: porții și ingrediente cu grame |
 | `meal_plans` | bucătăria | o zi: mesele și ce e în fiecare |

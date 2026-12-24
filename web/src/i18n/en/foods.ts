@@ -137,7 +137,7 @@ export const foods = {
     category: 'Category',
     country: 'Country you bought it in',
     noCountry: 'no country, e.g. bananas',
-    countryLater: 'Filled in once you enter the brand. For bananas or eggs it stays empty.',
+    countryNotNeeded: 'Fruit, vegetables and eggs without a brand are the same everywhere, so they have no country.',
     countryGuessed: 'Filled in from your phone’s time zone. Change it if you bought it somewhere else.',
     choose: 'Choose…',
     valuesPer100: 'Values per 100 g',

@@ -35,7 +35,7 @@ export type FoodDraft = {
   nameEn: string
   brand: string
   barcode: string
-  /** Null until someone chooses. Until then a product, so a food with a brand or a barcode, gets the country the phone is in. */
+  /** Null until someone chooses. Until then a food with a name gets the country the phone is in. */
   country: string | null
   category: string
   /** Counts only for the categories with a state. */
@@ -90,12 +90,17 @@ export function draftFromFood(food: Food): FoodDraft {
   }
 }
 
-export function isProduct(draft: FoodDraft) {
-  return draft.brand.trim() !== '' || draft.barcode !== ''
+const sameEverywhere = new Set(['vegetables', 'starchy_vegetables', 'fruits', 'berries', 'eggs'])
+
+/** Bananas are the same in every country, unless they come with a brand or a barcode. */
+export function isSameEverywhere(draft: FoodDraft) {
+  return sameEverywhere.has(draft.category) && !draft.brand.trim() && !draft.barcode
 }
 
 export function draftCountry(draft: FoodDraft) {
-  return draft.country ?? (isProduct(draft) ? countryOfTimeZone() : '')
+  if (draft.country != null) return draft.country
+  const started = [draft.name, draft.nameEn, draft.brand, draft.barcode].some((text) => text.trim())
+  return started && !isSameEverywhere(draft) ? countryOfTimeZone() : ''
 }
 
 export function draftValues(draft: FoodDraft) {

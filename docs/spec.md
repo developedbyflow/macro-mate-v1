@@ -114,7 +114,7 @@ Reguli pentru toate tabelele sincronizate:
 
 | Tabel | Al cui e | Ce ține |
 |---|---|---|
-| `foods` | baza generală (`kitchen_id` gol) sau bucătăria | nume, marcă, cod de bare, țara de unde a fost luat (`country`, gol la cele fără marcă), categorie, dacă valorile sunt pentru produsul gătit (`cooked`), valori la 100 g, greutatea unei bucăți, notele, motivul notelor, câmpurile estimate (`text[]`), sursa (Open Food Facts, etichetă sau manual), poza, bucătăria |
+| `foods` | baza generală (`kitchen_id` gol) sau bucătăria | nume, marcă, cod de bare, țara de unde a fost luat (`country`, gol la fructe, legume și ouă fără marcă), categorie, dacă valorile sunt pentru produsul gătit (`cooked`), valori la 100 g, greutatea unei bucăți, notele, motivul notelor, câmpurile estimate (`text[]`), sursa (Open Food Facts, etichetă sau manual), poza, bucătăria |
 | `recipes` | bucătăria | nume, preparare, timp, dificultate, poză, ingredientele main (`uuid[]`, fără cantități) |
 | `recipe_variants` | bucătăria | rețeta, nume, porții, ingredientele cu grame (`jsonb`) |
 | `meal_plans` | bucătăria | nume, mesele (`jsonb`: etichetă + elemente, fiecare element e rețetă cu porții sau aliment cu grame) |
@@ -198,7 +198,7 @@ flowchart TD
 ```
 
 - Ce citește DeepSeek din poza etichetei e exact. Ce completează doar după nume e marcat „estimat”, în formular și pe pagina alimentului. Când adminul salvează alimentul în baza generală, marcajul dispare: valorile sunt verificate.
-- Țara vine completată la produse (cu marcă sau cod de bare), după fusul orar al telefonului; se poate schimba.
+- Țara vine completată după ce scrii numele, din fusul orar al telefonului; se poate schimba. Fructele, legumele și ouăle fără marcă și fără cod de bare rămân fără țară.
 - Numele alimentului are doar prima literă mare și nu are diacritice; marca rămâne cum e scrisă. În câmpurile cu zecimale, punctul devine virgulă (în engleză, virgula devine punct).
 - „Valorile sunt pentru produsul: negătit / gătit” apare la carne, pește, cereale și paste, leguminoase, cu „negătit” ales. Starea se vede lângă nume sau în fața valorilor, nu se scrie în nume.
 - „Există deja?” apare sub nume când un aliment existent seamănă cu cel scris: „Da, e acesta” îl deschide pe cel existent, „Nu, e altul” continuă.

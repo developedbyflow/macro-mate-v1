@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAiStatus } from '@/hooks/use-ai-status'
-import { draftCountry, draftValues, enrichDraft, isProduct, nutrientFields, type FoodDraft, type NutrientKey } from '@/lib/food-draft'
+import { draftCountry, draftValues, enrichDraft, isSameEverywhere, nutrientFields, type FoodDraft, type NutrientKey } from '@/lib/food-draft'
 import { categoryCodes, categoryLabel } from '@/lib/categories'
 import { countryOptions } from '@/lib/countries'
 import { proteinGrade, volumeGrade } from '@/lib/nutrition'
@@ -115,7 +115,7 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
               ))}
             </NativeSelect>
             {draft.country == null && country && <p className="text-xs text-muted-foreground">{t('foods.form.countryGuessed')}</p>}
-            {draft.country == null && !isProduct(draft) && <p className="text-xs text-muted-foreground">{t('foods.form.countryLater')}</p>}
+            {draft.country == null && isSameEverywhere(draft) && <p className="text-xs text-muted-foreground">{t('foods.form.countryNotNeeded')}</p>}
           </div>
         </div>
         {existing && <ExistingFoods draft={draft} foods={existing.foods} onChoose={(food) => existing.onChoose(food, draft)} />}
