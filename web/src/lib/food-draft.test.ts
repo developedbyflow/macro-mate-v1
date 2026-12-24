@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { draftCountry, draftFromFood, emptyDraft, foodFromDraft } from './food-draft'
+import { api } from '@/api/client'
+import { draftCountry, draftFromFood, emptyDraft, foodFromDraft, translateDraft } from './food-draft'
 import { food } from './test-data'
 
 vi.mock('./countries', () => ({ countryOfTimeZone: () => 'GR' }))
@@ -19,5 +20,24 @@ describe('draftCountry', () => {
   it('guesses nothing for a food already saved', () => {
     const saved = food({ name: 'Iaurt', brand: 'Olympus', category: 'dairy', kcal: 120 })
     expect(foodFromDraft(draftFromFood(saved)).country).toBeNull()
+  })
+})
+
+describe('translateDraft', () => {
+  const ask = vi.spyOn(api, 'translateFoodName')
+
+  it('asks only for a missing name', async () => {
+    const both = { ...emptyDraft(), name: 'Afine', nameEn: 'Blueberries' }
+    expect(await translateDraft(both)).toBe(both)
+    expect(ask).not.toHaveBeenCalled()
+
+    ask.mockResolvedValueOnce({ name: 'Iaurt grecesc', nameEn: 'Greek yogurt' })
+    expect(await translateDraft({ ...emptyDraft(), nameEn: 'Greek yogurt' })).toMatchObject({ name: 'Iaurt grecesc', nameEn: 'Greek yogurt' })
+  })
+
+  it('keeps the food as written when the translation fails', async () => {
+    ask.mockRejectedValueOnce(new Error('offline'))
+    const draft = { ...emptyDraft(), name: 'Afine' }
+    expect(await translateDraft(draft)).toBe(draft)
   })
 })

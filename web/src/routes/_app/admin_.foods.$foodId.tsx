@@ -12,7 +12,7 @@ import { useFoods } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
 import { baseFoods } from '@/lib/base-foods'
 import { errorText } from '@/lib/errors'
-import { draftFromFood, foodFromDraft, type FoodDraft } from '@/lib/food-draft'
+import { draftFromFood, foodFromDraft, translateDraft, type FoodDraft } from '@/lib/food-draft'
 import { foodName } from '@/lib/food-name'
 
 export const Route = createFileRoute('/_app/admin_/foods/$foodId')({
@@ -31,7 +31,7 @@ function AddToBasePage() {
   const food = useQuery({ queryKey: ['admin', 'wanted-food', foodId], queryFn: () => api.wantedFood(foodId), gcTime: 0, retry: false, refetchOnWindowFocus: false })
 
   async function save(draft: FoodDraft) {
-    const row = foodFromDraft(draft)
+    const row = foodFromDraft(await translateDraft(draft))
     await saveRow('foods', { id: newId(), ...row }, ownerId, { base: true })
     await syncFully()
     toast.success(t('foods.new.addedToBase', { name: foodName(row) }))

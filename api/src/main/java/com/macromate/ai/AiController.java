@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 class AiController {
     private final DeepSeek ai;
     private final FoodEnricher foods;
+    private final FoodNameTranslator foodNames;
     private final RecipeGenerator recipes;
     private final MealScanner meals;
     private final CurrentUser me;
@@ -29,6 +30,12 @@ class AiController {
     @PostMapping("/foods/enrich")
     FoodEnrichResponse enrichFood(@RequestBody FoodEnrichRequest request) {
         return foods.enrich(me.id(), request);
+    }
+
+    @RateLimited(Limit.AI)
+    @PostMapping("/foods/translate-name")
+    FoodNames translateFoodName(@RequestBody FoodNames names) {
+        return foodNames.translate(me.id(), names);
     }
 
     @RateLimited(Limit.AI)

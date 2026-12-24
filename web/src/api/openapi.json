@@ -734,6 +734,34 @@
         }
       }
     },
+    "/api/ai/foods/translate-name" : {
+      "post" : {
+        "tags" : [ "ai-controller" ],
+        "operationId" : "translateFoodName",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FoodNames"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FoodNames"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ai/foods/enrich" : {
       "post" : {
         "tags" : [ "ai-controller" ],
@@ -1575,6 +1603,17 @@
           }
         },
         "required" : [ "foodId", "grams", "servedGrams" ]
+      },
+      "FoodNames" : {
+        "properties" : {
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "nameEn" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "name", "nameEn" ]
       },
       "FoodEnrichRequest" : {
         "properties" : {

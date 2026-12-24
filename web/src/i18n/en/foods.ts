@@ -49,6 +49,8 @@ export const foods = {
     saveFood: 'Save food',
     addToBase: 'Add to the shared base',
     addToBaseHint: 'Everyone will see it. Untick to keep it in your kitchen only.',
+    translated: 'Translated automatically: “{{name}}”. If it’s wrong, fix it in “Edit”.',
+    notTranslated: 'The name couldn’t be translated now. Add it yourself in “Edit”, from the list of languages.',
     addedToBase: '{{name}} was added to the shared base.',
   },
   label: {

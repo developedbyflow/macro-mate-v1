@@ -436,6 +436,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/foods/translate-name": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["translateFoodName"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/foods/enrich": {
         parameters: {
             query?: never;
@@ -860,6 +876,10 @@ export interface components {
             grams: number;
             /** Format: double */
             servedGrams: number;
+        };
+        FoodNames: {
+            name: string | null;
+            nameEn: string | null;
         };
         FoodEnrichRequest: {
             name: string | null;
@@ -1953,6 +1973,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MealScanResult"];
+                };
+            };
+        };
+    };
+    translateFoodName: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FoodNames"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FoodNames"];
                 };
             };
         };

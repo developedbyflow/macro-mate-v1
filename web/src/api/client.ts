@@ -8,6 +8,7 @@ import type {
   BarcodeProduct,
   FoodEnrichRequest,
   FoodEnrichResponse,
+  FoodNames,
   InviteCreated,
   InviteInfo,
   KitchenInfo,
@@ -115,6 +116,8 @@ export const api = {
 
   aiStatus: () => request<AiStatus>('GET', '/api/ai/status'),
   enrichFood: (body: FoodEnrichRequest) => request<FoodEnrichResponse>('POST', '/api/ai/foods/enrich', body),
+  /** Saving waits for it, so it gives up soon. */
+  translateFoodName: (names: FoodNames) => request<FoodNames>('POST', '/api/ai/foods/translate-name', names, { signal: AbortSignal.timeout(15_000) }),
   generateRecipe: (body: RecipeGenerateRequest) => request<RecipeDraft>('POST', '/api/ai/recipes/generate', body),
   scanMeal: (imageDataUrl: string) => request<MealScanResult>('POST', '/api/ai/meals/scan', { imageDataUrl }),
 

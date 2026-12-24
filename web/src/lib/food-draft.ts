@@ -1,3 +1,4 @@
+import { toast } from 'sonner'
 import { api } from '@/api/client'
 import type { Food } from '@/api/types'
 import i18n from '@/i18n'
@@ -119,6 +120,21 @@ export async function enrichDraft(draft: FoodDraft, labelImageDataUrl?: string):
     gradesReasonEn: result.reasonEn || null,
     estimatedFields: [...new Set([...draft.estimatedFields.filter((k) => values[k as NutrientKey] == null), ...result.estimatedFields])],
     source: labelImageDataUrl ? 'label_photo' : draft.source,
+  }
+}
+
+/** People who use the app in the other language see foods of the general base too, so those get both names. */
+export async function translateDraft(draft: FoodDraft) {
+  const { name, nameEn } = draft
+  if (name.trim() && nameEn.trim()) return draft
+  try {
+    const names = await api.translateFoodName({ name, nameEn })
+    const translated = { ...draft, name: names.name ?? name, nameEn: names.nameEn ?? nameEn }
+    toast(i18n.t('foods.new.translated', { name: name.trim() ? translated.nameEn : translated.name }))
+    return translated
+  } catch {
+    toast(i18n.t('foods.new.notTranslated'))
+    return draft
   }
 }
 

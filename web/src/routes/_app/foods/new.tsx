@@ -7,7 +7,7 @@ import { api, ApiError, OfflineError } from '@/api/client'
 import type { Food } from '@/api/types'
 import { FoodForm } from '@/components/app/food-form'
 import { useAiStatus } from '@/hooks/use-ai-status'
-import { emptyDraft, enrichDraft, foodFromDraft, type FoodDraft } from '@/lib/food-draft'
+import { emptyDraft, enrichDraft, foodFromDraft, translateDraft, type FoodDraft } from '@/lib/food-draft'
 import { PageHeader } from '@/components/app/page-header'
 import { ReadOnlyPage } from '@/components/app/read-only-page'
 import { Scanner } from '@/components/app/scanner'
@@ -114,9 +114,10 @@ function NewFoodPage() {
 
   async function save(draft: FoodDraft) {
     const id = newId()
-    await saveRow('foods', { id, ...foodFromDraft(draft) }, ownerId, { base })
+    const row = foodFromDraft(base ? await translateDraft(draft) : draft)
+    await saveRow('foods', { id, ...row }, ownerId, { base })
     if (canEditKitchen) await addToPantry(id, ownerId)
-    toast.success(base ? t('foods.new.addedToBase', { name: foodName(foodFromDraft(draft)) }) : t('foods.new.added', { name: foodName(foodFromDraft(draft)) }))
+    toast.success(t(base ? 'foods.new.addedToBase' : 'foods.new.added', { name: foodName(row) }))
     await navigate({ to: '/foods/$foodId', params: { foodId: id }, replace: true })
   }
 

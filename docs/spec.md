@@ -201,6 +201,7 @@ flowchart TD
 - Țara vine completată la produse (cu marcă sau cod de bare), după fusul orar al telefonului; se poate schimba.
 - „Există deja?” apare sub nume când un aliment existent seamănă cu cel scris: „Da, e acesta” îl deschide pe cel existent, „Nu, e altul” continuă.
 - La fiecare aliment, DeepSeek întoarce: valorile care lipsesc, categoria, `glycemic_grade` și un motiv de o propoziție.
+- La salvarea în baza generală, dacă numele e scris într-o singură limbă, DeepSeek îl traduce în cealaltă. Dacă nu răspunde, alimentul se salvează cu numele scris.
 - Fără internet, alimentul se salvează cu ce ai completat tu. Notele vin când revine internetul.
 - Alimentul nou intră în bucătăria ta. Un admin are bifa „Adaugă în baza generală”.
 

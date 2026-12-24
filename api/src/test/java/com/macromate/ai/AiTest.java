@@ -35,6 +35,13 @@ class AiTest extends ApiTest {
         return client.post("/api/ai/foods/enrich", food);
     }
 
+    private static Response translate(ApiClient client, String name, String nameEn) {
+        var names = new HashMap<String, Object>();
+        names.put("name", name);
+        names.put("nameEn", nameEn);
+        return client.post("/api/ai/foods/translate-name", names);
+    }
+
     private static Response generate(ApiClient client, String prompt) {
         return client.post("/api/ai/recipes/generate", Map.of("prompt", prompt));
     }
@@ -91,6 +98,33 @@ class AiTest extends ApiTest {
         assertThat(food.get("category").asString()).isEmpty();
         assertThat(food.get("glycemicGrade").asString()).isEqualTo("B");
         assertThat(food.get("estimatedFields")).hasSize(6);
+    }
+
+    @Test
+    void translatesOnlyTheMissingName() {
+        var ana = newUser("Ana");
+        deepSeek.answers("{\"name\": \" Iaurt grecesc \"}");
+        var names = translate(ana, "", " Greek yogurt ").body();
+
+        assertThat(names.get("name").asString()).isEqualTo("Iaurt grecesc");
+        assertThat(names.get("nameEn").asString()).isEqualTo("Greek yogurt");
+        assertThat(deepSeek.lastPrompt()).contains("from English to Romanian", "JSON");
+        assertThat(deepSeek.lastText()).isEqualTo("Greek yogurt");
+        assertThat(deepSeek.lastQuestion().at("/thinking/type").asString()).as("thinking costs tokens").isEqualTo("disabled");
+
+        deepSeek.answers("{\"name\": \"Blueberries\"}");
+        assertThat(translate(ana, "Afine", null).body().get("nameEn").asString()).isEqualTo("Blueberries");
+        assertThat(deepSeek.lastPrompt()).contains("from Romanian to English");
+
+        var before = deepSeek.questions();
+        assertThat(translate(ana, "Afine", "Blueberries").status()).isEqualTo(200);
+        assertRefused(translate(ana, " ", null), 400, "Dă un nume de cel mult 200 de caractere.");
+        assertRefused(translate(ana, "a".repeat(201), null), 400, "Dă un nume de cel mult 200 de caractere.");
+        assertThat(deepSeek.questions()).as("nothing to ask").isEqualTo(before);
+        assertThat(used(ana)).isEqualTo(2);
+
+        deepSeek.answers("{\"name\": \" \"}");
+        assertRefused(translate(ana, "Afine", null), 502, "DeepSeek a trimis un răspuns gol.");
     }
 
     // The recipe

@@ -316,7 +316,7 @@ Pe lângă limita de 30 de cereri la 10 minute pe cont, AI-ul are o limită pe z
 | toată aplicația | 300 de cereri |
 | un admin | fără limită |
 
-Contează cele trei endpoint-uri care cheamă DeepSeek: completarea alimentului, rețeta generată și scanarea farfuriei. Verificarea „e AI-ul pregătit?” nu contează.
+Contează cele patru endpoint-uri care cheamă DeepSeek: completarea alimentului, traducerea numelui, rețeta generată și scanarea farfuriei. Verificarea „e AI-ul pregătit?” nu contează.
 
 **Ziua** e ziua UTC. În România, contorul pornește de la zero la 3 noaptea vara și la 2 noaptea iarna.
 

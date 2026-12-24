@@ -26,6 +26,10 @@ final class AiPrompts {
 
             "name" is the product name in Romanian and "nameEn" the same product name in English, both short (keep the brand out of them). When a name is given, keep it and translate it for the other one. Sodium is in milligrams. Field names in "fromLabel" use the same keys as above.""";
 
+    /** Short on purpose: it goes out for every food saved in only one language. */
+    private static final String FOOD_NAME = """
+            Translate this food name from {from} to {to}, as people write it on a shopping list. Keep brands and numbers as they are. Answer in JSON only: {"name": string}""";
+
     private static final String MEAL_SCAN = """
             You are a nutrition assistant for a meal-planning app. You receive a photo of a meal and the list of foods in the app's database (index, name, English name, category, values per 100 g). Answer in JSON only.
 
@@ -64,6 +68,10 @@ final class AiPrompts {
                 .map(category -> category.getKey() + " (" + category.getValue() + ")")
                 .collect(Collectors.joining(", "));
         return FOOD_ENRICH.replace("{categories}", categories);
+    }
+
+    static String foodName(String from, String to) {
+        return FOOD_NAME.replace("{from}", from).replace("{to}", to);
     }
 
     static String mealScan() {

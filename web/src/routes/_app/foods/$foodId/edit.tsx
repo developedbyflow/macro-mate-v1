@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { FoodForm } from '@/components/app/food-form'
-import { draftFromFood, foodFromDraft, type FoodDraft } from '@/lib/food-draft'
+import { draftFromFood, foodFromDraft, translateDraft, type FoodDraft } from '@/lib/food-draft'
 import { PageHeader } from '@/components/app/page-header'
 import { saveRow } from '@/db/mutations'
 import { useCanEditFood, useFood } from '@/hooks/use-data'
@@ -22,7 +22,8 @@ function EditFoodPage() {
   const canEdit = useCanEditFood(food)
 
   async function save(draft: FoodDraft) {
-    await saveRow('foods', { id: foodId, ...foodFromDraft(draft) }, ownerId)
+    const inBase = food?.kitchenId == null
+    await saveRow('foods', { id: foodId, ...foodFromDraft(inBase ? await translateDraft(draft) : draft) }, ownerId)
     toast.success(t('foods.edit.saved'))
     await navigate({ to: '/foods/$foodId', params: { foodId }, replace: true })
   }
