@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import i18n from '@/i18n'
-import { foodName, foodReason, foodSearchText } from './food-name'
+import { foodName, foodReason, foodSearchText, formatFoodName } from './food-name'
 
 const blueberries = { name: 'Afine', nameEn: 'Blueberries', brand: null }
 const telemea = { name: 'Telemea', nameEn: null, brand: 'Napolact' }
@@ -29,5 +29,17 @@ describe('foodName', () => {
     await i18n.changeLanguage('en')
     expect(foodReason(food)).toBe('Little sugar.')
     expect(foodReason({ gradesReason: 'Puțin zahăr.', gradesReasonEn: null })).toBe('Puțin zahăr.')
+  })
+})
+
+describe('formatFoodName', () => {
+  it('has a capital only at the start', () => {
+    expect(formatFoodName('IAURT Grecesc 2%')).toBe('Iaurt grecesc 2%')
+    expect(formatFoodName('șuncă DE pui')).toBe('Șuncă de pui')
+  })
+
+  it('drops extra spaces', () => {
+    expect(formatFoodName('  orez   alb ')).toBe('Orez alb')
+    expect(formatFoodName('')).toBe('')
   })
 })

@@ -18,7 +18,7 @@ import { newId, saveBarcode, saveRow } from '@/db/mutations'
 import { useOwnerId } from '@/hooks/use-owner'
 import { useCanAddFood, useCanEditKitchen, useFoods, useMe } from '@/hooks/use-data'
 import { imageToDataUrl } from '@/lib/photos'
-import { foodName, primaryNameField } from '@/lib/food-name'
+import { foodName, formatFoodName, primaryNameField } from '@/lib/food-name'
 
 type Mode = 'scan' | 'label' | 'manual'
 
@@ -77,7 +77,7 @@ function NewFoodPage() {
         const product = await api.barcode(code)
         draft = {
           ...draft,
-          [primaryNameField()]: product.name ?? '',
+          [primaryNameField()]: formatFoodName(product.name ?? ''),
           brand: product.brand ?? '',
           source: 'open_food_facts',
           values: {

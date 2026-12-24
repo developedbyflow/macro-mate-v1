@@ -42,6 +42,11 @@ GET /api/barcode/5941234567890
 
 Produsele românești lipsesc des. Atunci formularul se deschide doar cu codul completat, iar tu faci o poză la etichetă sau scrii valorile. La fel se întâmplă când Open Food Facts nu răspunde: API-ul spune asta (502), nu că produsul nu există.
 
+## Cum se scriu numele și cifrele
+
+- **Numele** are doar prima literă mare: „IAURT Grecesc” devine „Iaurt grecesc” când ieși din câmp. Regula se aplică și numelor venite din Open Food Facts sau de la AI, ca toate alimentele să arate la fel. Marca rămâne cum o scrii. Regula e `formatFoodName`, din `web/src/lib/food-name.ts`.
+- **Cifrele** au virgulă, ca în restul aplicației: dacă scrii punct, devine virgulă pe loc. Literele nu intră. În engleză e invers: virgula devine punct. La fel merg toate câmpurile cu zecimale, și la grame, și în Profil (`decimalText`, din `web/src/lib/decimal.ts`).
+
 ## Țara
 
 Valorile de pe etichetă țin de țara în care se vinde produsul. Câmpul **„Țara de unde l-ai luat”** ține minte asta, ca cineva din altă țară să știe de unde sunt valorile. Pe pagina alimentului scrie „înregistrat în România”, iar lista de alimente se poate filtra după țară.

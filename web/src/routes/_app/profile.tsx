@@ -21,6 +21,7 @@ import { useFoodsById, useMe, useOutboxCount, useProfile, useRecipesById } from 
 import { locale } from '@/i18n'
 import { categoryCodes, categoryLabel } from '@/lib/categories'
 import { today } from '@/lib/dates'
+import { decimalText } from '@/lib/decimal'
 import { decimal, kcal } from '@/lib/format'
 import { type ActivityLevel, activityLevels, computeTargets, energyPlan, type Goal, goals, gramsFromShare, macroShares, proteinForWeight, type Sex, shareOfKcal } from '@/lib/targets'
 import { toggleInProfile } from '@/lib/profile'
@@ -256,10 +257,10 @@ function TargetsSection({ profile }: { profile: UserProfile }) {
             <Input inputMode="numeric" value={inputs.birthYear} onChange={(e) => setInputs((s) => ({ ...s, birthYear: e.target.value }))} className="h-10" />
           </Field>
           <Field label={t('profile.targets.height')}>
-            <Input inputMode="decimal" value={inputs.heightCm} onChange={(e) => setInputs((s) => ({ ...s, heightCm: e.target.value }))} className="h-10" />
+            <Input inputMode="decimal" value={decimalText(inputs.heightCm)} onChange={(e) => setInputs((s) => ({ ...s, heightCm: e.target.value }))} className="h-10" />
           </Field>
           <Field label={t('profile.targets.weight')}>
-            <Input inputMode="decimal" value={inputs.weightKg} onChange={(e) => setInputs((s) => ({ ...s, weightKg: e.target.value }))} className="h-10" />
+            <Input inputMode="decimal" value={decimalText(inputs.weightKg)} onChange={(e) => setInputs((s) => ({ ...s, weightKg: e.target.value }))} className="h-10" />
           </Field>
         </div>
         <Field label={t('profile.targets.activity')}>
@@ -290,7 +291,7 @@ function TargetsSection({ profile }: { profile: UserProfile }) {
             <Field label={t('profile.targets.goalWeight')}>
               <Input
                 inputMode="decimal"
-                value={inputs.goalWeightKg}
+                value={decimalText(inputs.goalWeightKg)}
                 onChange={(e) => setInputs((s) => ({ ...s, goalWeightKg: e.target.value }))}
                 placeholder={t('profile.targets.optional')}
                 className="h-10"
@@ -368,7 +369,7 @@ function TargetsSection({ profile }: { profile: UserProfile }) {
             <div className="relative">
               <Input
                 inputMode="decimal"
-                value={mode === 'percent' && isMacroKey(field.key) ? percents[field.key] : targets[field.key]}
+                value={decimalText(mode === 'percent' && isMacroKey(field.key) ? percents[field.key] : targets[field.key])}
                 onChange={(e) => changeTarget(field.key, e.target.value)}
                 className="h-10 pr-12 tabular-nums"
                 placeholder="—"

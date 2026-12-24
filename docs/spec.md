@@ -199,6 +199,7 @@ flowchart TD
 
 - Ce citește DeepSeek din poza etichetei e exact. Ce completează doar după nume e marcat „estimat”, în formular și pe pagina alimentului. Când adminul salvează alimentul în baza generală, marcajul dispare: valorile sunt verificate.
 - Țara vine completată la produse (cu marcă sau cod de bare), după fusul orar al telefonului; se poate schimba.
+- Numele alimentului are doar prima literă mare; marca rămâne cum e scrisă. În câmpurile cu zecimale, punctul devine virgulă (în engleză, virgula devine punct).
 - „Valorile sunt pentru produsul: negătit / gătit” apare la carne, pește, cereale și paste, leguminoase, cu „negătit” ales. Starea se vede lângă nume sau în fața valorilor, nu se scrie în nume.
 - „Există deja?” apare sub nume când un aliment existent seamănă cu cel scris: „Da, e acesta” îl deschide pe cel existent, „Nu, e altul” continuă.
 - La fiecare aliment, DeepSeek întoarce: valorile care lipsesc, categoria, `glycemic_grade` și un motiv de o propoziție.

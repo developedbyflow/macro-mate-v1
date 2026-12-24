@@ -3,6 +3,8 @@ import { api } from '@/api/client'
 import type { Food } from '@/api/types'
 import i18n from '@/i18n'
 import { countryOfTimeZone } from './countries'
+import { parseNumber } from './decimal'
+import { formatFoodName } from './food-name'
 import { hasState } from './food-state'
 
 const nutrientLabels = { kcal: 'kcal', proteinG: 'protein', carbsG: 'carbs', fatG: 'fat', fiberG: 'fiber', sodiumMg: 'sodium' } as const
@@ -96,11 +98,6 @@ export function draftCountry(draft: FoodDraft) {
   return draft.country ?? (isProduct(draft) ? countryOfTimeZone() : '')
 }
 
-export function parseNumber(text: string) {
-  const value = Number.parseFloat(text.replace(',', '.'))
-  return Number.isFinite(value) ? value : null
-}
-
 export function draftValues(draft: FoodDraft) {
   return Object.fromEntries(nutrientFields.map((f) => [f.key, parseNumber(draft.values[f.key])])) as Record<NutrientKey, number | null>
 }
@@ -117,8 +114,8 @@ export async function enrichDraft(draft: FoodDraft, labelImageDataUrl?: string):
   })
   return {
     ...draft,
-    name: draft.name.trim() || result.name,
-    nameEn: draft.nameEn.trim() || result.nameEn,
+    name: formatFoodName(draft.name.trim() || result.name),
+    nameEn: formatFoodName(draft.nameEn.trim() || result.nameEn),
     category: draft.category || result.category,
     cooked: draft.category ? draft.cooked : result.cooked,
     values: Object.fromEntries(nutrientFields.map((f) => [f.key, String(result[f.key])])) as Record<NutrientKey, string>,
@@ -136,7 +133,7 @@ export async function translateDraft(draft: FoodDraft) {
   if (name.trim() && nameEn.trim()) return draft
   try {
     const names = await api.translateFoodName({ name, nameEn })
-    const translated = { ...draft, name: names.name ?? name, nameEn: names.nameEn ?? nameEn }
+    const translated = { ...draft, name: formatFoodName(names.name ?? name), nameEn: formatFoodName(names.nameEn ?? nameEn) }
     toast(i18n.t('foods.new.translated', { name: name.trim() ? translated.nameEn : translated.name }))
     return translated
   } catch {
@@ -148,8 +145,8 @@ export async function translateDraft(draft: FoodDraft) {
 export function foodFromDraft(draft: FoodDraft) {
   const values = draftValues(draft)
   return {
-    name: draft.name.trim() || draft.nameEn.trim(),
-    nameEn: draft.nameEn.trim() || null,
+    name: formatFoodName(draft.name.trim() || draft.nameEn),
+    nameEn: formatFoodName(draft.nameEn) || null,
     brand: draft.brand.trim() || null,
     barcode: draft.barcode.trim() || null,
     country: draftCountry(draft) || null,

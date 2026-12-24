@@ -19,7 +19,8 @@ import { ExistingFoods } from './existing-foods'
 import { NativeSelect } from './native-select'
 import { PhotoInput } from './photo'
 import { currentLanguage, languages, locale, type Language } from '@/i18n'
-import { foodReason, nameFields } from '@/lib/food-name'
+import { decimalText } from '@/lib/decimal'
+import { foodReason, formatFoodName, nameFields } from '@/lib/food-name'
 import { hasState } from '@/lib/food-state'
 
 type Props = {
@@ -153,7 +154,7 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
                 <div className="relative">
                   <Input
                     inputMode="decimal"
-                    value={draft.values[field.key]}
+                    value={decimalText(draft.values[field.key])}
                     onChange={(e) => setValue(field.key, e.target.value)}
                     className={cn('h-10 pr-12 tabular-nums', draft.estimatedFields.includes(field.key) && 'border-kcal/60 bg-kcal/5')}
                     placeholder="—"
@@ -166,7 +167,7 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
           <label className="block space-y-1.5">
             <span className="text-sm font-medium">{t('foods.form.unitWeight')}</span>
             <div className="relative">
-              <Input inputMode="decimal" value={draft.unitWeightG} onChange={(e) => set('unitWeightG', e.target.value)} placeholder={t('foods.form.unitWeightPlaceholder')} className="h-10 pr-10" />
+              <Input inputMode="decimal" value={decimalText(draft.unitWeightG)} onChange={(e) => set('unitWeightG', e.target.value)} placeholder={t('foods.form.unitWeightPlaceholder')} className="h-10 pr-10" />
               <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-muted-foreground">g</span>
             </div>
           </label>
@@ -263,6 +264,7 @@ function NameInput({ draft, onChange }: { draft: FoodDraft; onChange: (field: 'n
         aria-labelledby="name-in name-language"
         value={draft[field]}
         onChange={(e) => onChange(field, e.target.value)}
+        onBlur={() => onChange(field, formatFoodName(draft[field]))}
         placeholder={t('foods.form.namePlaceholder', { name: nameExamples[language] })}
         className="h-10"
       />

@@ -1,6 +1,7 @@
 import { Minus, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { decimalText, parseNumber } from '@/lib/decimal'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -47,15 +48,15 @@ export function NumberStepper({ value, onChange, step = 1, min = 0, max = 100000
           aria-label={label}
           className="w-full min-w-[3ch] bg-transparent text-center text-sm font-semibold tabular-nums outline-none"
           style={{ width: `${Math.max(3, text.length + 1)}ch` }}
-          value={text}
-          onChange={(e) => setDraft(e.target.value.replace(',', '.'))}
+          value={decimalText(text)}
+          onChange={(e) => setDraft(e.target.value)}
           onFocus={(e) => {
             setDraft(String(round(value)))
             e.target.select()
           }}
           onBlur={() => {
-            const parsed = Number.parseFloat(text)
-            if (Number.isFinite(parsed)) commit(parsed)
+            const parsed = parseNumber(text)
+            if (parsed != null) commit(parsed)
             else setDraft(null)
           }}
           onKeyDown={(e) => {

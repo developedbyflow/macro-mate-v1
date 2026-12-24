@@ -10,6 +10,12 @@ export function foodName(food: Named | null | undefined) {
   return currentLanguage() === 'en' && food.nameEn ? food.nameEn : food.name
 }
 
+/** Every food is written the same way: "IAURT Grecesc" becomes "Iaurt grecesc". */
+export function formatFoodName(text: string) {
+  const name = text.trim().replace(/\s+/g, ' ').toLocaleLowerCase('ro')
+  return name.charAt(0).toLocaleUpperCase('ro') + name.slice(1)
+}
+
 export function foodReason(food: Pick<Food, 'gradesReason' | 'gradesReasonEn'>) {
   return currentLanguage() === 'en' && food.gradesReasonEn ? food.gradesReasonEn : food.gradesReason
 }
