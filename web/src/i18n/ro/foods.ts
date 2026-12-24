@@ -64,12 +64,12 @@ export const foods = {
     kitchenShort: 'bucătăria ta',
   },
   proposal: {
-    text: 'Îl vezi doar tu și bucătăria ta. Dacă le-ar folosi și altora, propune-l.',
-    action: 'Propune pentru toți',
-    sent: 'Mulțumim. Adminul verifică valorile.',
-    waiting: 'Propus pentru toți. Adminul îl verifică.',
-    rejected: 'Adminul nu l-a adăugat pentru toți. Tu îl folosești în continuare.',
-    inBase: 'Acum îl au toți: e și printre alimentele verificate.',
+    text: 'Acum vezi alimentul doar tu și cei din bucătăria ta.',
+    action: 'Fă-l vizibil tuturor',
+    note: 'Întâi verificăm valorile, apoi apare la toți utilizatorii.',
+    waiting: 'Verificăm valorile. Dacă sunt bune, alimentul apare la toți.',
+    rejected: 'Alimentul rămâne doar în bucătăria ta.',
+    inBase: 'Alimentul e acum vizibil tuturor.',
   },
   report: {
     action: 'Raportează o greșeală',

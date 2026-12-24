@@ -191,7 +191,6 @@ function Proposal({ food }: { food: Food }) {
       await api.proposeFood(food.id)
       await syncFully()
     },
-    onSuccess: () => toast.success(t('foods.proposal.sent')),
     onError: (error) => toast.error(errorText(error)),
   })
 
@@ -203,6 +202,7 @@ function Proposal({ food }: { food: Food }) {
       <Button variant="outline" className="w-full" disabled={!online || propose.isPending} onClick={() => propose.mutate()}>
         <Users className="size-4" /> {t('foods.proposal.action')}
       </Button>
+      <p className="text-xs text-muted-foreground">{t('foods.proposal.note')}</p>
     </div>
   )
 }

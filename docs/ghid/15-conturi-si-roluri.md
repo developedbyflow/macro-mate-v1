@@ -5,7 +5,7 @@ Până acum, un cont se făcea doar cu `create-user` pe server sau dintr-o invit
 - **rolul de admin**, care modifică baza generală de alimente;
 - **alimentele bucătăriei**: ce adaugă un utilizator rămâne în bucătăria lui;
 - pagina **Administrare**, cu cererea de alimente, rapoartele și rolurile;
-- **„Propune pentru toți”** la alimentele adăugate de tine;
+- **„Fă-l vizibil tuturor”** la alimentele adăugate de tine;
 - **„Raportează o greșeală”** la alimentele din baza generală;
 - o **limită zilnică la AI**, pe cont și pe toată aplicația;
 - **ștergerea contului**, din Profil;
@@ -255,10 +255,10 @@ Tabul arată ce alimente adaugă utilizatorii în bucătăriile lor, ca să ști
 2. Le grupează: după **codul de bare**, dacă au; altfel după **nume**, scris cu litere mici și fără diacritice. „Brânză de vaci” și „branza de vaci” ajung în același grup.
 3. Pentru fiecare grup numără **în câte bucătării** apare.
 4. Pune semnul **„deja în bază”** dacă un aliment din baza generală are același cod de bare sau același nume.
-5. Pune eticheta **„propus”** dacă cineva din grup a apăsat „Propune pentru toți”.
-6. Ordinea: întâi cele care nu sunt în bază, apoi cele propuse, apoi după numărul de bucătării. Trimite cel mult 100 de rânduri.
+5. Pune eticheta **„cerut de un utilizator”** dacă cineva din grup a apăsat „Fă-l vizibil tuturor”.
+6. Ordinea: întâi cele care nu sunt în bază, apoi cele cerute, apoi după numărul de bucătării. Trimite cel mult 100 de rânduri.
 
-Din ele, tabul arată la început doar ce merită verificat: alimentele **propuse** și cele din **cel puțin 3 bucătării** (`needsAnswer` din `web/src/lib/base-foods.ts`). Așa, „Ciorba mamei”, pe care o are o singură bucătărie, nu te încurcă. **„Arată toate”** le afișează și pe celelalte.
+Din ele, tabul arată la început doar ce merită verificat: alimentele **cerute** și cele din **cel puțin 3 bucătării** (`needsAnswer` din `web/src/lib/base-foods.ts`). Așa, „Ciorba mamei”, pe care o are o singură bucătărie, nu te încurcă. **„Arată toate”** le afișează și pe celelalte.
 
 Numele se aduc la aceeași formă cu `normalize`, din `admin/FoodDemands.java`:
 
@@ -273,7 +273,7 @@ return SPACES.matcher(letters).replaceAll(" ").strip();
 
 Alimentele din bucătării rămân neatinse: cine le avea vede de acum și copia din baza generală. Dacă alimentul a fost șters sau e deja în bază, API-ul răspunde 404. Dacă îi schimbi numele și nu are cod de bare, rămâne în listă, pentru că numele nu se mai potrivesc.
 
-**„Respinge”** apare la cele propuse (`POST /api/admin/food-demand/{foodId}/reject`). Alimentul nu mai e „propus”, iar cine l-a adăugat îl păstrează în bucătăria lui.
+**„Respinge”** apare la cele cerute (`POST /api/admin/food-demand/{foodId}/reject`). Alimentul nu mai e „cerut de un utilizator”, iar cine l-a adăugat îl păstrează în bucătăria lui.
 
 ### Rapoarte
 
@@ -283,14 +283,14 @@ Greșelile trimise de utilizatori, cele mai vechi primele. Fiecare are numele al
 
 Lista conturilor, fără conturile de probă, cu bifa **Admin**. Regulile sunt mai sus, la roluri.
 
-## „Propune pentru toți”
+## „Fă-l vizibil tuturor”
 
-Pe un aliment din bucătăria lui, un utilizator apasă **„Propune pentru toți”**, iar adminul îl vede în tabul **Cerere**, chiar dacă nu îl mai are nimeni. Alimentul e deja scris, deci nu completează nimic.
+Pe un aliment din bucătăria lui, un utilizator apasă **„Fă-l vizibil tuturor”**, iar adminul îl vede în tabul **Cerere**, chiar dacă nu îl mai are nimeni. Alimentul e deja scris, deci nu completează nimic.
 
 - Telefonul trimite întâi ce are nesincronizat, apoi `POST /api/foods/{foodId}/proposal`. Cere internet.
-- Îl poate propune doar cineva care modifică bucătăria. Un cititor primește 403, iar pentru alimentul altei bucătării răspunsul e 404.
+- Îl poate cere doar cineva care modifică bucătăria. Un cititor primește 403, iar pentru alimentul altei bucătării răspunsul e 404.
 - Răspunsul stă în coloana `foods.proposal`: gol, `proposed` sau `rejected`. O schimbă doar serverul: ce trimite telefonul la sincronizare nu contează.
-- Pe pagina alimentului scrie apoi unde s-a ajuns: propus, respins sau intrat în bază. Un aliment respins nu se mai poate propune.
+- Pe pagina alimentului scrie apoi unde s-a ajuns: se verifică, rămâne doar în bucătăria ta sau e vizibil tuturor. După un refuz, butonul nu mai apare.
 - Butonul nu apare în contul de probă și nici la admini, care pun alimentele direct în bază.
 
 ## „Raportează o greșeală”

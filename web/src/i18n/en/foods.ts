@@ -63,12 +63,12 @@ export const foods = {
     kitchenShort: 'your kitchen',
   },
   proposal: {
-    text: 'Only you and your kitchen see it. If others could use it too, propose it.',
-    action: 'Propose for everyone',
-    sent: 'Thanks. An admin will check the values.',
-    waiting: 'Proposed for everyone. An admin will check it.',
-    rejected: 'The admin didn’t add it for everyone. You can keep using it.',
-    inBase: 'Everyone has it now: it’s among the verified foods too.',
+    text: 'Right now only you and your kitchen see this food.',
+    action: 'Make it visible to everyone',
+    note: 'We check the values first, then all users see it.',
+    waiting: 'We’re checking the values. If they’re right, everyone will see this food.',
+    rejected: 'This food stays only in your kitchen.',
+    inBase: 'Everyone can see this food now.',
   },
   report: {
     action: 'Report a mistake',
