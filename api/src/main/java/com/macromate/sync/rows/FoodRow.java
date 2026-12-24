@@ -31,6 +31,7 @@ public record FoodRow(
         @Nullable UUID photoId,
         UUID createdBy,
         @Nullable UUID kitchenId,
+        @Nullable String proposal,
         Instant createdAt,
         Instant updatedAt,
         @Nullable Instant deletedAt,

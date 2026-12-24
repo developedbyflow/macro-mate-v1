@@ -63,6 +63,14 @@ export const foods = {
     kitchen: 'Din bucătăria ta · adăugat de {{name}}',
     kitchenShort: 'bucătăria ta',
   },
+  proposal: {
+    text: 'Îl vezi doar tu și bucătăria ta. Dacă le-ar folosi și altora, propune-l.',
+    action: 'Propune pentru toți',
+    sent: 'Mulțumim. Adminul verifică valorile.',
+    waiting: 'Propus pentru toți. Adminul îl verifică.',
+    rejected: 'Adminul nu l-a adăugat pentru toți. Tu îl folosești în continuare.',
+    inBase: 'Acum îl au toți: e și printre alimentele verificate.',
+  },
   report: {
     action: 'Raportează o greșeală',
     title: 'Ce e greșit la {{name}}?',

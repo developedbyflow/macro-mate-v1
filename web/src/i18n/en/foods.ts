@@ -62,6 +62,14 @@ export const foods = {
     kitchen: 'From your kitchen · added by {{name}}',
     kitchenShort: 'your kitchen',
   },
+  proposal: {
+    text: 'Only you and your kitchen see it. If others could use it too, propose it.',
+    action: 'Propose for everyone',
+    sent: 'Thanks. An admin will check the values.',
+    waiting: 'Proposed for everyone. An admin will check it.',
+    rejected: 'The admin didn’t add it for everyone. You can keep using it.',
+    inBase: 'Everyone has it now: it’s among the verified foods too.',
+  },
   report: {
     action: 'Report a mistake',
     title: 'What’s wrong with {{name}}?',

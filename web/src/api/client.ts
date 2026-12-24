@@ -87,11 +87,13 @@ export const api = {
   deleteAccount: (password: string | null) => request<void>('POST', '/api/auth/me/delete', { password }),
 
   reportFood: (foodId: string, message: string) => request<void>('POST', `/api/foods/${foodId}/reports`, { message }),
+  proposeFood: (foodId: string) => request<void>('POST', `/api/foods/${foodId}/proposal`),
 
   adminUsers: () => request<AdminUser[]>('GET', '/api/admin/users'),
   setAdmin: (userId: string, admin: boolean) => request<AdminUser>('PUT', `/api/admin/users/${userId}/role`, { admin }),
   foodDemand: () => request<FoodDemand[]>('GET', '/api/admin/food-demand'),
   wantedFood: (foodId: string) => request<Food>('GET', `/api/admin/food-demand/${foodId}`),
+  rejectFood: (foodId: string) => request<void>('POST', `/api/admin/food-demand/${foodId}/reject`),
   openReports: () => request<OpenReport[]>('GET', '/api/admin/reports'),
   resolveReport: (reportId: string) => request<void>('POST', `/api/admin/reports/${reportId}/resolve`),
 

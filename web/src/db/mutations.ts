@@ -2,7 +2,7 @@ import type { RowOf, TableName } from '@/api/types'
 import { db, getMeta, kitchenTables, personalTables } from './database'
 import { requestSync } from './sync'
 
-type NewRow<T extends TableName> = Omit<RowOf<T>, 'createdAt' | 'updatedAt' | 'deletedAt' | 'version' | 'createdBy' | 'userId' | 'kitchenId'> &
+type NewRow<T extends TableName> = Omit<RowOf<T>, 'createdAt' | 'updatedAt' | 'deletedAt' | 'version' | 'createdBy' | 'userId' | 'kitchenId' | 'proposal'> &
   Partial<Pick<RowOf<T>, 'createdAt' | 'version'>>
 
 export function newId() {

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { api } from '@/api/client'
@@ -9,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useMe } from '@/hooks/use-data'
 import { useOnline } from '@/hooks/use-online'
+import { minKitchens, needsAnswer } from '@/lib/base-foods'
 import { categoryLabel } from '@/lib/categories'
 import { longDate } from '@/lib/dates'
 import { errorText } from '@/lib/errors'
@@ -72,25 +74,35 @@ function demandName(row: FoodDemand) {
 
 function DemandTab() {
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const [showAll, setShowAll] = useState(false)
   const demand = useQuery({ queryKey: ['admin', 'demand'], queryFn: api.foodDemand })
+  const reject = useMutation({
+    mutationFn: api.rejectFood,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'demand'] }),
+    onError: (error) => toast.error(errorText(error)),
+  })
+  const all = demand.data ?? []
+  const rows = showAll ? all : all.filter(needsAnswer)
 
   return (
     <section className="space-y-3 pt-2">
-      <p className="text-sm text-muted-foreground">{t('admin.demand.intro')}</p>
+      <p className="text-sm text-muted-foreground">{t('admin.demand.intro', { count: minKitchens })}</p>
       {!demand.data ? (
         <Loading error={demand.error} />
-      ) : demand.data.length === 0 ? (
+      ) : rows.length === 0 ? (
         <p className="py-6 text-sm text-muted-foreground">{t('admin.demand.empty')}</p>
       ) : (
         <ul className="divide-y rounded-2xl border bg-card text-sm">
-          {demand.data.map((row) => (
-            <li key={row.foodId} className="flex items-center gap-3 px-4 py-3">
-              <div className="min-w-0 flex-1">
+          {rows.map((row) => (
+            <li key={row.foodId} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+              <div className="min-w-0 flex-1 basis-40">
                 <div className="truncate font-medium">
                   {demandName(row)}
                   {row.brand && <span className="text-muted-foreground"> · {row.brand}</span>}
                 </div>
                 <div className="text-xs text-muted-foreground">
+                  {row.proposed && <span className="font-medium text-primary">{t('admin.demand.proposed')} · </span>}
                   {t('admin.demand.kitchens', { count: row.kitchens })} · {categoryLabel(row.category)}
                   {row.barcode && ` · ${row.barcode}`}
                 </div>
@@ -98,13 +110,25 @@ function DemandTab() {
               {row.inBase ? (
                 <span className="shrink-0 text-xs text-muted-foreground">{t('admin.demand.inBase')}</span>
               ) : (
-                <Button size="sm" variant="secondary" className="shrink-0" render={<Link to="/admin/foods/$foodId" params={{ foodId: row.foodId }} />} nativeButton={false}>
-                  {t('admin.demand.promote')}
-                </Button>
+                <div className="ml-auto flex shrink-0 gap-2">
+                  {row.proposed && (
+                    <Button size="sm" variant="ghost" disabled={reject.isPending} onClick={() => reject.mutate(row.foodId)}>
+                      {t('admin.demand.reject')}
+                    </Button>
+                  )}
+                  <Button size="sm" variant="secondary" render={<Link to="/admin/foods/$foodId" params={{ foodId: row.foodId }} />} nativeButton={false}>
+                    {t('admin.demand.promote')}
+                  </Button>
+                </div>
               )}
             </li>
           ))}
         </ul>
+      )}
+      {(showAll || all.length > rows.length) && (
+        <Button variant="ghost" size="sm" onClick={() => setShowAll(!showAll)}>
+          {showAll ? t('admin.demand.showWanted') : t('admin.demand.showAll', { count: all.length })}
+        </Button>
       )}
     </section>
   )

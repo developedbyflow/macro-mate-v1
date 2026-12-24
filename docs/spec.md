@@ -178,7 +178,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Calculatorul și țintele (modificabile), cu obiectivul: greutatea țintă și ritmul.
    - Excluderi și „îmi place”.
    - Contul (nume, email, parolă, ștergerea contului), bucătăria, limba și ieșirea din cont.
-   - Pentru admini, linkul spre **Administrare**: taburile Cerere (alimentele adăugate în bucătării, grupate după cod de bare sau nume, cu „Pune în bază”), Rapoarte și Utilizatori (rolurile).
+   - Pentru admini, linkul spre **Administrare**: taburile Cerere (alimentele adăugate în bucătării, grupate după cod de bare sau nume: cele propuse și cele din cel puțin 3 bucătării, cu „Pune în bază” și „Respinge”), Rapoarte și Utilizatori (rolurile).
 
 Peste tot unde apare o listă de rețete sau alimente, ce ai exclus nu apare.
 
@@ -302,7 +302,8 @@ Adăugat apoi, tot pe 2026-10-04:
   - contul nou din pagina de login (`/register`), cu email de confirmare prin Resend (link `/confirm-account`, 2 ore), retrimiterea emailului și 403 la login până la confirmare; conturile vechi, cele din invitație și cele din `create-user` sunt confirmate direct;
   - rolul `admin` (tabelul `user_roles`), dat din pagina Administrare sau cu `set-role` pe server; pe laptop, primul cont de test e admin;
   - `foods.kitchen_id`: alimentele adăugate de utilizatori rămân în bucătăria lor; baza generală o modifică doar adminii; la plecarea din bucătărie, alimentele ei se copiază și tot ce arăta spre ele arată spre copii; AI-ul vede doar baza generală și bucătăria ta; lista de conturi din sincronizare are doar membrii bucătăriei;
-  - pagina Administrare: Cerere („Pune în bază” deschide formularul cu valorile, iar la salvare face o copie în baza generală), Rapoarte, Utilizatori;
+  - pagina Administrare: Cerere („Pune în bază” deschide formularul cu valorile, iar la salvare face o copie în baza generală; arată cele propuse și cele din cel puțin 3 bucătării, restul cu „Arată toate”), Rapoarte, Utilizatori;
+  - „Propune pentru toți” la alimentele bucătăriei tale, cu răspunsul în `foods.proposal`;
   - „Raportează o greșeală” la alimentele din baza generală;
   - limita zilnică la AI: 20 pe utilizator, 5 pe cont de probă, 300 pe toată aplicația, fără limită pentru admini;
   - ștergerea contului din Profil;

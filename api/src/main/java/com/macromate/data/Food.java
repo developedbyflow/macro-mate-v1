@@ -16,6 +16,9 @@ import org.hibernate.type.SqlTypes;
 @Entity
 @Table(name = "foods")
 public class Food extends SharedEntity {
+    public static final String PROPOSED = "proposed";
+    public static final String REJECTED = "rejected";
+
     private String name;
     private String nameEn;
     private String brand;
@@ -36,4 +39,6 @@ public class Food extends SharedEntity {
     private String source;
     private UUID photoId;
     private UUID kitchenId;
+    /** Null, {@link #PROPOSED} or {@link #REJECTED}: whether someone asked to have it in the general base. */
+    private String proposal;
 }

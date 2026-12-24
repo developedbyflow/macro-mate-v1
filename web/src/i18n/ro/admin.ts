@@ -10,7 +10,9 @@ export const admin = {
     users: 'Utilizatori',
   },
   demand: {
-    intro: 'Alimentele pe care utilizatorii le-au adăugat în bucătăriile lor, de la cele mai cerute. Pune-le în baza generală ca să le vadă toți.',
+    intro_one: 'Alimentele propuse de utilizatori și cele adăugate în cel puțin {{count}} bucătărie. Le verifici, apoi le pui în baza generală.',
+    intro_few: 'Alimentele propuse de utilizatori și cele adăugate în cel puțin {{count}} bucătării. Le verifici, apoi le pui în baza generală.',
+    intro_other: 'Alimentele propuse de utilizatori și cele adăugate în cel puțin {{count}} de bucătării. Le verifici, apoi le pui în baza generală.',
     kitchens_one: 'în {{count}} bucătărie',
     kitchens_few: 'în {{count}} bucătării',
     kitchens_other: 'în {{count}} de bucătării',
@@ -18,7 +20,11 @@ export const admin = {
     promote: 'Pune în bază',
     check: 'Verifică valorile cu eticheta și corectează ce e greșit. După ce apeși „Pune în bază”, toți văd alimentul ca verificat.',
     gone: 'Alimentul a fost șters sau e deja în bază.',
-    empty: 'Utilizatorii n-au adăugat încă alimente în bucătăriile lor.',
+    empty: 'Nimic de verificat acum.',
+    proposed: 'propus',
+    reject: 'Respinge',
+    showAll: 'Arată toate ({{count}})',
+    showWanted: 'Arată doar ce e de verificat',
   },
   reports: {
     intro: 'Greșeli raportate de utilizatori la alimentele din baza generală. Corectezi alimentul, apoi apeși „Rezolvat”.',

@@ -398,6 +398,26 @@
         }
       }
     },
+    "/api/foods/{foodId}/proposal" : {
+      "post" : {
+        "tags" : [ "food-proposal-controller" ],
+        "operationId" : "propose",
+        "parameters" : [ {
+          "name" : "foodId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/auth/reset-password" : {
       "post" : {
         "tags" : [ "account-controller" ],
@@ -748,6 +768,26 @@
         "operationId" : "resolve",
         "parameters" : [ {
           "name" : "reportId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/admin/food-demand/{foodId}/reject" : {
+      "post" : {
+        "tags" : [ "admin-controller" ],
+        "operationId" : "reject",
+        "parameters" : [ {
+          "name" : "foodId",
           "in" : "path",
           "required" : true,
           "schema" : {
@@ -1758,6 +1798,9 @@
             "type" : [ "string", "null" ],
             "format" : "uuid"
           },
+          "proposal" : {
+            "type" : [ "string", "null" ]
+          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -1775,7 +1818,7 @@
             "format" : "int64"
           }
         },
-        "required" : [ "barcode", "brand", "carbsG", "category", "createdAt", "createdBy", "deletedAt", "estimatedFields", "fatG", "fiberG", "glycemicGrade", "gradesReason", "gradesReasonEn", "id", "kcal", "kitchenId", "name", "nameEn", "photoId", "proteinG", "sodiumMg", "source", "unitWeightG", "updatedAt", "version" ]
+        "required" : [ "barcode", "brand", "carbsG", "category", "createdAt", "createdBy", "deletedAt", "estimatedFields", "fatG", "fiberG", "glycemicGrade", "gradesReason", "gradesReasonEn", "id", "kcal", "kitchenId", "name", "nameEn", "photoId", "proposal", "proteinG", "sodiumMg", "source", "unitWeightG", "updatedAt", "version" ]
       },
       "JournalEntryRow" : {
         "properties" : {
@@ -2574,11 +2617,14 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "proposed" : {
+            "type" : "boolean"
+          },
           "inBase" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "barcode", "brand", "category", "foodId", "inBase", "kitchens", "name", "nameEn" ]
+        "required" : [ "barcode", "brand", "category", "foodId", "inBase", "kitchens", "name", "nameEn", "proposed" ]
       }
     }
   }

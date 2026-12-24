@@ -146,6 +146,34 @@ class AdminTest extends ApiTest {
     }
 
     @Test
+    void aProposedFoodWaitsForAnAnswer() {
+        var admin = login(ADMIN);
+        var ana = newUser("Ana");
+        var name = "Zacuscă " + UUID.randomUUID();
+        var food = addFood(ana, name, "");
+        assertThat(demandFor(admin, name)).singleElement().satisfies(row -> assertThat(row.get("proposed").asBoolean()).isFalse());
+
+        assertThat(newUser("Dan").post("/api/foods/" + food + "/proposal", null).status()).as("not Dan's food").isEqualTo(404);
+        assertThat(guest().post("/api/foods/" + food + "/proposal", null).status()).isEqualTo(401);
+        assertThat(ana.post("/api/foods/" + food + "/proposal", null).status()).isEqualTo(204);
+        assertThat(demandFor(admin, name)).singleElement().satisfies(row -> assertThat(row.get("proposed").asBoolean()).isTrue());
+        assertThat(proposalOf(ana, food)).isEqualTo("proposed");
+
+        assertThat(ana.post("/api/admin/food-demand/" + food + "/reject", null).status()).isEqualTo(403);
+        assertThat(admin.post("/api/admin/food-demand/" + food + "/reject", null).status()).isEqualTo(204);
+        assertThat(proposalOf(ana, food)).isEqualTo("rejected");
+
+        ana.post("/api/foods/" + food + "/proposal", null);
+        ana.push(upsert("foods", food, Map.of("name", name, "category", "dairy", "kcal", 70, "proposal", "proposed")));
+        assertThat(proposalOf(ana, food)).as("neither asking again nor a sync changes the answer").isEqualTo("rejected");
+        assertThat(demandFor(admin, name)).singleElement().satisfies(row -> assertThat(row.get("proposed").asBoolean()).isFalse());
+    }
+
+    private static String proposalOf(ApiClient client, UUID foodId) {
+        return client.pull(0).get("foods").valueStream().filter(f -> f.get("id").asString().equals(foodId.toString())).findFirst().orElseThrow().get("proposal").asString();
+    }
+
+    @Test
     void foodsWithTheSameBarcodeCountAsOne() {
         var admin = login(ADMIN);
         var barcode = String.valueOf(System.nanoTime());

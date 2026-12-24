@@ -21,6 +21,7 @@ export function food(overrides: Partial<Food> & Pick<Food, 'name' | 'category' |
     source: 'manual',
     photoId: null,
     kitchenId: null,
+    proposal: null,
     createdBy: 'user',
     createdAt: '2026-10-04T00:00:00Z',
     updatedAt: '2026-10-04T00:00:00Z',
