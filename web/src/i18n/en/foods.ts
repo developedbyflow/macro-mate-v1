@@ -66,21 +66,13 @@ export const foods = {
   origin: {
     base: 'Verified',
     kitchen: 'From your kitchen · added by {{name}}',
-    kitchenShort: 'your kitchen',
+    kitchenShort: 'my kitchen',
   },
   existing: {
     title: 'Already here?',
     same: 'Yes, this one',
     other: 'No, it’s different',
     barcodeSaved: 'The barcode was saved to {{name}}. Next time a scan finds it.',
-  },
-  proposal: {
-    text: 'Right now only you and your kitchen see this food.',
-    action: 'Make it visible to everyone',
-    note: 'We check the values first, then all users see it.',
-    waiting: 'We’re checking the values. If they’re right, everyone will see this food.',
-    rejected: 'This food stays only in your kitchen.',
-    inBase: 'Everyone can see this food now.',
   },
   report: {
     action: 'Report a mistake',

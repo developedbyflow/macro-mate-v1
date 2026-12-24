@@ -196,22 +196,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/foods/{foodId}/proposal": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["propose"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/auth/reset-password": {
         parameters: {
             query?: never;
@@ -478,22 +462,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["resolve"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/food-demand/{foodId}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["reject"];
         delete?: never;
         options?: never;
         head?: never;
@@ -977,7 +945,6 @@ export interface components {
             createdBy: string;
             /** Format: uuid */
             kitchenId: string | null;
-            proposal: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1307,7 +1274,6 @@ export interface components {
             category: string;
             /** Format: int32 */
             kitchens: number;
-            proposed: boolean;
             inBase: boolean;
         };
     };
@@ -1635,26 +1601,6 @@ export interface operations {
                 "application/json": components["schemas"]["FoodReportRequest"];
             };
         };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    propose: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                foodId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
         responses: {
             /** @description No Content */
             204: {
@@ -2031,26 +1977,6 @@ export interface operations {
             header?: never;
             path: {
                 reportId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    reject: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                foodId: string;
             };
             cookie?: never;
         };

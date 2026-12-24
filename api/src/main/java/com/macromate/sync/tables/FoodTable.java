@@ -81,7 +81,6 @@ public class FoodTable extends SyncTable<Food, FoodRow> {
                 e.getPhotoId(),
                 e.getCreatedBy(),
                 e.getKitchenId(),
-                e.getProposal(),
                 e.getCreatedAt(),
                 e.getUpdatedAt(),
                 e.getDeletedAt(),

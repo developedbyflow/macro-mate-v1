@@ -43,12 +43,6 @@ class AdminController {
         return demand.find(foodId);
     }
 
-    @PostMapping("/food-demand/{foodId}/reject")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void reject(@PathVariable UUID foodId) {
-        demand.reject(foodId);
-    }
-
     @GetMapping("/reports")
     List<OpenReport> reports() {
         return reports.open();

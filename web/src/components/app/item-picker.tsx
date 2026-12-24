@@ -16,6 +16,7 @@ import { categoryLabel } from '@/lib/categories'
 import { num, units } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { GradeBadges } from './badges'
+import { KitchenLabel } from './kitchen-label'
 import { MealItems } from './meal-items'
 import { MacroLine } from './nutrients'
 import { NumberStepper } from './number-stepper'
@@ -230,7 +231,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
                       <button
                         key={food.id}
                         type="button"
-                        className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left active:bg-muted"
+                        className={cn('flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left active:bg-muted', food.kitchenId != null && 'bg-primary/10')}
                         onClick={() => choose({ kind: 'food', food, grams: food.unitWeightG ?? 100 })}
                       >
                         <div className="min-w-0 flex-1">
@@ -238,6 +239,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
                             {pantry.has(food.id) && <Refrigerator className="size-3.5 shrink-0 text-primary" />}
                             <span className="truncate">{foodName(food)}</span>
                             {food.brand && <span className="truncate text-muted-foreground">· {food.brand}</span>}
+                            <KitchenLabel food={food} />
                           </div>
                           <div className="text-xs text-muted-foreground">
                             {Math.round(food.kcal)} kcal / 100 g · {categoryLabel(food.category)}

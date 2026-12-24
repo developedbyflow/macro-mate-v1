@@ -11,6 +11,7 @@ import { foodGrades } from '@/lib/nutrition'
 import { togglePantry } from '@/lib/pantry'
 import { cn } from '@/lib/utils'
 import { GlycemicBadge, ProteinBadge, VolumeBadge } from './badges'
+import { KitchenLabel } from './kitchen-label'
 import { Photo } from './photo'
 import { foodName } from '@/lib/food-name'
 import { locale } from '@/i18n'
@@ -146,9 +147,12 @@ export function FoodTable({ foods, pantry, markKitchen }: { foods: Food[]; pantr
                   >
                     <Photo id={food.photoId} className="size-9 shrink-0 rounded-lg" fallback={<span className="text-xs font-semibold">{foodName(food).slice(0, 1)}</span>} />
                     <span className="min-w-0">
-                      <span className="block truncate font-medium">{foodName(food)}</span>
+                      <span className="flex items-center gap-1.5 font-medium">
+                        <span className="truncate">{foodName(food)}</span>
+                        <KitchenLabel food={food} />
+                      </span>
                       <span className="block truncate text-xs text-muted-foreground">
-                        {[food.brand, categoryLabel(food.category), food.kitchenId != null ? t('foods.origin.kitchenShort') : null].filter(Boolean).join(' · ')}
+                        {[food.brand, categoryLabel(food.category)].filter(Boolean).join(' · ')}
                       </span>
                     </span>
                   </Link>

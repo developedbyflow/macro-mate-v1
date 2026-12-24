@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { BadgeCheck, Ban, Flag, Heart, Pencil, Refrigerator, Trash2, Users, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, Ban, Flag, Heart, Pencil, Refrigerator, Trash2, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -17,11 +17,9 @@ import { api } from '@/api/client'
 import { useOnline } from '@/hooks/use-online'
 import { errorText } from '@/lib/errors'
 import { deleteRow } from '@/db/mutations'
-import { syncFully } from '@/db/sync'
 import type { Food } from '@/api/types'
-import { useCanEditFood, useCanEditKitchen, useFood, useFoods, useMe, usePantryFoodIds, useProfile, useUsersById } from '@/hooks/use-data'
+import { useCanEditFood, useCanEditKitchen, useFood, usePantryFoodIds, useProfile, useUsersById } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
-import { isInBase } from '@/lib/base-foods'
 import { categoryLabel } from '@/lib/categories'
 import { countryName } from '@/lib/countries'
 import { num, units } from '@/lib/format'
@@ -56,7 +54,6 @@ function FoodPage() {
   const ownerId = useOwnerId()
   const canEdit = useCanEditFood(food)
   const canEditKitchen = useCanEditKitchen()
-  const me = useMe()
   const [reporting, setReporting] = useState(false)
 
   if (!food) return <PageHeader title={t('fallback.food')} back />
@@ -160,7 +157,6 @@ function FoodPage() {
               </Button>
             </div>
           )}
-          {food.kitchenId != null && canEdit && me && !me.isAdmin && !me.isDemo && <Proposal food={food} />}
           <ReportDialog foodId={food.id} name={foodName(food)} open={reporting} onOpenChange={setReporting} />
 
           {canEdit && <ConfirmDelete
@@ -179,33 +175,6 @@ function FoodPage() {
         </div>
       </main>
     </>
-  )
-}
-
-/** Asks the admin to put a food of this kitchen in the general base, and shows what came of it. */
-function Proposal({ food }: { food: Food }) {
-  const { t } = useTranslation()
-  const online = useOnline()
-  const foods = useFoods()
-  const propose = useMutation({
-    mutationFn: async () => {
-      await syncFully() // a food added a moment ago may not be on the server yet
-      await api.proposeFood(food.id)
-      await syncFully()
-    },
-    onError: (error) => toast.error(errorText(error)),
-  })
-
-  if (isInBase(food, foods)) return <p className="text-center text-xs text-muted-foreground">{t('foods.proposal.inBase')}</p>
-  if (food.proposal) return <p className="text-center text-xs text-muted-foreground">{t(food.proposal === 'rejected' ? 'foods.proposal.rejected' : 'foods.proposal.waiting')}</p>
-  return (
-    <div className="space-y-2 rounded-2xl border bg-card p-4 text-sm">
-      <p className="text-muted-foreground">{t('foods.proposal.text')}</p>
-      <Button variant="outline" className="w-full" disabled={!online || propose.isPending} onClick={() => propose.mutate()}>
-        <Users className="size-4" /> {t('foods.proposal.action')}
-      </Button>
-      <p className="text-xs text-muted-foreground">{t('foods.proposal.note')}</p>
-    </div>
   )
 }
 

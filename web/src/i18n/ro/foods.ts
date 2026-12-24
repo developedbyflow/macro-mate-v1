@@ -67,21 +67,13 @@ export const foods = {
   origin: {
     base: 'Verificat',
     kitchen: 'Din bucătăria ta · adăugat de {{name}}',
-    kitchenShort: 'bucătăria ta',
+    kitchenShort: 'bucătăria mea',
   },
   existing: {
     title: 'Există deja?',
     same: 'Da, e acesta',
     other: 'Nu, e altul',
     barcodeSaved: 'Codul de bare a fost salvat la {{name}}. Data viitoare îl găsești scanând.',
-  },
-  proposal: {
-    text: 'Acum vezi alimentul doar tu și cei din bucătăria ta.',
-    action: 'Fă-l vizibil tuturor',
-    note: 'Întâi verificăm valorile, apoi apare la toți utilizatorii.',
-    waiting: 'Verificăm valorile. Dacă sunt bune, alimentul apare la toți.',
-    rejected: 'Alimentul rămâne doar în bucătăria ta.',
-    inBase: 'Alimentul e acum vizibil tuturor.',
   },
   report: {
     action: 'Raportează o greșeală',

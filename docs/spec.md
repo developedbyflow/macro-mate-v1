@@ -80,7 +80,7 @@ Cheia DeepSeek stă doar pe server, nu ajunge niciodată în telefon.
   - cu „Încearcă fără cont”: un cont de probă cu date de exemplu, șters automat după 24 de ore. Nu poate schimba emailul sau parola și are 5 cereri AI pe zi.
 - Login cu email și parolă. Sesiunea ține mult, ca să nu te loghezi des de pe telefon. Numele, emailul (cu link de confirmare pe adresa nouă) și parola se schimbă din Profil; parola uitată se resetează dintr-un link pe email.
 - **Ștergerea contului**, din Profil, cu parola: se șterg de tot jurnalul, greutățile, profilul și restul datelor personale. Dacă ești singur în bucătărie, se șterge și bucătăria, cu tot ce are; altfel rămâne la ceilalți.
-- **Roluri**: un cont e utilizator sau **admin**. Adminul modifică baza generală, pune în ea alimentele cerute din bucătării, rezolvă rapoartele și dă roluri, din pagina Administrare. Primul admin se face pe server, cu `set-role`. Ultimul admin nu-și poate pierde rolul.
+- **Roluri**: un cont e utilizator sau **admin**. Adminul modifică baza generală, pune în ea alimentele adăugate de mai multe bucătării, rezolvă rapoartele și dă roluri, din pagina Administrare. Primul admin se face pe server, cu `set-role`. Ultimul admin nu-și poate pierde rolul.
 - **Comune tuturor conturilor**: baza generală de alimente. O modifică doar adminii; ceilalți pot raporta o greșeală.
 - **Comune în bucătărie**: alimentele adăugate de membri, cămara, rețetele, variantele, meal plan-urile și listele de cumpărături ([bucataria.md](bucataria.md)).
 - **Ale fiecăruia**: țintele, jurnalul, greutatea, excluderile și ce îi place.
@@ -150,7 +150,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Cercul cu calorii și cardul de sub el duc la **Progres**.
    - Fără reclame. Baza generală o îngrijește adminul; ce adaugi tu rămâne în bucătăria ta.
 2. **Alimente**
-   - Listă cu căutare (după numele în română sau în engleză) și filtre: categorie, notă glicemică, de proteină și de volum, cămara, bucătăria mea (ce nu e în baza generală), țara (alimentele fără țară rămân mereu; filtrul apare de la două țări în sus). La „Toate”, alimentele bucătăriei au fundal verde.
+   - Listă cu căutare (după numele în română sau în engleză) și filtre: categorie, notă glicemică, de proteină și de volum, cămara, bucătăria mea (ce nu e în baza generală), țara (alimentele fără țară rămân mereu; filtrul apare de la două țări în sus). La „Toate”, alimentele bucătăriei au fundal verde și eticheta „bucătăria mea”.
    - Fișa alimentului arată valorile (la 100 g, pe o bucată sau la orice gramaj), notele, motivul notelor și de unde e: „✓ Verificat” (din baza generală, unde adaugă doar adminul) sau „Din bucătăria ta · adăugat de …”, plus „înregistrat în România”, dacă are țară. Un aliment din baza generală nu se poate edita decât de admin; ceilalți au „Raportează o greșeală”.
    - Un aliment nou se adaugă scanând codul, cu o poză la etichetă sau manual (§6).
 3. **Rețete**
@@ -178,7 +178,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Calculatorul și țintele (modificabile), cu obiectivul: greutatea țintă și ritmul.
    - Excluderi și „îmi place”.
    - Contul (nume, email, parolă, ștergerea contului), bucătăria, limba și ieșirea din cont.
-   - Pentru admini, linkul spre **Administrare**: taburile Cerere (alimentele adăugate în bucătării, grupate după cod de bare sau nume: cele cerute de utilizatori și cele din cel puțin 3 bucătării, cu „Pune în bază”, „Respinge” și „Seamănă cu: …” când baza are ceva apropiat), Rapoarte și Utilizatori (rolurile).
+   - Pentru admini, linkul spre **Administrare**: taburile Cerere (alimentele adăugate în bucătării, grupate după cod de bare sau nume: cele din cel puțin 3 bucătării, cu „Pune în bază” și „Seamănă cu: …” când baza are ceva apropiat), Rapoarte și Utilizatori (rolurile).
 
 Peste tot unde apare o listă de rețete sau alimente, ce ai exclus nu apare.
 
@@ -305,8 +305,7 @@ Adăugat apoi, tot pe 2026-10-04:
   - contul nou din pagina de login (`/register`), cu email de confirmare prin Resend (link `/confirm-account`, 2 ore), retrimiterea emailului și 403 la login până la confirmare; conturile vechi, cele din invitație și cele din `create-user` sunt confirmate direct;
   - rolul `admin` (tabelul `user_roles`), dat din pagina Administrare sau cu `set-role` pe server; pe laptop, primul cont de test e admin;
   - `foods.kitchen_id`: alimentele adăugate de utilizatori rămân în bucătăria lor; baza generală o modifică doar adminii; la plecarea din bucătărie, alimentele ei se copiază și tot ce arăta spre ele arată spre copii; AI-ul vede doar baza generală și bucătăria ta; lista de conturi din sincronizare are doar membrii bucătăriei;
-  - pagina Administrare: Cerere („Pune în bază” deschide formularul cu valorile, iar la salvare face o copie în baza generală; arată cele cerute de utilizatori și cele din cel puțin 3 bucătării, restul cu „Arată toate”), Rapoarte, Utilizatori;
-  - „Fă-l vizibil tuturor” la alimentele bucătăriei tale, cu răspunsul în `foods.proposal`;
+  - pagina Administrare: Cerere („Pune în bază” deschide formularul cu valorile, iar la salvare face o copie în baza generală; arată cele din cel puțin 3 bucătării, restul cu „Arată toate”), Rapoarte, Utilizatori;
   - „Raportează o greșeală” la alimentele din baza generală;
   - țara de unde a fost luat un produs (`foods.country`), cu filtru în listă; „Există deja?” la adăugare și „Seamănă cu” în Cerere, ca să nu apară duplicate;
   - limita zilnică la AI: 20 pe utilizator, 5 pe cont de probă, 300 pe toată aplicația, fără limită pentru admini;

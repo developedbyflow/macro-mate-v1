@@ -7,6 +7,7 @@ import type { FoodDraft } from '@/lib/food-draft'
 import { foodName } from '@/lib/food-name'
 import { kcal, num } from '@/lib/format'
 import { similarFoods } from '@/lib/similar-foods'
+import { KitchenLabel } from './kitchen-label'
 
 type Props = {
   draft: FoodDraft
@@ -32,7 +33,7 @@ export function ExistingFoods({ draft, foods, onChoose }: Props) {
             <div className="min-w-0 flex-1 basis-40">
               <div className="font-medium">
                 {foodName(food)}
-                {food.brand && <span className="text-muted-foreground"> · {food.brand}</span>}
+                {food.brand && <span className="text-muted-foreground"> · {food.brand}</span>} <KitchenLabel food={food} />
               </div>
               <div className="text-xs text-muted-foreground tabular-nums">
                 {kcal(food.kcal)} kcal · {t('nutrients.proteinShort')} {num(food.proteinG)} · {t('nutrients.carbsShort')} {num(food.carbsG)} · {t('nutrients.fatShort')} {num(food.fatG)}

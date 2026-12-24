@@ -76,15 +76,9 @@ function demandName(row: FoodDemand) {
 
 function DemandTab() {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
   const foods = useFoods()
   const [showAll, setShowAll] = useState(false)
   const demand = useQuery({ queryKey: ['admin', 'demand'], queryFn: api.foodDemand })
-  const reject = useMutation({
-    mutationFn: api.rejectFood,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'demand'] }),
-    onError: (error) => toast.error(errorText(error)),
-  })
   const all = demand.data ?? []
   const rows = showAll ? all : all.filter(needsAnswer)
   const base = baseFoods(foods)
@@ -107,7 +101,6 @@ function DemandTab() {
                   {row.brand && <span className="text-muted-foreground"> · {row.brand}</span>}
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  {row.proposed && <span className="font-medium text-primary">{t('admin.demand.proposed')} · </span>}
                   {t('admin.demand.kitchens', { count: row.kitchens })} · {categoryLabel(row.category)}
                   {row.barcode && ` · ${row.barcode}`}
                 </div>
@@ -116,16 +109,9 @@ function DemandTab() {
               {row.inBase ? (
                 <span className="shrink-0 text-xs text-muted-foreground">{t('admin.demand.inBase')}</span>
               ) : (
-                <div className="ml-auto flex shrink-0 gap-2">
-                  {row.proposed && (
-                    <Button size="sm" variant="ghost" disabled={reject.isPending} onClick={() => reject.mutate(row.foodId)}>
-                      {t('admin.demand.reject')}
-                    </Button>
-                  )}
-                  <Button size="sm" variant="secondary" render={<Link to="/admin/foods/$foodId" params={{ foodId: row.foodId }} />} nativeButton={false}>
-                    {t('admin.demand.promote')}
-                  </Button>
-                </div>
+                <Button className="ml-auto shrink-0" size="sm" variant="secondary" render={<Link to="/admin/foods/$foodId" params={{ foodId: row.foodId }} />} nativeButton={false}>
+                  {t('admin.demand.promote')}
+                </Button>
               )}
             </li>
           ))}
