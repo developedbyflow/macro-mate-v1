@@ -209,7 +209,7 @@ protected void setOwner(Food food, FoodRow row, SyncActor actor) {
 ### Un aliment nou
 
 - **Utilizator**: alimentul intră în bucătăria ta. În liste are fundal verde și eticheta „bucătăria mea”, iar pe fișă scrie „Din bucătăria ta · adăugat de …”.
-- **Admin**: pe pagina „Aliment nou” e bifa **„Adaugă în baza generală”**, bifată de la început. Debifată, alimentul rămâne în bucătăria adminului.
+- **Admin**: pe pagina „Aliment nou” e bifa **„Adaugă în baza generală”**, debifată de la început: alimentul rămâne în bucătăria adminului, ca la oricine. Bifată, alimentul intră direct în baza generală. Dacă te hotărăști mai târziu, apeși **„Pune în baza generală”** pe pagina alimentului tău: deschide formularul de verificare descris la [Cerere](#cerere), iar la salvare intră în bază o copie. Al tău rămâne la tine.
 
 În telefon, `saveRow` din `web/src/db/mutations.ts` pune `kitchenId` pe aliment: gol pentru baza generală, altfel bucătăria ținută în Dexie.
 
@@ -269,7 +269,7 @@ return SPACES.matcher(letters).replaceAll(" ").strip();
 
 `Normalizer.normalize(…, NFD)` desparte fiecare literă de semnul ei: „â” devine „a” plus „^”. `ACCENTS` găsește semnele, care se șterg. `SPACES` face din mai multe spații unul singur.
 
-**„Pune în bază”** deschide formularul completat cu valorile alimentului (`GET /api/admin/food-demand/{foodId}`), pe pagina `/admin/foods/{foodId}`. Valorile ghicite de AI au marcajul „estimat”. Le compari cu eticheta, corectezi ce e greșit și salvezi. Abia atunci intră în baza generală o **copie**, cu id nou și cu tine ca autor, marcată „✓ Verificat”.
+**„Pune în bază”** deschide formularul completat cu valorile alimentului (`GET /api/admin/food-demand/{foodId}`), pe pagina `/admin/foods/{foodId}`. La alimentele bucătăriei tale, același formular se deschide și din pagina alimentului. Valorile ghicite de AI au marcajul „estimat”. Le compari cu eticheta, corectezi ce e greșit și salvezi. Abia atunci intră în baza generală o **copie**, cu id nou și cu tine ca autor, marcată „✓ Verificat”.
 
 Alimentele din bucătării rămân neatinse: cine le avea vede de acum și copia din baza generală. Pe a lui o recunoaște după fundalul verde și eticheta „bucătăria mea” (`KitchenLabel` din `web/src/components/app/kitchen-label.tsx`). Dacă o modifică, baza generală nu se schimbă. Dacă alimentul a fost șters sau e deja în bază, API-ul răspunde 404. Dacă îi schimbi numele și nu are cod de bare, rămâne în listă, pentru că numele nu se mai potrivesc.
 

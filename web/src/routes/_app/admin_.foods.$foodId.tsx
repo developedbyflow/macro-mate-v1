@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { api, ApiError } from '@/api/client'
@@ -19,11 +19,12 @@ export const Route = createFileRoute('/_app/admin_/foods/$foodId')({
   component: AddToBasePage,
 })
 
-/** The admin checks a food from someone's kitchen. Saving adds a copy to the general base. */
+/** The admin checks a food from a kitchen, their own or someone else's. Saving adds a copy to the general base. */
 function AddToBasePage() {
   const { t } = useTranslation()
   const { foodId } = Route.useParams()
   const navigate = useNavigate()
+  const { history } = useRouter()
   const queryClient = useQueryClient()
   const ownerId = useOwnerId()
   const foods = useFoods()
@@ -36,7 +37,9 @@ function AddToBasePage() {
     await syncFully()
     toast.success(t('foods.new.addedToBase', { name: foodName(row) }))
     await queryClient.invalidateQueries({ queryKey: ['admin', 'demand'] })
-    await navigate({ to: '/admin', replace: true })
+    // To the list of demands or to the food, wherever the admin came from.
+    if (history.canGoBack()) history.back()
+    else await navigate({ to: '/admin', replace: true })
   }
 
   /** With the barcode on the food of the base, the one from the kitchen counts as already added. */

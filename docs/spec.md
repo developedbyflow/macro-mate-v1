@@ -203,7 +203,7 @@ flowchart TD
 - La fiecare aliment, DeepSeek întoarce: valorile care lipsesc, categoria, `glycemic_grade` și un motiv de o propoziție.
 - La salvarea în baza generală, dacă numele e scris într-o singură limbă, DeepSeek îl traduce în cealaltă. Dacă nu răspunde, alimentul se salvează cu numele scris.
 - Fără internet, alimentul se salvează cu ce ai completat tu. Notele vin când revine internetul.
-- Alimentul nou intră în bucătăria ta. Un admin are bifa „Adaugă în baza generală”.
+- Alimentul nou intră în bucătăria ta. Un admin are bifa „Adaugă în baza generală”, debifată de la început, iar pe alimentele lui butonul „Pune în baza generală”.
 
 **Criteriile date AI-ului**, ca notele să fie la fel de la un aliment la altul:
 - **Glicemic**, pentru cine are rezistență la insulină. Se judecă după **încărcătura glicemică** a unei porții obișnuite: indicele glicemic × gramele de carbohidrați din porție / 100.

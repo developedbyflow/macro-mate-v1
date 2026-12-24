@@ -51,7 +51,7 @@ export const foods = {
     needsInternet: 'Ai nevoie de internet.',
     saveFood: 'Salvează alimentul',
     addToBase: 'Adaugă în baza generală',
-    addToBaseHint: 'Îl văd toți utilizatorii. Dacă debifezi, rămâne doar în bucătăria ta.',
+    addToBaseHint: 'Bifează doar dacă vrei să-l vadă toți utilizatorii. Altfel rămâne în bucătăria ta.',
     translated: 'Tradus automat: „{{name}}”. Dacă nu e bine, îl corectezi la „Editează”.',
     notTranslated: 'Numele nu a putut fi tradus acum. Îl scrii tu la „Editează”, din lista de limbi.',
     addedToBase: '{{name}} a fost adăugat în baza generală.',
@@ -74,6 +74,10 @@ export const foods = {
     same: 'Da, e acesta',
     other: 'Nu, e altul',
     barcodeSaved: 'Codul de bare a fost salvat la {{name}}. Data viitoare îl găsești scanând.',
+  },
+  toBase: {
+    action: 'Pune în baza generală',
+    already: 'Alimentul e și în baza generală.',
   },
   report: {
     action: 'Raportează o greșeală',

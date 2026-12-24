@@ -50,7 +50,7 @@ export const foods = {
     needsInternet: 'You need internet.',
     saveFood: 'Save food',
     addToBase: 'Add to the shared base',
-    addToBaseHint: 'Everyone will see it. Untick to keep it in your kitchen only.',
+    addToBaseHint: 'Tick it only if everyone should see this food. Otherwise it stays in your kitchen.',
     translated: 'Translated automatically: “{{name}}”. If it’s wrong, fix it in “Edit”.',
     notTranslated: 'The name couldn’t be translated now. Add it yourself in “Edit”, from the list of languages.',
     addedToBase: '{{name}} was added to the shared base.',
@@ -73,6 +73,10 @@ export const foods = {
     same: 'Yes, this one',
     other: 'No, it’s different',
     barcodeSaved: 'The barcode was saved to {{name}}. Next time a scan finds it.',
+  },
+  toBase: {
+    action: 'Add to the shared base',
+    already: 'This food is in the shared base too.',
   },
   report: {
     action: 'Report a mistake',

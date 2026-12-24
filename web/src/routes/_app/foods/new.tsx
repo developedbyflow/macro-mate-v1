@@ -41,7 +41,7 @@ function NewFoodPage() {
   const canAdd = useCanAddFood()
   const canEditKitchen = useCanEditKitchen()
   const foods = useFoods()
-  const [toBase, setToBase] = useState(true)
+  const [toBase, setToBase] = useState(false)
   const base = (me?.isAdmin ?? false) && (toBase || !canEditKitchen)
   const ai = useAiStatus()
   const [step, setStep] = useState<Step>(

@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { BadgeCheck, Ban, Flag, Heart, Pencil, Refrigerator, Trash2, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, Ban, Flag, Heart, Pencil, Refrigerator, Trash2, Users, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -17,9 +17,11 @@ import { api } from '@/api/client'
 import { useOnline } from '@/hooks/use-online'
 import { errorText } from '@/lib/errors'
 import { deleteRow } from '@/db/mutations'
+import { syncFully } from '@/db/sync'
 import type { Food } from '@/api/types'
-import { useCanEditFood, useCanEditKitchen, useFood, usePantryFoodIds, useProfile, useUsersById } from '@/hooks/use-data'
+import { useCanEditFood, useCanEditKitchen, useFood, useFoods, useMe, usePantryFoodIds, useProfile, useUsersById } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
+import { isInBase } from '@/lib/base-foods'
 import { categoryLabel } from '@/lib/categories'
 import { countryName } from '@/lib/countries'
 import { num, units } from '@/lib/format'
@@ -54,6 +56,7 @@ function FoodPage() {
   const ownerId = useOwnerId()
   const canEdit = useCanEditFood(food)
   const canEditKitchen = useCanEditKitchen()
+  const me = useMe()
   const [reporting, setReporting] = useState(false)
 
   if (!food) return <PageHeader title={t('fallback.food')} back />
@@ -157,6 +160,7 @@ function FoodPage() {
               </Button>
             </div>
           )}
+          {food.kitchenId != null && me?.isAdmin && <AddToBase food={food} />}
           <ReportDialog foodId={food.id} name={foodName(food)} open={reporting} onOpenChange={setReporting} />
 
           {canEdit && <ConfirmDelete
@@ -175,6 +179,28 @@ function FoodPage() {
         </div>
       </main>
     </>
+  )
+}
+
+/** For admins: a food of their kitchen, checked once more, goes into the general base. */
+function AddToBase({ food }: { food: Food }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const online = useOnline()
+  const foods = useFoods()
+  const open = useMutation({
+    mutationFn: async () => {
+      await syncFully() // the form reads the food from the server, which may not have it yet
+      await navigate({ to: '/admin/foods/$foodId', params: { foodId: food.id } })
+    },
+    onError: (error) => toast.error(errorText(error)),
+  })
+
+  if (isInBase(food, foods)) return <p className="text-center text-xs text-muted-foreground">{t('foods.toBase.already')}</p>
+  return (
+    <Button variant="outline" className="w-full" disabled={!online || open.isPending} onClick={() => open.mutate()}>
+      <Users className="size-4" /> {t('foods.toBase.action')}
+    </Button>
   )
 }
 
