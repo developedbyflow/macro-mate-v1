@@ -1,6 +1,7 @@
 import { api } from '@/api/client'
 import type { Food } from '@/api/types'
 import i18n from '@/i18n'
+import { countryOfTimeZone } from './countries'
 
 const nutrientLabels = { kcal: 'kcal', proteinG: 'protein', carbsG: 'carbs', fatG: 'fat', fiberG: 'fiber', sodiumMg: 'sodium' } as const
 
@@ -30,6 +31,8 @@ export type FoodDraft = {
   nameEn: string
   brand: string
   barcode: string
+  /** Null until someone chooses. Until then a product, so a food with a brand or a barcode, gets the country the phone is in. */
+  country: string | null
   category: string
   values: Record<NutrientKey, string>
   unitWeightG: string
@@ -47,6 +50,7 @@ export function emptyDraft(): FoodDraft {
     nameEn: '',
     brand: '',
     barcode: '',
+    country: null,
     category: '',
     values: { kcal: '', proteinG: '', carbsG: '', fatG: '', fiberG: '', sodiumMg: '' },
     unitWeightG: '',
@@ -65,6 +69,7 @@ export function draftFromFood(food: Food): FoodDraft {
     nameEn: food.nameEn ?? '',
     brand: food.brand ?? '',
     barcode: food.barcode ?? '',
+    country: food.country ?? '',
     category: food.category,
     values: Object.fromEntries(nutrientFields.map((f) => [f.key, String(food[f.key])])) as Record<NutrientKey, string>,
     unitWeightG: food.unitWeightG ? String(food.unitWeightG) : '',
@@ -75,6 +80,10 @@ export function draftFromFood(food: Food): FoodDraft {
     source: food.source,
     photoId: food.photoId,
   }
+}
+
+export function draftCountry(draft: FoodDraft) {
+  return draft.country ?? (draft.brand.trim() || draft.barcode ? countryOfTimeZone() : '')
 }
 
 export function parseNumber(text: string) {
@@ -116,6 +125,7 @@ export function foodFromDraft(draft: FoodDraft) {
     nameEn: draft.nameEn.trim() || null,
     brand: draft.brand.trim() || null,
     barcode: draft.barcode.trim() || null,
+    country: draftCountry(draft) || null,
     category: draft.category,
     kcal: values.kcal ?? 0,
     proteinG: values.proteinG ?? 0,

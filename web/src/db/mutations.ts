@@ -1,4 +1,4 @@
-import type { RowOf, TableName } from '@/api/types'
+import type { Food, RowOf, TableName } from '@/api/types'
 import { db, getMeta, kitchenTables, personalTables } from './database'
 import { requestSync } from './sync'
 
@@ -37,6 +37,13 @@ export async function saveRow<T extends TableName>(table: T, row: NewRow<T>, own
   })
   requestSync()
   return full as unknown as RowOf<T>
+}
+
+/** The next scan of this product finds the food. A food keeps the barcode it already has. */
+export async function saveBarcode(food: Food, barcode: string, ownerId: string) {
+  if (!barcode || food.barcode) return false
+  await saveRow('foods', { ...food, barcode }, ownerId)
+  return true
 }
 
 export async function deleteRow(table: TableName, id: string) {

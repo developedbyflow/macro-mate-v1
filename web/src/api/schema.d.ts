@@ -930,6 +930,7 @@ export interface components {
             nameEn: string | null;
             brand: string | null;
             barcode: string | null;
+            country: string | null;
             category: string;
             /** Format: double */
             kcal: number;

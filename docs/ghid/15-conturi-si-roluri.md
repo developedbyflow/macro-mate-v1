@@ -273,6 +273,8 @@ return SPACES.matcher(letters).replaceAll(" ").strip();
 
 Alimentele din bucătării rămân neatinse: cine le avea vede de acum și copia din baza generală. Dacă alimentul a fost șters sau e deja în bază, API-ul răspunde 404. Dacă îi schimbi numele și nu are cod de bare, rămâne în listă, pentru că numele nu se mai potrivesc.
 
+**„Seamănă cu: …”** apare când baza generală are un aliment cu nume apropiat, dar fără același cod de bare. Apeși „Pune în bază” și compari valorile. Dacă e același aliment, alegi **„Da, e acesta”**: codul de bare se salvează la cel din bază, iar cererea devine „deja în bază”. Regula după care se compară e în [capitolul 6](06-alimente-scanare-ai.md).
+
 **„Respinge”** apare la cele cerute (`POST /api/admin/food-demand/{foodId}/reject`). Alimentul nu mai e „cerut de un utilizator”, iar cine l-a adăugat îl păstrează în bucătăria lui.
 
 ### Rapoarte

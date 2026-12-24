@@ -21,6 +21,7 @@ export const admin = {
     empty: 'Nothing to check right now.',
     proposed: 'asked for by a user',
     reject: 'Reject',
+    similar: 'Looks like: {{names}}',
     showAll: 'Show all ({{count}})',
     showWanted: 'Show only what needs checking',
   },

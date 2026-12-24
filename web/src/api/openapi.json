@@ -1737,6 +1737,9 @@
           "barcode" : {
             "type" : [ "string", "null" ]
           },
+          "country" : {
+            "type" : [ "string", "null" ]
+          },
           "category" : {
             "type" : "string"
           },
@@ -1818,7 +1821,7 @@
             "format" : "int64"
           }
         },
-        "required" : [ "barcode", "brand", "carbsG", "category", "createdAt", "createdBy", "deletedAt", "estimatedFields", "fatG", "fiberG", "glycemicGrade", "gradesReason", "gradesReasonEn", "id", "kcal", "kitchenId", "name", "nameEn", "photoId", "proposal", "proteinG", "sodiumMg", "source", "unitWeightG", "updatedAt", "version" ]
+        "required" : [ "barcode", "brand", "carbsG", "category", "country", "createdAt", "createdBy", "deletedAt", "estimatedFields", "fatG", "fiberG", "glycemicGrade", "gradesReason", "gradesReasonEn", "id", "kcal", "kitchenId", "name", "nameEn", "photoId", "proposal", "proteinG", "sodiumMg", "source", "unitWeightG", "updatedAt", "version" ]
       },
       "JournalEntryRow" : {
         "properties" : {

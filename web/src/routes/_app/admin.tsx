@@ -8,12 +8,14 @@ import type { FoodDemand } from '@/api/types'
 import { PageHeader } from '@/components/app/page-header'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useMe } from '@/hooks/use-data'
+import { useFoods, useMe } from '@/hooks/use-data'
 import { useOnline } from '@/hooks/use-online'
-import { minKitchens, needsAnswer } from '@/lib/base-foods'
+import { baseFoods, minKitchens, needsAnswer } from '@/lib/base-foods'
 import { categoryLabel } from '@/lib/categories'
 import { longDate } from '@/lib/dates'
 import { errorText } from '@/lib/errors'
+import { foodName } from '@/lib/food-name'
+import { similarFoods } from '@/lib/similar-foods'
 import { currentLanguage } from '@/i18n'
 
 export const Route = createFileRoute('/_app/admin')({
@@ -75,6 +77,7 @@ function demandName(row: FoodDemand) {
 function DemandTab() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
+  const foods = useFoods()
   const [showAll, setShowAll] = useState(false)
   const demand = useQuery({ queryKey: ['admin', 'demand'], queryFn: api.foodDemand })
   const reject = useMutation({
@@ -84,6 +87,8 @@ function DemandTab() {
   })
   const all = demand.data ?? []
   const rows = showAll ? all : all.filter(needsAnswer)
+  const base = baseFoods(foods)
+  const similarTo = (row: FoodDemand) => (row.inBase ? [] : similarFoods(row, base)).map((food) => [foodName(food), food.brand].filter(Boolean).join(' '))
 
   return (
     <section className="space-y-3 pt-2">
@@ -106,6 +111,7 @@ function DemandTab() {
                   {t('admin.demand.kitchens', { count: row.kitchens })} · {categoryLabel(row.category)}
                   {row.barcode && ` · ${row.barcode}`}
                 </div>
+                {similarTo(row).length > 0 && <div className="text-xs font-medium">{t('admin.demand.similar', { names: similarTo(row).join(', ') })}</div>}
               </div>
               {row.inBase ? (
                 <span className="shrink-0 text-xs text-muted-foreground">{t('admin.demand.inBase')}</span>

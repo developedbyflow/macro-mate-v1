@@ -2,7 +2,7 @@ export function normalize(text: string) {
   return text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim()
 }
 
-function withinOneEdit(a: string, b: string) {
+export function withinOneEdit(a: string, b: string) {
   if (Math.abs(a.length - b.length) > 1) return false
   let i = 0
   let j = 0

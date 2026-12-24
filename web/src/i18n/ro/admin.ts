@@ -23,6 +23,7 @@ export const admin = {
     empty: 'Nimic de verificat acum.',
     proposed: 'cerut de un utilizator',
     reject: 'Respinge',
+    similar: 'Seamănă cu: {{names}}',
     showAll: 'Arată toate ({{count}})',
     showWanted: 'Arată doar ce e de verificat',
   },

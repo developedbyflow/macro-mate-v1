@@ -5,6 +5,7 @@ import com.macromate.data.FoodCategories;
 import com.macromate.sync.SyncActor;
 import com.macromate.sync.rows.FoodRow;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class FoodTable extends SyncTable<Food, FoodRow> {
     private static final Set<String> GRADES = Set.of("A", "B", "C");
+    private static final Set<String> COUNTRIES = Set.of(Locale.getISOCountries());
 
     FoodTable() {
         super(Food.class, FoodRow.class);
@@ -26,6 +28,7 @@ public class FoodTable extends SyncTable<Food, FoodRow> {
         if (!inRange(row.sodiumMg(), 0, 40000)) return "invalid-sodium";
         if (row.unitWeightG() != null && !inRange(row.unitWeightG(), 0.1, 5000)) return "invalid-unit-weight";
         if (row.glycemicGrade() != null && !GRADES.contains(row.glycemicGrade())) return "invalid-glycemic-grade";
+        if (row.country() != null && !COUNTRIES.contains(row.country())) return "invalid-country";
         return null;
     }
 
@@ -35,6 +38,7 @@ public class FoodTable extends SyncTable<Food, FoodRow> {
         e.setNameEn(row.nameEn());
         e.setBrand(row.brand());
         e.setBarcode(row.barcode());
+        e.setCountry(row.country());
         e.setCategory(row.category());
         e.setKcal(row.kcal());
         e.setProteinG(row.proteinG());
@@ -60,6 +64,7 @@ public class FoodTable extends SyncTable<Food, FoodRow> {
                 e.getNameEn(),
                 e.getBrand(),
                 e.getBarcode(),
+                e.getCountry(),
                 e.getCategory(),
                 e.getKcal(),
                 e.getProteinG(),

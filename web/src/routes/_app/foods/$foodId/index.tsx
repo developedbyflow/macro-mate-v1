@@ -23,6 +23,7 @@ import { useCanEditFood, useCanEditKitchen, useFood, useFoods, useMe, usePantryF
 import { useOwnerId } from '@/hooks/use-owner'
 import { isInBase } from '@/lib/base-foods'
 import { categoryLabel } from '@/lib/categories'
+import { countryName } from '@/lib/countries'
 import { num, units } from '@/lib/format'
 import { foodGrades, forGrams } from '@/lib/nutrition'
 import { togglePantry } from '@/lib/pantry'
@@ -147,6 +148,7 @@ function FoodPage() {
               t('foods.origin.kitchen', { name: users.get(food.createdBy) ?? '—' })
             )}{' '}
             · {source ? t(source) : food.source}
+            {food.country && ` · ${t('foods.detail.country', { country: countryName(food.country) })}`}
             {food.barcode && ` · ${t('foods.detail.barcode', { code: food.barcode })}`}
           </p>
 

@@ -1,18 +1,21 @@
 import { useMutation } from '@tanstack/react-query'
 import { Sparkles } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ApiError } from '@/api/client'
+import type { Food } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAiStatus } from '@/hooks/use-ai-status'
-import { draftValues, enrichDraft, nutrientFields, type FoodDraft, type NutrientKey } from '@/lib/food-draft'
+import { draftCountry, draftValues, enrichDraft, nutrientFields, type FoodDraft, type NutrientKey } from '@/lib/food-draft'
 import { categoryCodes, categoryLabel } from '@/lib/categories'
+import { countryOptions } from '@/lib/countries'
 import { proteinGrade, volumeGrade } from '@/lib/nutrition'
 import { cn } from '@/lib/utils'
 import { EstimatedBadge, GlycemicBadge, ProteinBadge, VolumeBadge } from './badges'
+import { ExistingFoods } from './existing-foods'
 import { NativeSelect } from './native-select'
 import { PhotoInput } from './photo'
 import { foodReason, primaryNameField } from '@/lib/food-name'
@@ -21,14 +24,18 @@ type Props = {
   initial: FoodDraft
   submitLabel: string
   onSubmit: (draft: FoodDraft) => Promise<void>
+  /** For a new food: the ones it may be a duplicate of, and what happens when it is. */
+  existing?: { foods: Food[]; onChoose: (food: Food, draft: FoodDraft) => Promise<void> }
 }
 
-export function FoodForm({ initial, submitLabel, onSubmit }: Props) {
+export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
   const { t } = useTranslation()
   const primary = primaryNameField()
   const secondary = primary === 'name' ? 'nameEn' : 'name'
   const [draft, setDraft] = useState(initial)
   const [errors, setErrors] = useState<string[]>([])
+  const countries = useMemo(() => countryOptions(), [])
+  const country = draftCountry(draft)
   const ai = useAiStatus()
 
   const enrich = useMutation({
@@ -105,7 +112,20 @@ export function FoodForm({ initial, submitLabel, onSubmit }: Props) {
               </NativeSelect>
             </div>
           </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="country">{t('foods.form.country')}</Label>
+            <NativeSelect id="country" value={country} onChange={(e) => set('country', e.target.value)}>
+              <option value="">{t('foods.form.noCountry')}</option>
+              {countries.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.name}
+                </option>
+              ))}
+            </NativeSelect>
+            {draft.country == null && country && <p className="text-xs text-muted-foreground">{t('foods.form.countryGuessed')}</p>}
+          </div>
         </div>
+        {existing && <ExistingFoods draft={draft} foods={existing.foods} onChoose={(food) => existing.onChoose(food, draft)} />}
       </div>
 
       <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">

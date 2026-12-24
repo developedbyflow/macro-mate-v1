@@ -8,6 +8,7 @@ export function food(overrides: Partial<Food> & Pick<Food, 'name' | 'category' |
     nameEn: null,
     brand: null,
     barcode: null,
+    country: null,
     proteinG: 0,
     carbsG: 0,
     fatG: 0,

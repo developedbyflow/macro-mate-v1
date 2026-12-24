@@ -66,6 +66,23 @@ class SyncTest extends ApiTest {
     }
 
     @Test
+    void aFoodKeepsTheCountryItWasBoughtIn() {
+        var ana = newUser("Ana");
+        var olympus = UUID.randomUUID();
+        var banana = UUID.randomUUID();
+        var wrong = UUID.randomUUID();
+        var rejected = ana.push(
+                upsert("foods", olympus, Map.of("name", "Iaurt grecesc", "brand", "Olympus", "country", "RO", "category", "dairy", "kcal", 120)),
+                upsert("foods", banana, Map.of("name", "Banană", "category", "fruits", "kcal", 89)),
+                upsert("foods", wrong, Map.of("name", "Ceva", "country", "România", "category", "dairy", "kcal", 10)));
+
+        assertThat(rejected).isEqualTo(Map.of(wrong, "invalid-country"));
+        var foods = ana.pull(0).get("foods");
+        assertThat(find(foods, olympus).get("country").asString()).isEqualTo("RO");
+        assertThat(find(foods, banana).get("country").isNull()).isTrue();
+    }
+
+    @Test
     void serverFieldsSentByTheClientAreIgnored() {
         var ana = newUser("Ana");
         var me = ana.pull(0).get("userProfiles").get(0).get("userId");

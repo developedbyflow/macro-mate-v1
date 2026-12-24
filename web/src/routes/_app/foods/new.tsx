@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { api, ApiError, OfflineError } from '@/api/client'
+import type { Food } from '@/api/types'
 import { FoodForm } from '@/components/app/food-form'
 import { useAiStatus } from '@/hooks/use-ai-status'
 import { emptyDraft, enrichDraft, foodFromDraft, type FoodDraft } from '@/lib/food-draft'
@@ -13,9 +14,9 @@ import { Scanner } from '@/components/app/scanner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { db } from '@/db/database'
-import { newId, saveRow } from '@/db/mutations'
+import { newId, saveBarcode, saveRow } from '@/db/mutations'
 import { useOwnerId } from '@/hooks/use-owner'
-import { useCanAddFood, useCanEditKitchen, useMe } from '@/hooks/use-data'
+import { useCanAddFood, useCanEditKitchen, useFoods, useMe } from '@/hooks/use-data'
 import { addToPantry } from '@/lib/pantry'
 import { imageToDataUrl } from '@/lib/photos'
 import { foodName, primaryNameField } from '@/lib/food-name'
@@ -40,6 +41,7 @@ function NewFoodPage() {
   const me = useMe()
   const canAdd = useCanAddFood()
   const canEditKitchen = useCanEditKitchen()
+  const foods = useFoods()
   const [toBase, setToBase] = useState(true)
   const base = (me?.isAdmin ?? false) && (toBase || !canEditKitchen)
   const ai = useAiStatus()
@@ -118,6 +120,12 @@ function NewFoodPage() {
     await navigate({ to: '/foods/$foodId', params: { foodId: id }, replace: true })
   }
 
+  async function openExisting(food: Food, draft: FoodDraft) {
+    const canEdit = food.kitchenId == null ? me?.isAdmin : canEditKitchen
+    if (canEdit && (await saveBarcode(food, draft.barcode, ownerId))) toast.success(t('foods.existing.barcodeSaved', { name: foodName(food) }))
+    await navigate({ to: '/foods/$foodId', params: { foodId: food.id }, replace: true })
+  }
+
   if (!canAdd) return <ReadOnlyPage title={t('foods.new.title')} />
   return (
     <>
@@ -149,7 +157,7 @@ function NewFoodPage() {
             </span>
           </label>
         )}
-        {step.kind === 'form' && <FoodForm initial={step.draft} submitLabel={t('foods.new.saveFood')} onSubmit={save} />}
+        {step.kind === 'form' && <FoodForm initial={step.draft} submitLabel={t('foods.new.saveFood')} onSubmit={save} existing={{ foods, onChoose: openExisting }} />}
       </main>
 
       {step.kind === 'scanning' && <Scanner onDetected={(code) => void onDetected(code)} onClose={() => setStep({ kind: 'choose' })} />}

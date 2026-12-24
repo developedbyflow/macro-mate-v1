@@ -114,7 +114,7 @@ Reguli pentru toate tabelele sincronizate:
 
 | Tabel | Al cui e | Ce ține |
 |---|---|---|
-| `foods` | baza generală (`kitchen_id` gol) sau bucătăria | nume, marcă, cod de bare, categorie, valori la 100 g, greutatea unei bucăți, notele, motivul notelor, câmpurile estimate (`text[]`), sursa (Open Food Facts, etichetă sau manual), poza, bucătăria |
+| `foods` | baza generală (`kitchen_id` gol) sau bucătăria | nume, marcă, cod de bare, țara de unde a fost luat (`country`, gol la cele fără marcă), categorie, valori la 100 g, greutatea unei bucăți, notele, motivul notelor, câmpurile estimate (`text[]`), sursa (Open Food Facts, etichetă sau manual), poza, bucătăria |
 | `recipes` | bucătăria | nume, preparare, timp, dificultate, poză, ingredientele main (`uuid[]`, fără cantități) |
 | `recipe_variants` | bucătăria | rețeta, nume, porții, ingredientele cu grame (`jsonb`) |
 | `meal_plans` | bucătăria | nume, mesele (`jsonb`: etichetă + elemente, fiecare element e rețetă cu porții sau aliment cu grame) |
@@ -150,8 +150,8 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Cercul cu calorii și cardul de sub el duc la **Progres**.
    - Fără reclame. Baza generală o îngrijește adminul; ce adaugi tu rămâne în bucătăria ta.
 2. **Alimente**
-   - Listă cu căutare (după numele în română sau în engleză) și filtre: categorie, notă glicemică, de proteină și de volum, cămara.
-   - Fișa alimentului arată valorile (la 100 g, pe o bucată sau la orice gramaj), notele, motivul notelor și de unde e: „✓ Verificat” (din baza generală, unde adaugă doar adminul) sau „Din bucătăria ta · adăugat de …”. Un aliment din baza generală nu se poate edita decât de admin; ceilalți au „Raportează o greșeală”.
+   - Listă cu căutare (după numele în română sau în engleză) și filtre: categorie, notă glicemică, de proteină și de volum, cămara, țara (alimentele fără țară rămân mereu; filtrul apare de la două țări în sus).
+   - Fișa alimentului arată valorile (la 100 g, pe o bucată sau la orice gramaj), notele, motivul notelor și de unde e: „✓ Verificat” (din baza generală, unde adaugă doar adminul) sau „Din bucătăria ta · adăugat de …”, plus „înregistrat în România”, dacă are țară. Un aliment din baza generală nu se poate edita decât de admin; ceilalți au „Raportează o greșeală”.
    - Un aliment nou se adaugă scanând codul, cu o poză la etichetă sau manual (§6).
 3. **Rețete**
    - Listă cu poză, timp, dificultate și note.
@@ -178,7 +178,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Calculatorul și țintele (modificabile), cu obiectivul: greutatea țintă și ritmul.
    - Excluderi și „îmi place”.
    - Contul (nume, email, parolă, ștergerea contului), bucătăria, limba și ieșirea din cont.
-   - Pentru admini, linkul spre **Administrare**: taburile Cerere (alimentele adăugate în bucătării, grupate după cod de bare sau nume: cele cerute de utilizatori și cele din cel puțin 3 bucătării, cu „Pune în bază” și „Respinge”), Rapoarte și Utilizatori (rolurile).
+   - Pentru admini, linkul spre **Administrare**: taburile Cerere (alimentele adăugate în bucătării, grupate după cod de bare sau nume: cele cerute de utilizatori și cele din cel puțin 3 bucătării, cu „Pune în bază”, „Respinge” și „Seamănă cu: …” când baza are ceva apropiat), Rapoarte și Utilizatori (rolurile).
 
 Peste tot unde apare o listă de rețete sau alimente, ce ai exclus nu apare.
 
@@ -198,6 +198,8 @@ flowchart TD
 ```
 
 - Ce citește DeepSeek din poza etichetei e exact. Ce completează doar după nume e marcat „estimat”, în formular și pe pagina alimentului. Când adminul salvează alimentul în baza generală, marcajul dispare: valorile sunt verificate.
+- Țara vine completată la produse (cu marcă sau cod de bare), după fusul orar al telefonului; se poate schimba.
+- „Există deja?” apare sub nume când un aliment existent seamănă cu cel scris: „Da, e acesta” îl deschide pe cel existent, „Nu, e altul” continuă.
 - La fiecare aliment, DeepSeek întoarce: valorile care lipsesc, categoria, `glycemic_grade` și un motiv de o propoziție.
 - Fără internet, alimentul se salvează cu ce ai completat tu. Notele vin când revine internetul.
 - Alimentul nou intră în bucătăria ta. Un admin are bifa „Adaugă în baza generală”.
@@ -305,6 +307,7 @@ Adăugat apoi, tot pe 2026-10-04:
   - pagina Administrare: Cerere („Pune în bază” deschide formularul cu valorile, iar la salvare face o copie în baza generală; arată cele cerute de utilizatori și cele din cel puțin 3 bucătării, restul cu „Arată toate”), Rapoarte, Utilizatori;
   - „Fă-l vizibil tuturor” la alimentele bucătăriei tale, cu răspunsul în `foods.proposal`;
   - „Raportează o greșeală” la alimentele din baza generală;
+  - țara de unde a fost luat un produs (`foods.country`), cu filtru în listă; „Există deja?” la adăugare și „Seamănă cu” în Cerere, ca să nu apară duplicate;
   - limita zilnică la AI: 20 pe utilizator, 5 pe cont de probă, 300 pe toată aplicația, fără limită pentru admini;
   - ștergerea contului din Profil;
   - contul de probă: „Încearcă fără cont”, cu date de exemplu, șters automat după 24 de ore, cel mult 200 în același timp.

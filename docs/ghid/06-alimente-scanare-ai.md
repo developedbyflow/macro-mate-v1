@@ -42,6 +42,25 @@ GET /api/barcode/5941234567890
 
 Produsele românești lipsesc des. Atunci formularul se deschide doar cu codul completat, iar tu faci o poză la etichetă sau scrii valorile. La fel se întâmplă când Open Food Facts nu răspunde: API-ul spune asta (502), nu că produsul nu există.
 
+## Țara
+
+Valorile de pe etichetă țin de țara în care se vinde produsul. Câmpul **„Țara de unde l-ai luat”** ține minte asta, ca cineva din altă țară să știe de unde sunt valorile. Pe pagina alimentului scrie „înregistrat în România”, iar lista de alimente se poate filtra după țară.
+
+- La un produs, adică la un aliment cu marcă sau cu cod de bare, țara vine completată. Telefonul o află din **fusul lui orar**: `Europe/Bucharest` înseamnă România, `Europe/Athens` înseamnă Grecia. Nu cere permisiune și merge offline. Dacă l-ai luat din altă parte, o schimbi.
+- Bananele sau ouăle sunt la fel peste tot, deci rămân fără țară. Filtrul le arată mereu.
+- Filtrul apare când lista are alimente din cel puțin două țări. Cu una singură n-ar avea ce ascunde.
+
+Lista țărilor și ghicitul sunt în `web/src/lib/countries.ts`. Serverul primește doar coduri din standardul ISO (`FoodTable.java`); pentru altceva răspunde `invalid-country`.
+
+## „Există deja?”
+
+Scanarea recunoaște un produs doar dacă alimentul are codul de bare salvat. Dacă nu îl are, același iaurt s-ar adăuga a doua oară. De aceea formularul compară ce scrii cu alimentele pe care le ai deja și arată cel mult trei care seamănă:
+
+- **„Da, e acesta”** deschide alimentul existent. Dacă ai scanat un cod, iar alimentul nu are unul și ai voie să-l modifici, codul se salvează la el: data viitoare scanarea îl găsește.
+- **„Nu, e altul”** ascunde propunerea și continui.
+
+`similarFoods`, din `web/src/lib/similar-foods.ts`, numără cuvintele comune din nume și marcă, fără diacritice și cu o literă greșită acceptată. „Olympus iaurt grecesc 10%” seamănă cu „Iaurt grecesc · Olympus”. Nu seamănă două mărci diferite și nici două procente diferite: 2% și 10% sunt alimente diferite.
+
 ## DeepSeek
 
 **DeepSeek** e serviciul de AI. Aplicația folosește modelul `deepseek-flash`, adică DeepSeek-V4.1-Flash: primește text și imagini. Modelul e setat în `application.yml`, fișierul de setări al API-ului, la `deepseek.model`. Codul care îl cheamă e `ai/DeepSeek.java`. Căile către fișierele Java din capitolul ăsta pornesc din `api/src/main/java/com/macromate/`.

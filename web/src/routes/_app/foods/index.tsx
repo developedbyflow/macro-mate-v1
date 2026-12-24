@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ChevronDown, Droplet, Dumbbell, Plus, Refrigerator, Salad, Search, type LucideIcon } from 'lucide-react'
+import { ChevronDown, Droplet, Dumbbell, MapPin, Plus, Refrigerator, Salad, Search, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GradeBadges } from '@/components/app/badges'
@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { useCanAddFood, useExclusions, useFoods, usePantryFoodIds } from '@/hooks/use-data'
 import { useDesktop } from '@/hooks/use-desktop'
 import { categoryCodes, categoryLabel } from '@/lib/categories'
+import { countryOptions, matchesCountry } from '@/lib/countries'
 import { kcal, num } from '@/lib/format'
 import { foodGrades, isExcluded } from '@/lib/nutrition'
 import { search } from '@/lib/search'
@@ -21,7 +22,7 @@ export const Route = createFileRoute('/_app/foods/')({
   component: FoodsPage,
 })
 
-type Filter = { category: string | null; glycemic: string | null; protein: string | null; volume: string | null }
+type Filter = { category: string | null; glycemic: string | null; protein: string | null; volume: string | null; country: string | null }
 
 function FoodsPage() {
   const { t } = useTranslation()
@@ -30,7 +31,7 @@ function FoodsPage() {
   const exclusions = useExclusions()
   const desktop = useDesktop()
   const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState<Filter>({ category: null, glycemic: null, protein: null, volume: null })
+  const [filter, setFilter] = useState<Filter>({ category: null, glycemic: null, protein: null, volume: null, country: null })
   const pantry = usePantryFoodIds()
   const [chosenScope, setScope] = useState<'pantry' | 'all' | null>(null)
   const scope = chosenScope ?? (pantry.size > 0 ? 'pantry' : 'all')
@@ -42,6 +43,7 @@ function FoodsPage() {
         !isExcluded(f, exclusions) &&
         (!filter.category || f.category === filter.category) &&
         (scope === 'all' || pantry.has(f.id)) &&
+        matchesCountry(f, filter.country) &&
         (!filter.glycemic || grades.glycemic === filter.glycemic) &&
         (!filter.protein || grades.protein === filter.protein) &&
         (!filter.volume || grades.volume === filter.volume)
@@ -51,6 +53,8 @@ function FoodsPage() {
   }, [foods, exclusions, filter, scope, pantry, query])
 
   const usedCategories = useMemo(() => categoryCodes.filter((c) => foods.some((f) => f.category === c && !isExcluded(f, exclusions))), [foods, exclusions])
+
+  const countries = useMemo(() => countryOptions([...new Set(foods.flatMap((f) => f.country ?? []))]), [foods])
 
   return (
     <>
@@ -91,6 +95,16 @@ function FoodsPage() {
             <GradeSelect icon={Droplet} label={t('foods.glycemic')} value={filter.glycemic} onChange={(glycemic) => setFilter((f) => ({ ...f, glycemic }))} />
             <GradeSelect icon={Dumbbell} label={t('grades.protein.label')} value={filter.protein} onChange={(protein) => setFilter((f) => ({ ...f, protein }))} />
             <GradeSelect icon={Salad} label={t('grades.volume.label')} value={filter.volume} onChange={(volume) => setFilter((f) => ({ ...f, volume }))} />
+            {countries.length > 1 && (
+              <FilterSelect
+                icon={MapPin}
+                label={t('foods.list.country')}
+                all={t('foods.list.countryAll')}
+                options={countries.map((c) => ({ value: c.code, label: c.name }))}
+                value={filter.country}
+                onChange={(country) => setFilter((f) => ({ ...f, country }))}
+              />
+            )}
             {usedCategories.map((c) => (
               <Chip key={c} active={filter.category === c} onClick={() => setFilter((f) => ({ ...f, category: f.category === c ? null : c }))}>
                 {categoryLabel(c)}
@@ -152,8 +166,21 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   )
 }
 
-function GradeSelect({ icon: Icon, label, value, onChange }: { icon: LucideIcon; label: string; value: string | null; onChange: (value: string | null) => void }) {
+function GradeSelect({ label, ...props }: { icon: LucideIcon; label: string; value: string | null; onChange: (value: string | null) => void }) {
   const { t } = useTranslation()
+  return <FilterSelect label={label} all={t('foods.list.gradeAll', { label })} options={['A', 'B', 'C'].map((g) => ({ value: g, label: `${label} ${g}` }))} {...props} />
+}
+
+type FilterSelectProps = {
+  icon: LucideIcon
+  label: string
+  all: string
+  options: { value: string; label: string }[]
+  value: string | null
+  onChange: (value: string | null) => void
+}
+
+function FilterSelect({ icon: Icon, label, all, options, value, onChange }: FilterSelectProps) {
   return (
     <label
       className={cn(
@@ -163,10 +190,10 @@ function GradeSelect({ icon: Icon, label, value, onChange }: { icon: LucideIcon;
     >
       <Icon className="size-3.5" />
       <select aria-label={label} value={value ?? ''} onChange={(e) => onChange(e.target.value || null)} className="cursor-pointer appearance-none bg-transparent outline-none">
-        <option value="">{t('foods.list.gradeAll', { label })}</option>
-        {['A', 'B', 'C'].map((g) => (
-          <option key={g} value={g}>
-            {label} {g}
+        <option value="">{all}</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
           </option>
         ))}
       </select>
