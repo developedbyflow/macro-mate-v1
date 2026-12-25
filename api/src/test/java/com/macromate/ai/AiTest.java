@@ -153,15 +153,15 @@ class AiTest extends ApiTest {
     void translatesThePortionsOfAFoodTogether() {
         var ana = newUser("Ana");
         var url = "/api/ai/foods/translate-portions";
-        var rice = Map.of("food", "Orez", "portions", List.of(Map.of("name", "pumn"), Map.of("nameEn", "large cup")));
-        deepSeek.answers("{\"names\": [\"handful\", \" cana mare \"]}");
+        var rice = Map.of("food", "Orez", "portions", List.of(Map.of("name", "pumn"), Map.of("name", "large cup")));
+        deepSeek.answers("{\"names\": [{\"language\": \"ro\", \"translation\": \"handful\"}, {\"language\": \"en\", \"translation\": \" cana mare \"}]}");
         var portions = ana.post(url, rice).body().get("portions");
 
         assertThat(portions.at("/0/name").asString()).isEqualTo("pumn");
         assertThat(portions.at("/0/nameEn").asString()).isEqualTo("handful");
-        assertThat(portions.at("/1/name").asString()).isEqualTo("cana mare");
+        assertThat(portions.at("/1/name").asString()).as("written in English in the Romanian app").isEqualTo("cana mare");
         assertThat(portions.at("/1/nameEn").asString()).isEqualTo("large cup");
-        assertThat(deepSeek.lastText()).isEqualTo("Food: Orez\nRomanian: pumn\nEnglish: large cup");
+        assertThat(deepSeek.lastText()).isEqualTo("Food: Orez\npumn\nlarge cup");
         assertThat(deepSeek.lastQuestion().at("/thinking/type").asString()).as("thinking costs tokens").isEqualTo("disabled");
 
         var before = deepSeek.questions();
@@ -171,7 +171,7 @@ class AiTest extends ApiTest {
         assertThat(deepSeek.questions()).as("nothing to ask").isEqualTo(before);
         assertThat(used(ana)).isEqualTo(1);
 
-        deepSeek.answers("{\"names\": [\"handful\"]}");
+        deepSeek.answers("{\"names\": [{\"language\": \"ro\", \"translation\": \"handful\"}]}");
         assertRefused(ana.post(url, rice), 502, "DeepSeek a trimis un răspuns gol.");
     }
 

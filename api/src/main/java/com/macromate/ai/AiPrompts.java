@@ -31,7 +31,7 @@ final class AiPrompts {
             Translate this food name from {from} to {to}, as people write it on a shopping list. Keep brands and numbers as they are. Answer in JSON only: {"name": string}""";
 
     private static final String PORTION_NAMES = """
-            You receive a food and the names people gave to its portions, like a handful, a large cup or a small one, each in Romanian or in English. Translate each name into the other language, short and in lower case, as people measure food in a kitchen. Answer in JSON only, with one translation for each name, in the same order: {"names": string[]}""";
+            You receive a food and the names people gave to its portions, one per line, like a handful, a large cup or a small one. Each name is in Romanian or in English. Say which one, then translate the name into the other language, short and in lower case, as people measure food in a kitchen. Answer in JSON only, with one item for each name, in the same order: {"names": [{"language": "ro"|"en", "translation": string}]}""";
 
     private static final String FOOD_CATEGORY = """
             Choose the category of this food for a meal-planning app used in Romania, the way a shop would group it. You receive its name and sometimes the brand and what is in it. Use one code from this list: {categories}. {readyMeals} Answer in JSON only: {"category": string}""";

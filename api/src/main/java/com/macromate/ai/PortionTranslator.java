@@ -13,7 +13,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-/** All the portions of a food in one short question. The name of the food tells what "small" or "mic" is about. */
+/**
+ * All the portions of a food in one short question. The name of the food tells what "small" or "mic" is about.
+ * People may write a portion in either language, whatever the language of the app, so the AI also says which one it is.
+ */
 @Service
 @RequiredArgsConstructor
 class PortionTranslator {
@@ -21,7 +24,17 @@ class PortionTranslator {
 
     private final DeepSeek ai;
 
-    private record Answer(List<String> names) {}
+    private record Answer(List<Translation> names) {}
+
+    private record Translation(String language, String translation) {
+        static boolean isUsable(Translation t) {
+            return t != null && ("ro".equals(t.language) || "en".equals(t.language)) && isName(trimmed(t.translation));
+        }
+
+        PortionName of(String written) {
+            return "en".equals(language) ? new PortionName(trimmed(translation), written) : new PortionName(written, trimmed(translation));
+        }
+    }
 
     PortionNames translate(UUID userId, PortionNames request) {
         var portions = request.portions();
@@ -29,23 +42,19 @@ class PortionTranslator {
                 || !portions.stream().allMatch(PortionTranslator::hasOneName)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "PortionNamesNeeded");
         }
-        var question = "Food: " + trimmed(request.food()) + "\n" + portions.stream()
-                .map(portion -> isRomanian(portion) ? "Romanian: " + trimmed(portion.name()) : "English: " + trimmed(portion.nameEn()))
-                .collect(Collectors.joining("\n"));
+        var question = "Food: " + trimmed(request.food()) + "\n" + portions.stream().map(PortionTranslator::written).collect(Collectors.joining("\n"));
 
         var names = ai.askSimple(userId, AiPrompts.portionNames(), question, Answer.class).names();
-        if (names == null || names.size() != portions.size() || !names.stream().allMatch(name -> isName(trimmed(name)))) {
+        if (names == null || names.size() != portions.size() || !names.stream().allMatch(Translation::isUsable)) {
             throw DeepSeek.failed("AiEmptyAnswer");
         }
         return new PortionNames(request.food(), IntStream.range(0, names.size())
-                .mapToObj(i -> isRomanian(portions.get(i))
-                        ? new PortionName(portions.get(i).name(), trimmed(names.get(i)))
-                        : new PortionName(trimmed(names.get(i)), portions.get(i).nameEn()))
+                .mapToObj(i -> names.get(i).of(written(portions.get(i))))
                 .toList());
     }
 
-    private static boolean isRomanian(PortionName portion) {
-        return !trimmed(portion.name()).isEmpty();
+    private static String written(PortionName portion) {
+        return trimmed(portion.name()) + trimmed(portion.nameEn());
     }
 
     private static boolean hasOneName(PortionName portion) {

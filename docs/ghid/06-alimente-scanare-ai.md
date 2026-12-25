@@ -73,7 +73,7 @@ Un aliment poate avea mai multe **porții**, cu numele scrise de tine: „pumn�
 - **Adăugarea**: scrii numele și gramele, apoi apeși „Adaugă”. Fără nume, porția e o bucată (la uleiuri, sosuri și dulciuri, o lingură). Dacă scrii iar același nume, se schimbă gramele. Încap 20 de porții, cu nume de cel mult 40 de caractere.
 - **Porția principală** e prima, cea verde. Cu ea se completează gramele când adaugi alimentul la o masă, iar lista de cumpărături numără în ea. Apeși pe alta ca s-o schimbi.
 - **Pe pagina alimentului**, fiecare porție e un buton care arată valorile ei.
-- **În altă limbă**: la salvarea în baza generală, AI-ul traduce numele, toate într-o cerere: „pumn” devine „handful”. Dacă nu reușește, aplicația te anunță și încearcă din nou la următoarea salvare.
+- **În altă limbă**: la salvarea în baza generală, AI-ul traduce numele, toate într-o cerere: „pumn” devine „handful”. Poți scrie numele în oricare din cele două limbi, indiferent de limba aplicației: AI-ul o recunoaște și pune fiecare nume la locul lui. Dacă nu reușește, aplicația te anunță și încearcă din nou la următoarea salvare.
 - În jurnal se salvează doar gramele. Dacă schimbi o porție mai târziu, ce ai notat rămâne la fel.
 
 Pe server e `foods.portions`, iar în aplicație regulile sunt în `web/src/lib/portions.ts`.
