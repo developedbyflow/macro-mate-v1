@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input'
 import { deleteRow, saveRow } from '@/db/mutations'
 import { useCanEditKitchen, useFoodsById, useMealPlans, useMealPlansById, usePantryFoodIds, useRecipesById, useShoppingList, useVariantsById } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
-import { grams, units } from '@/lib/format'
+import { grams } from '@/lib/format'
 import { addToPantry, removeFromPantry } from '@/lib/pantry'
 import { buildShoppingList, pantryChange, type ShoppingItem } from '@/lib/shopping'
 import { cn } from '@/lib/utils'
@@ -175,7 +175,7 @@ function ListEditor({ list }: { list: ShoppingList }) {
                           <span className={cn('flex-1 text-sm', done && 'text-muted-foreground line-through')}>{item.name}</span>
                           <span className={cn('text-sm font-medium tabular-nums', done && 'text-muted-foreground')}>
                             {grams(item.grams)}
-                            {item.units != null && <span className="ml-1 text-xs font-normal text-muted-foreground">≈ {units(item.units, item.category)}</span>}
+                            {item.units != null && <span className="ml-1 text-xs font-normal text-muted-foreground">≈ {item.units}</span>}
                           </span>
                         </button>
                       </li>

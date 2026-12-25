@@ -6,6 +6,7 @@ import { useFoodsById, useRecipesById, useVariantsById } from '@/hooks/use-data'
 import { servings } from '@/lib/format'
 import { entryName } from '@/lib/journal'
 import { mealItemNutrients } from '@/lib/nutrition'
+import { mainPortion } from '@/lib/portions'
 import { MacroLine } from './nutrients'
 import { NumberStepper } from './number-stepper'
 
@@ -22,7 +23,7 @@ export function MealItems({ items, onChange }: { items: MealItem[]; onChange?: (
   return (
     <ul className="divide-y">
       {items.map((item) => {
-        const unit = foods.get(item.foodId ?? '')?.unitWeightG
+        const unit = mainPortion(foods.get(item.foodId ?? ''))?.grams
         return (
           <li key={item.id} className="space-y-2 px-3 py-2.5">
             <div className="flex items-start gap-2">

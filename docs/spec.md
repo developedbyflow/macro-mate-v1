@@ -114,7 +114,7 @@ Reguli pentru toate tabelele sincronizate:
 
 | Tabel | Al cui e | Ce ține |
 |---|---|---|
-| `foods` | baza generală (`kitchen_id` gol) sau bucătăria | nume, marcă, descriere, cod de bare, țara de unde a fost luat (`country`, gol la fructe, legume și ouă fără marcă), categorie, dacă valorile sunt pentru produsul gătit (`cooked`), valori la 100 g, greutatea unei bucăți, notele, motivul notelor, câmpurile estimate (`text[]`), sursa (Open Food Facts, etichetă sau manual), poza, bucătăria |
+| `foods` | baza generală (`kitchen_id` gol) sau bucătăria | nume, marcă, descriere, cod de bare, țara de unde a fost luat (`country`, gol la fructe, legume și ouă fără marcă), categorie, dacă valorile sunt pentru produsul gătit (`cooked`), valori la 100 g, porțiile (`jsonb`: nume în română și engleză, grame), notele, motivul notelor, câmpurile estimate (`text[]`), sursa (Open Food Facts, etichetă sau manual), poza, bucătăria |
 | `recipes` | bucătăria | nume, preparare, timp, dificultate, poză, ingredientele main (`uuid[]`, fără cantități) |
 | `recipe_variants` | bucătăria | rețeta, nume, porții, ingredientele cu grame (`jsonb`) |
 | `meal_plans` | bucătăria | nume, mesele (`jsonb`: etichetă + elemente, fiecare element e rețetă cu porții sau aliment cu grame) |
@@ -144,7 +144,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - **O atingere** pe o masă din plan o trece în jurnal cu tot ce are. Poți și să bifezi doar un element din ea.
    - **„Adaugă”** la o masă deschide o căutare cu tab-urile Recente, Cămara, Toate, Rețete și Mese. Butonul de scanare e chiar acolo.
    - **„Ce mănânc acum?”** propune rețete și mese salvate care încap în ce mai ai azi, pentru masa de acum. Contează caloriile, proteinele, cămara și favoritele.
-   - **Cantitatea** se schimbă cu butoane de + și − (sau în bucăți, unde alimentul are `unit_weight_g`), fără tastatură.
+   - **Cantitatea** se schimbă cu butoane de + și − (sau în porții, unde alimentul le are: „cana mare”, „pumn”), fără tastatură.
    - **„Copiază de ieri”** pe o masă sau pe toată ziua (meniul ⋯ din antet; butonul apare și când ziua e goală).
    - **Scanarea** din antet deschide camera pentru masa de acum (după oră). Un cod necunoscut deschide „Aliment nou” cu codul deja căutat.
    - Cercul cu calorii și cardul de sub el duc la **Progres**.
@@ -203,6 +203,7 @@ flowchart TD
 - „Valorile sunt pentru produsul: negătit / gătit” apare la carne, pește, cereale și paste, leguminoase, cu „negătit” ales. Starea se vede lângă nume sau în fața valorilor, nu se scrie în nume.
 - „Există deja?” apare sub nume când un aliment existent seamănă cu cel scris: „Da, e acesta” îl deschide pe cel existent, „Nu, e altul” continuă.
 - La fiecare aliment, DeepSeek întoarce: valorile care lipsesc, categoria, `glycemic_grade` și un motiv de o propoziție.
+- „Porții”: oricâte (cel mult 20), cu nume scris liber și grame. Fără nume, porția e o bucată. Prima e cea principală. La salvarea în baza generală, DeepSeek le traduce numele.
 - „Sugerează”, lângă „Categorie”, cere de la DeepSeek doar categoria, după nume, marcă și descriere.
 - La salvarea în baza generală, dacă numele e scris într-o singură limbă, DeepSeek îl traduce în cealaltă. Dacă nu răspunde, alimentul se salvează cu numele scris.
 - Fără internet, alimentul se salvează cu ce ai completat tu. Notele vin când revine internetul.
@@ -259,7 +260,7 @@ flowchart TD
 **Lista de cumpărături**
 - Cantitate = gramele pe porție × porțiile din masă × zilele.
 - Grupată pe rețete. Același aliment din două rețete apare în ambele grupuri.
-- Unde alimentul are `unit_weight_g`, apare și „≈ N buc”.
+- Unde alimentul are porții, apare și câte din cea principală: „≈ N buc” sau „≈ N × cana mare”.
 
 ---
 

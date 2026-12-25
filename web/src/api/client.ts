@@ -11,6 +11,7 @@ import type {
   FoodEnrichRequest,
   FoodEnrichResponse,
   FoodNames,
+  PortionNames,
   InviteCreated,
   InviteInfo,
   KitchenInfo,
@@ -118,6 +119,7 @@ export const api = {
   enrichFood: (body: FoodEnrichRequest) => request<FoodEnrichResponse>('POST', '/api/ai/foods/enrich', body),
   /** Saving waits for it, so it gives up soon. */
   translateFoodName: (names: FoodNames) => request<FoodNames>('POST', '/api/ai/foods/translate-name', names, { signal: AbortSignal.timeout(15_000) }),
+  translatePortions: (names: PortionNames) => request<PortionNames>('POST', '/api/ai/foods/translate-portions', names, { signal: AbortSignal.timeout(15_000) }),
   suggestCategory: (body: FoodCategoryRequest) =>
     request<FoodCategorySuggestion>('POST', '/api/ai/foods/suggest-category', body, { signal: AbortSignal.timeout(15_000) }),
   generateRecipe: (body: RecipeGenerateRequest) => request<RecipeDraft>('POST', '/api/ai/recipes/generate', body),

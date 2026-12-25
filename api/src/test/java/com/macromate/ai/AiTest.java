@@ -150,6 +150,32 @@ class AiTest extends ApiTest {
     }
 
     @Test
+    void translatesThePortionsOfAFoodTogether() {
+        var ana = newUser("Ana");
+        var url = "/api/ai/foods/translate-portions";
+        var rice = Map.of("food", "Orez", "portions", List.of(Map.of("name", "pumn"), Map.of("nameEn", "large cup")));
+        deepSeek.answers("{\"names\": [\"handful\", \" cana mare \"]}");
+        var portions = ana.post(url, rice).body().get("portions");
+
+        assertThat(portions.at("/0/name").asString()).isEqualTo("pumn");
+        assertThat(portions.at("/0/nameEn").asString()).isEqualTo("handful");
+        assertThat(portions.at("/1/name").asString()).isEqualTo("cana mare");
+        assertThat(portions.at("/1/nameEn").asString()).isEqualTo("large cup");
+        assertThat(deepSeek.lastText()).isEqualTo("Food: Orez\nRomanian: pumn\nEnglish: large cup");
+        assertThat(deepSeek.lastQuestion().at("/thinking/type").asString()).as("thinking costs tokens").isEqualTo("disabled");
+
+        var before = deepSeek.questions();
+        var message = "Trimite porții cu numele într-o singură limbă, de cel mult 40 de caractere.";
+        assertRefused(ana.post(url, Map.of("food", "Orez", "portions", List.of())), 400, message);
+        assertRefused(ana.post(url, Map.of("food", "Orez", "portions", List.of(Map.of("name", "pumn", "nameEn", "handful")))), 400, message);
+        assertThat(deepSeek.questions()).as("nothing to ask").isEqualTo(before);
+        assertThat(used(ana)).isEqualTo(1);
+
+        deepSeek.answers("{\"names\": [\"handful\"]}");
+        assertRefused(ana.post(url, rice), 502, "DeepSeek a trimis un răspuns gol.");
+    }
+
+    @Test
     void suggestsACategoryFromTheList() {
         var ana = newUser("Ana");
         deepSeek.answers("{\"category\": \"cheese\"}");

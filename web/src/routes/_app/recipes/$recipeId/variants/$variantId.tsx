@@ -22,6 +22,7 @@ import { useOwnerId } from '@/hooks/use-owner'
 import { kcal, servings } from '@/lib/format'
 import { alternativesFor, foodGrades, forGrams, scaleToKcal, variantGrades, variantTotals } from '@/lib/nutrition'
 import { foodLabel } from '@/lib/food-state'
+import { mainPortion } from '@/lib/portions'
 
 export const Route = createFileRoute('/_app/recipes/$recipeId/variants/$variantId')({
   validateSearch: (search: Record<string, unknown>): { from?: string } => ({
@@ -44,7 +45,7 @@ function VariantPage() {
 
   const initial = useMemo<Draft | null>(() => {
     if (!recipe || foods.size === 0) return null
-    if (isNew && !from) return { name: '', servings: 1, ingredients: recipe.ingredientFoodIds.map((foodId) => ({ foodId, grams: foods.get(foodId)?.unitWeightG ?? 100 })) }
+    if (isNew && !from) return { name: '', servings: 1, ingredients: recipe.ingredientFoodIds.map((foodId) => ({ foodId, grams: mainPortion(foods.get(foodId))?.grams ?? 100 })) }
     if (!existing) return null
     return { name: isNew ? '' : existing.name, servings: existing.servings, ingredients: existing.ingredients.map((i) => ({ ...i })) }
   }, [recipe, existing, isNew, from, foods])
@@ -166,6 +167,7 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
             <ul className="divide-y rounded-2xl border bg-card">
               {draft.ingredients.map((ingredient, index) => {
                 const food = foods.get(ingredient.foodId)
+                const portion = mainPortion(food)
                 return (
                   <li key={`${ingredient.foodId}-${index}`} className="space-y-2 p-3">
                     <div className="flex items-center gap-2">
@@ -188,7 +190,7 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
                     {canEdit && <NumberStepper
                       value={ingredient.grams}
                       onChange={(grams) => setIngredient(index, { ...ingredient, grams })}
-                      step={food?.unitWeightG ? Math.round(food.unitWeightG / 2) : 10}
+                      step={portion ? Math.round(portion.grams / 2) : 10}
                       min={1}
                       unit="g"
                       size="sm"

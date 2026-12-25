@@ -66,6 +66,29 @@ class SyncTest extends ApiTest {
     }
 
     @Test
+    void aFoodKeepsItsPortions() {
+        var ana = newUser("Ana");
+        var rice = UUID.randomUUID();
+        var wrong = UUID.randomUUID();
+        var rejected = ana.push(
+                upsert("foods", rice, Map.of("name", "Orez", "category", "grains_pasta", "kcal", 365,
+                        "portions", List.of(Map.of("name", "pumn", "grams", 40), Map.of("name", "cana mare", "nameEn", "large cup", "grams", 200)))),
+                upsert("foods", wrong, Map.of("name", "Orez", "category", "grains_pasta", "kcal", 365, "portions", List.of(Map.of("name", "pumn")))));
+        assertThat(rejected).as("without a weight").isEqualTo(Map.of(wrong, "invalid-portion"));
+
+        // A version of the app from before the portions leaves them out.
+        ana.push(upsert("foods", rice, Map.of("name", "Orez alb", "category", "grains_pasta", "kcal", 365)));
+        var food = find(ana.pull(0).get("foods"), rice);
+        assertThat(food.get("name").asString()).isEqualTo("Orez alb");
+        assertThat(food.at("/portions/0/name").asString()).isEqualTo("pumn");
+        assertThat(food.at("/portions/1/nameEn").asString()).isEqualTo("large cup");
+        assertThat(food.at("/portions/1/grams").asDouble()).isEqualTo(200);
+
+        ana.push(upsert("foods", rice, Map.of("name", "Orez alb", "category", "grains_pasta", "kcal", 365, "portions", List.of())));
+        assertThat(find(ana.pull(0).get("foods"), rice).get("portions")).isEmpty();
+    }
+
+    @Test
     void aFoodKeepsItsDescription() {
         var ana = newUser("Ana");
         var shaorma = UUID.randomUUID();

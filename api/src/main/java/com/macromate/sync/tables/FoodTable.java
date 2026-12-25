@@ -2,6 +2,7 @@ package com.macromate.sync.tables;
 
 import com.macromate.data.Food;
 import com.macromate.data.FoodCategories;
+import com.macromate.data.FoodPortion;
 import com.macromate.sync.SyncActor;
 import com.macromate.sync.rows.FoodRow;
 import java.util.Locale;
@@ -25,11 +26,16 @@ public class FoodTable extends SyncTable<Food, FoodRow> {
         if (!inRange(row.kcal(), 0, 900)) return "invalid-kcal";
         if (!Stream.of(row.proteinG(), row.carbsG(), row.fatG(), row.fiberG()).allMatch(grams -> inRange(grams, 0, 100))) return "invalid-macros";
         if (!inRange(row.sodiumMg(), 0, 40000)) return "invalid-sodium";
-        if (row.unitWeightG() != null && !inRange(row.unitWeightG(), 0.1, 5000)) return "invalid-unit-weight";
+        if (row.portions() != null && (row.portions().size() > 20 || !row.portions().stream().allMatch(FoodTable::isValid))) return "invalid-portion";
         if (row.glycemicGrade() != null && !GRADES.contains(row.glycemicGrade())) return "invalid-glycemic-grade";
         if (row.country() != null && !COUNTRIES.contains(row.country())) return "invalid-country";
         if (row.description() != null && row.description().length() > 500) return "description-too-long";
         return null;
+    }
+
+    private static boolean isValid(FoodRow.Portion portion) {
+        return inRange(portion.grams(), 0.1, 5000)
+                && Stream.of(portion.name(), portion.nameEn()).allMatch(name -> name == null || name.length() <= FoodPortion.MAX_NAME_LENGTH);
     }
 
     @Override
@@ -48,7 +54,9 @@ public class FoodTable extends SyncTable<Food, FoodRow> {
         e.setFatG(row.fatG());
         e.setFiberG(row.fiberG());
         e.setSodiumMg(row.sodiumMg());
-        e.setUnitWeightG(row.unitWeightG());
+        if (row.portions() != null) {
+            e.setPortions(row.portions().stream().map(p -> new FoodPortion(p.name(), p.nameEn(), p.grams())).toList());
+        }
         e.setGlycemicGrade(row.glycemicGrade());
         e.setGradesReason(row.gradesReason());
         e.setGradesReasonEn(row.gradesReasonEn());
@@ -75,7 +83,7 @@ public class FoodTable extends SyncTable<Food, FoodRow> {
                 e.getFatG(),
                 e.getFiberG(),
                 e.getSodiumMg(),
-                e.getUnitWeightG(),
+                e.getPortions().stream().map(p -> new FoodRow.Portion(p.name(), p.nameEn(), p.grams())).toList(),
                 e.getGlycemicGrade(),
                 e.getGradesReason(),
                 e.getGradesReasonEn(),

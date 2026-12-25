@@ -4,8 +4,8 @@ import { buildShoppingList, pantryChange, type ShoppingItem } from './shopping'
 import { food, plan, variant } from './test-data'
 
 describe('buildShoppingList', () => {
-  const egg = food({ name: 'Ou', category: 'eggs', kcal: 143, unitWeightG: 55 })
-  const banana = food({ name: 'Banană', category: 'fruits', kcal: 89, unitWeightG: 120 })
+  const egg = food({ name: 'Ou', category: 'eggs', kcal: 143, portions: [{ name: null, nameEn: null, grams: 55 }] })
+  const banana = food({ name: 'Banană', category: 'fruits', kcal: 89, portions: [{ name: null, nameEn: null, grams: 120 }] })
   const recipe = { id: 'omleta', name: 'Omletă' } as Recipe
   const omelette = variant({ recipeId: 'omleta', name: '400 kcal', servings: 2, ingredients: [{ foodId: egg.id, grams: 220 }] })
   const breakfast = plan({
@@ -35,8 +35,8 @@ describe('buildShoppingList', () => {
     const groups = buildShoppingList(list, lookups)
 
     expect(groups.map((g) => g.title)).toEqual(['Omletă', 'Alimente simple'])
-    expect(groups[0].items[0]).toMatchObject({ name: 'Ou', grams: 550, units: 10 })
-    expect(groups[1].items[0]).toMatchObject({ name: 'Banană', grams: 600, units: 5 })
+    expect(groups[0].items[0]).toMatchObject({ name: 'Ou', grams: 550, units: '10 buc' })
+    expect(groups[1].items[0]).toMatchObject({ name: 'Banană', grams: 600, units: '5 buc' })
   })
 })
 

@@ -66,6 +66,18 @@ Câmpul **„Descriere”** spune ce conține alimentul. E opțional și e la to
 - O scrii **înainte** de „Completează cu AI”: AI-ul completează doar valorile goale. Dacă o schimbi după, golești valorile și apeși din nou.
 - Încap 500 de caractere. Pe server e `foods.description`.
 
+## Porții
+
+Un aliment poate avea mai multe **porții**, cu numele scrise de tine: „pumn”, „lingura”, „cana mica”, „cana mare”. La mese alegi porția, fără să cântărești. De exemplu, la ou: „mic · 45 g”, „mare · 65 g”; 2 ouă mari înseamnă 130 g.
+
+- **Adăugarea**: scrii numele și gramele, apoi apeși „Adaugă”. Fără nume, porția e o bucată (la uleiuri, sosuri și dulciuri, o lingură). Dacă scrii iar același nume, se schimbă gramele. Încap 20 de porții, cu nume de cel mult 40 de caractere.
+- **Porția principală** e prima, cea verde. Cu ea se completează gramele când adaugi alimentul la o masă, iar lista de cumpărături numără în ea. Apeși pe alta ca s-o schimbi.
+- **Pe pagina alimentului**, fiecare porție e un buton care arată valorile ei.
+- **În altă limbă**: la salvarea în baza generală, AI-ul traduce numele, toate într-o cerere: „pumn” devine „handful”. Dacă nu reușește, aplicația te anunță și încearcă din nou la următoarea salvare.
+- În jurnal se salvează doar gramele. Dacă schimbi o porție mai târziu, ce ai notat rămâne la fel.
+
+Pe server e `foods.portions`, iar în aplicație regulile sunt în `web/src/lib/portions.ts`.
+
 ## Poza produsului
 
 Poza e opțională. Pe pagina alimentului și în formular, lângă nume, apare într-un pătrat mic, la fel de mare la orice poză (cel mult 160 px). Poza se vede întreagă, pe fundal alb, oricât de lată sau de înaltă e.
@@ -79,7 +91,7 @@ Poza e opțională. Pe pagina alimentului și în formular, lângă nume, apare 
 O shaorma cumpărată e, teoretic, o rețetă, dar nu știi ce și cât au pus în ea. Categoria **„mâncare gata făcută”** e pentru astfel de feluri: shaorma, pizza, o ciorbă la pachet. O adaugi ca pe orice aliment, cu valorile la 100 g, și apoi notezi doar câte grame ai mâncat.
 
 - Valorile sunt o estimare, dacă localul nu le scrie: fiecare face altfel shaorma. La „Marcă” poți scrie localul, iar la „Descriere” ce conține.
-- La „Greutatea unei bucăți” poți pune cât are o porție, de exemplu 400 g. Atunci o adaugi și cu bucata.
+- La „Porții” poți pune cât cântărește una, de exemplu 400 g, sau „mica” și „mare”. Atunci o adaugi fără să cântărești.
 - Nu apare „negătit / gătit”, pentru că e mereu gata de mâncat.
 - „Generează” din Rețete nu o folosește ca ingredient.
 - Ce gătești tu rămâne la **Rețete**, unde caloriile se calculează exact, din ingrediente.
@@ -108,13 +120,14 @@ Scanarea recunoaște un produs doar dacă alimentul are codul de bare salvat. Da
 
 **DeepSeek** e serviciul de AI. Aplicația folosește modelul `deepseek-flash`, adică DeepSeek-V4.1-Flash: primește text și imagini. Modelul e setat în `application.yml`, fișierul de setări al API-ului, la `deepseek.model`. Codul care îl cheamă e `ai/DeepSeek.java`. Căile către fișierele Java din capitolul ăsta pornesc din `api/src/main/java/com/macromate/`.
 
-DeepSeek face șase lucruri în aplicație:
+DeepSeek face șapte lucruri în aplicație:
 
 | Ce | Endpoint | Cât durează, cam |
 |---|---|---|
 | completează un aliment după nume | `POST /api/ai/foods/enrich` | 3–15 s |
 | citește eticheta dintr-o poză | același, cu poza | 3–15 s |
 | traduce numele unui aliment din baza generală | `POST /api/ai/foods/translate-name` | câteva secunde |
+| traduce numele porțiilor lui | `POST /api/ai/foods/translate-portions` | câteva secunde |
 | sugerează categoria unui aliment | `POST /api/ai/foods/suggest-category` | câteva secunde |
 | generează o rețetă dintr-o poftă | `POST /api/ai/recipes/generate` | 10–20 s |
 | recunoaște mâncarea dintr-o poză | `POST /api/ai/meals/scan` | 10–20 s |
@@ -267,7 +280,7 @@ Pe lângă ea e o **limită pe zi**, numărată în Postgres, în tabelul `ai_us
 - toată aplicația: 300 (`ai-total-per-day`);
 - un admin: fără limită.
 
-Contează completarea alimentului, traducerea numelui, sugestia de categorie, rețeta generată și scanarea farfuriei. Ziua e ziua UTC. Cererea se numără chiar înainte de apelul la DeepSeek. Una respinsă de verificările noastre, de exemplu cu o poză prea mare, nu se numără. Una la care DeepSeek dă eroare se numără. Detaliile sunt în [capitolul 15](15-conturi-si-roluri.md).
+Contează completarea alimentului, traducerea numelui și a porțiilor, sugestia de categorie, rețeta generată și scanarea farfuriei. Ziua e ziua UTC. Cererea se numără chiar înainte de apelul la DeepSeek. Una respinsă de verificările noastre, de exemplu cu o poză prea mare, nu se numără. Una la care DeepSeek dă eroare se numără. Detaliile sunt în [capitolul 15](15-conturi-si-roluri.md).
 
 ## Când AI-ul nu merge
 

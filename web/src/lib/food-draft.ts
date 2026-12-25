@@ -1,11 +1,12 @@
 import { toast } from 'sonner'
 import { api } from '@/api/client'
-import type { Food } from '@/api/types'
+import type { Food, Portion } from '@/api/types'
 import i18n from '@/i18n'
 import { countryOfTimeZone } from './countries'
 import { parseNumber } from './decimal'
 import { formatFoodName } from './food-name'
 import { hasState } from './food-state'
+import { formatPortionName, maxPortionGrams, portionsOf } from './portions'
 
 const nutrientLabels = { kcal: 'kcal', proteinG: 'protein', carbsG: 'carbs', fatG: 'fat', fiberG: 'fiber', sodiumMg: 'sodium' } as const
 
@@ -30,6 +31,9 @@ export const nutrientFields = [
 
 export type NutrientKey = (typeof nutrientFields)[number]['key']
 
+/** As typed, before it becomes a portion. */
+export type NewPortion = { name: string; grams: string }
+
 export type FoodDraft = {
   name: string
   nameEn: string
@@ -42,7 +46,8 @@ export type FoodDraft = {
   /** Counts only for the categories with a state. */
   cooked: boolean
   values: Record<NutrientKey, string>
-  unitWeightG: string
+  portions: Portion[]
+  newPortion: NewPortion
   glycemicGrade: string | null
   gradesReason: string | null
   gradesReasonEn: string | null
@@ -62,7 +67,8 @@ export function emptyDraft(): FoodDraft {
     category: '',
     cooked: false,
     values: { kcal: '', proteinG: '', carbsG: '', fatG: '', fiberG: '', sodiumMg: '' },
-    unitWeightG: '',
+    portions: [],
+    newPortion: { name: '', grams: '' },
     glycemicGrade: null,
     gradesReason: null,
     gradesReasonEn: null,
@@ -83,7 +89,8 @@ export function draftFromFood(food: Food): FoodDraft {
     category: food.category,
     cooked: food.cooked ?? false,
     values: Object.fromEntries(nutrientFields.map((f) => [f.key, String(food[f.key])])) as Record<NutrientKey, string>,
-    unitWeightG: food.unitWeightG ? String(food.unitWeightG) : '',
+    portions: portionsOf(food),
+    newPortion: { name: '', grams: '' },
     glycemicGrade: food.glycemicGrade,
     gradesReason: food.gradesReason,
     gradesReasonEn: food.gradesReasonEn,
@@ -136,8 +143,34 @@ export async function enrichDraft(draft: FoodDraft, labelImageDataUrl?: string):
   }
 }
 
-/** People who use the app in the other language see foods of the general base too, so those get both names. */
-export async function translateDraft(draft: FoodDraft) {
+/** Null when the grams are missing or make no sense. */
+export function newPortionGrams({ grams }: NewPortion) {
+  const value = parseNumber(grams)
+  return value != null && value >= 0.1 && value <= maxPortionGrams ? value : null
+}
+
+/** People who use the app in the other language see foods of the general base too, so those get their names in both. */
+export async function translateDraft(draft: FoodDraft): Promise<FoodDraft> {
+  const [named, portions] = await Promise.all([translateName(draft), translatePortions(draft)])
+  return { ...named, portions }
+}
+
+async function translatePortions({ name, nameEn, portions }: FoodDraft) {
+  const missing = portions.filter((p) => !p.name !== !p.nameEn)
+  if (missing.length === 0) return portions
+  try {
+    const answer = await api.translatePortions({ food: name.trim() || nameEn.trim(), portions: missing.map((p) => ({ name: p.name, nameEn: p.nameEn })) })
+    return portions.map((p) => {
+      const names = answer.portions[missing.indexOf(p)]
+      return names ? { ...p, name: formatPortionName(names.name ?? ''), nameEn: formatPortionName(names.nameEn ?? '') } : p
+    })
+  } catch {
+    toast(i18n.t('foods.new.portionsNotTranslated'))
+    return portions
+  }
+}
+
+async function translateName(draft: FoodDraft) {
   const { name, nameEn } = draft
   if (name.trim() && nameEn.trim()) return draft
   try {
@@ -168,7 +201,7 @@ export function foodFromDraft(draft: FoodDraft) {
     fatG: values.fatG ?? 0,
     fiberG: values.fiberG ?? 0,
     sodiumMg: values.sodiumMg ?? 0,
-    unitWeightG: parseNumber(draft.unitWeightG),
+    portions: draft.portions,
     glycemicGrade: draft.glycemicGrade,
     gradesReason: draft.gradesReason,
     gradesReasonEn: draft.gradesReasonEn,

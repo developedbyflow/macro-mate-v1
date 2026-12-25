@@ -714,6 +714,34 @@
         }
       }
     },
+    "/api/ai/foods/translate-portions" : {
+      "post" : {
+        "tags" : [ "ai-controller" ],
+        "operationId" : "translatePortions",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortionNames"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortionNames"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ai/foods/translate-name" : {
       "post" : {
         "tags" : [ "ai-controller" ],
@@ -1592,6 +1620,31 @@
         },
         "required" : [ "foodId", "grams", "servedGrams" ]
       },
+      "PortionNames" : {
+        "properties" : {
+          "food" : {
+            "type" : "string"
+          },
+          "portions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PortionNamesPortionName"
+            }
+          }
+        },
+        "required" : [ "food", "portions" ]
+      },
+      "PortionNamesPortionName" : {
+        "properties" : {
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "nameEn" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "name", "nameEn" ]
+      },
       "FoodNames" : {
         "properties" : {
           "name" : {
@@ -1834,9 +1887,11 @@
             "type" : "number",
             "format" : "double"
           },
-          "unitWeightG" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
+          "portions" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/FoodRowPortion"
+            }
           },
           "glycemicGrade" : {
             "type" : [ "string", "null" ]
@@ -1885,7 +1940,22 @@
             "format" : "int64"
           }
         },
-        "required" : [ "barcode", "brand", "carbsG", "category", "cooked", "country", "createdAt", "createdBy", "deletedAt", "description", "estimatedFields", "fatG", "fiberG", "glycemicGrade", "gradesReason", "gradesReasonEn", "id", "kcal", "kitchenId", "name", "nameEn", "photoId", "proteinG", "sodiumMg", "source", "unitWeightG", "updatedAt", "version" ]
+        "required" : [ "barcode", "brand", "carbsG", "category", "cooked", "country", "createdAt", "createdBy", "deletedAt", "description", "estimatedFields", "fatG", "fiberG", "glycemicGrade", "gradesReason", "gradesReasonEn", "id", "kcal", "kitchenId", "name", "nameEn", "photoId", "portions", "proteinG", "sodiumMg", "source", "updatedAt", "version" ]
+      },
+      "FoodRowPortion" : {
+        "properties" : {
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "nameEn" : {
+            "type" : [ "string", "null" ]
+          },
+          "grams" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "grams", "name", "nameEn" ]
       },
       "JournalEntryRow" : {
         "properties" : {

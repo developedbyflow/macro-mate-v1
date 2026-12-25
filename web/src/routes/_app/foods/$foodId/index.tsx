@@ -24,9 +24,10 @@ import { useOwnerId } from '@/hooks/use-owner'
 import { isInBase } from '@/lib/base-foods'
 import { categoryLabel } from '@/lib/categories'
 import { countryName } from '@/lib/countries'
-import { num, units } from '@/lib/format'
+import { grams, num } from '@/lib/format'
 import { foodGrades, forGrams } from '@/lib/nutrition'
 import { togglePantry } from '@/lib/pantry'
+import { portionLabel, portionsOf } from '@/lib/portions'
 import { inProfile, toggleInProfile } from '@/lib/profile'
 import { cn } from '@/lib/utils'
 import { foodName, foodReason } from '@/lib/food-name'
@@ -273,9 +274,10 @@ function Toggle({
 
 function PortionNutrients({ food }: { food: Food }) {
   const { t } = useTranslation()
-  const unit = food.unitWeightG ? Math.round(food.unitWeightG) : null
-  const [grams, setGrams] = useState(100)
-  const presets = [{ grams: 100, label: '100 g' }, ...(unit ? [{ grams: unit, label: `${units(1, food.category)} · ${unit} g` }] : [])]
+  const [weight, setWeight] = useState(100)
+  const portions = portionsOf(food).map((portion) => ({ grams: portion.grams, name: portionLabel(portion, 1, food.category) }))
+  const presets = [{ grams: 100, label: '100 g' }, ...portions.map((p) => ({ grams: p.grams, label: `${p.name} · ${grams(p.grams)}` }))]
+  const portion = portions.find((p) => p.grams === weight)
 
   return (
     <div className="space-y-2">
@@ -284,21 +286,21 @@ function PortionNutrients({ food }: { food: Food }) {
           <button
             key={preset.label}
             type="button"
-            onClick={() => setGrams(preset.grams)}
+            onClick={() => setWeight(preset.grams)}
             className={cn(
               'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-              grams === preset.grams ? 'border-primary bg-primary text-primary-foreground' : 'bg-card text-muted-foreground hover:text-foreground',
+              weight === preset.grams ? 'border-primary bg-primary text-primary-foreground' : 'bg-card text-muted-foreground hover:text-foreground',
             )}
           >
             {preset.label}
           </button>
         ))}
-        <NumberStepper value={grams} onChange={setGrams} step={10} min={1} max={2000} unit="g" size="sm" className="ml-auto w-32" label={t('foods.grams')} />
+        <NumberStepper value={weight} onChange={setWeight} step={10} min={1} max={2000} unit="g" size="sm" className="ml-auto w-32 shrink-0" label={t('foods.grams')} />
       </div>
       <NutrientTable
-        n={forGrams(food, grams)}
+        n={forGrams(food, weight)}
         estimated={food.estimatedFields}
-        caption={grams === unit ? t('foods.detail.perUnit', { unit: units(1, food.category), grams: num(grams) }) : t('foods.detail.perGrams', { grams: num(grams) })}
+        caption={portion ? t('foods.detail.perUnit', { unit: portion.name, grams: num(weight) }) : t('foods.detail.perGrams', { grams: num(weight) })}
       />
     </div>
   )

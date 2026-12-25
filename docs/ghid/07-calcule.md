@@ -220,7 +220,7 @@ Funcțiile sunt `maintenanceKcal` și `projectedWeight` din `targets.ts`. Ziua c
 Regulile din `shopping.ts`:
 - grame pe porție = gramele variantei / porțiile variantei;
 - lista se grupează pe rețete, iar alimentele simple au grupul lor, la final. Același aliment din două rețete apare în ambele grupuri, ca să știi pentru ce îl cumperi;
-- „≈ buc” apare doar la alimentele care au greutatea unei bucăți. La uleiuri, sosuri și dulciuri scrie „linguri”.
+- „≈ buc” apare doar la alimentele care au porții și numără porția principală, rotunjit în sus. La uleiuri, sosuri și dulciuri scrie „linguri”, iar la o porție cu nume, „≈ 3 × cana mare”.
 
 ## Căutarea
 

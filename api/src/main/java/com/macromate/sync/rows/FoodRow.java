@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
+/** {@code portions} is null only from a version of the app that doesn't know them, and then they stay as they are. */
 public record FoodRow(
         UUID id,
         String name,
@@ -25,7 +26,7 @@ public record FoodRow(
         Double fatG,
         Double fiberG,
         Double sodiumMg,
-        @Nullable Double unitWeightG,
+        @Nullable List<Portion> portions,
         @Nullable String glycemicGrade,
         @Nullable String gradesReason,
         @Nullable String gradesReasonEn,
@@ -51,5 +52,11 @@ public record FoodRow(
         sodiumMg = orZero(sodiumMg);
         estimatedFields = orEmpty(estimatedFields);
         source = or(source, "manual");
+    }
+
+    public record Portion(@Nullable String name, @Nullable String nameEn, Double grams) {
+        public Portion {
+            grams = orZero(grams);
+        }
     }
 }

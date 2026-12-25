@@ -55,7 +55,7 @@ describe('translateDraft', () => {
 
   it('asks only for a missing name', async () => {
     const both = { ...emptyDraft(), name: 'Afine', nameEn: 'Blueberries' }
-    expect(await translateDraft(both)).toBe(both)
+    expect(await translateDraft(both)).toEqual(both)
     expect(ask).not.toHaveBeenCalled()
 
     ask.mockResolvedValueOnce({ name: 'Iaurt grecesc', nameEn: 'Greek yogurt' })
@@ -65,6 +65,21 @@ describe('translateDraft', () => {
   it('keeps the food as written when the translation fails', async () => {
     ask.mockRejectedValueOnce(new Error('offline'))
     const draft = { ...emptyDraft(), name: 'Afine' }
-    expect(await translateDraft(draft)).toBe(draft)
+    expect(await translateDraft(draft)).toEqual(draft)
+  })
+
+  it('asks for all the missing portion names at once', async () => {
+    const askPortions = vi.spyOn(api, 'translatePortions')
+    const piece = { name: null, nameEn: null, grams: 5 }
+    const cup = { name: 'cana', nameEn: 'cup', grams: 200 }
+    const handful = { name: 'pumn', nameEn: null, grams: 40 }
+    const rice = { ...emptyDraft(), name: 'Orez', nameEn: 'Rice', portions: [piece, handful, cup] }
+    askPortions.mockResolvedValueOnce({ food: 'Orez', portions: [{ name: 'pumn', nameEn: 'Handful' }] })
+
+    expect((await translateDraft(rice)).portions).toEqual([piece, { ...handful, nameEn: 'handful' }, cup])
+    expect(askPortions).toHaveBeenCalledExactlyOnceWith({ food: 'Orez', portions: [{ name: 'pumn', nameEn: null }] })
+
+    askPortions.mockRejectedValueOnce(new Error('offline'))
+    expect(await translateDraft(rice)).toEqual(rice)
   })
 })

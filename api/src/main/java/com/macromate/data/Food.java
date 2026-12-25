@@ -33,7 +33,9 @@ public class Food extends SharedEntity {
     private double fatG;
     private double fiberG;
     private double sodiumMg;
-    private Double unitWeightG;
+    /** The first one is the main one: it fills in the grams and counts the pieces on the shopping list. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<FoodPortion> portions = new ArrayList<>();
     private String glycemicGrade;
     private String gradesReason;
     private String gradesReasonEn;

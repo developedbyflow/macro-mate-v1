@@ -1,14 +1,15 @@
 import type { Food, MealPlan, Recipe, RecipeVariant, ShoppingList } from '@/api/types'
 import i18n, { locale } from '@/i18n'
 import { foodLabel } from './food-state'
+import { mainPortion, portionLabel } from './portions'
 
 export type ShoppingItem = {
   key: string
   foodId: string
   name: string
   grams: number
-  units: number | null
-  category: string
+  /** How many of the main portion of the food, like "10 buc". */
+  units: string | null
 }
 
 export type ShoppingGroup = {
@@ -78,14 +79,13 @@ export function buildShoppingList(list: ShoppingList, lookups: Lookups): Shoppin
       items: [...group.grams.entries()]
         .map(([foodId, grams]) => {
           const food = lookups.foods.get(foodId)
-          const unit = food?.unitWeightG ?? null
+          const portion = mainPortion(food)
           return {
             key: `${key}:${foodId}`,
             foodId,
             name: foodLabel(food) ?? i18n.t('fallback.deletedFood'),
             grams: Math.round(grams),
-            units: unit ? Math.ceil(grams / unit) : null,
-            category: food?.category ?? '',
+            units: portion ? portionLabel(portion, Math.ceil(grams / portion.grams), food?.category ?? '') : null,
           }
         })
         .sort((a, b) => a.name.localeCompare(b.name, locale())),

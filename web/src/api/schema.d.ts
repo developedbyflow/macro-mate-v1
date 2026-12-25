@@ -420,6 +420,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/foods/translate-portions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["translatePortions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/foods/translate-name": {
         parameters: {
             query?: never;
@@ -861,6 +877,14 @@ export interface components {
             /** Format: double */
             servedGrams: number;
         };
+        PortionNames: {
+            food: string;
+            portions: components["schemas"]["PortionNamesPortionName"][];
+        };
+        PortionNamesPortionName: {
+            name: string | null;
+            nameEn: string | null;
+        };
         FoodNames: {
             name: string | null;
             nameEn: string | null;
@@ -962,8 +986,7 @@ export interface components {
             fiberG: number;
             /** Format: double */
             sodiumMg: number;
-            /** Format: double */
-            unitWeightG: number | null;
+            portions: components["schemas"]["FoodRowPortion"][] | null;
             glycemicGrade: string | null;
             gradesReason: string | null;
             gradesReasonEn: string | null;
@@ -983,6 +1006,12 @@ export interface components {
             deletedAt: string | null;
             /** Format: int64 */
             version: number;
+        };
+        FoodRowPortion: {
+            name: string | null;
+            nameEn: string | null;
+            /** Format: double */
+            grams: number;
         };
         JournalEntryRow: {
             /** Format: uuid */
@@ -1950,6 +1979,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MealScanResult"];
+                };
+            };
+        };
+    };
+    translatePortions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortionNames"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PortionNames"];
                 };
             };
         };

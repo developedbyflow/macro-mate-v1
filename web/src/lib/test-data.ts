@@ -16,7 +16,7 @@ export function food(overrides: Partial<Food> & Pick<Food, 'name' | 'category' |
     fatG: 0,
     fiberG: 0,
     sodiumMg: 0,
-    unitWeightG: null,
+    portions: [],
     glycemicGrade: null,
     gradesReason: null,
     gradesReasonEn: null,

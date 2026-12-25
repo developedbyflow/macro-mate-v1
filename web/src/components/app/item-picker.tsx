@@ -11,9 +11,10 @@ import { useCanAddFood, useExclusions, useFoods, useFoodsById, usePantryFoodIds,
 import { useDesktop } from '@/hooks/use-desktop'
 import { useDishes } from '@/hooks/use-dishes'
 import { foodGrades, forGrams, isExcluded, mealTotals, scale, variantTotals } from '@/lib/nutrition'
+import { mainPortion, portionLabel, portionName, portionsOf } from '@/lib/portions'
 import { search } from '@/lib/search'
 import { categoryLabel } from '@/lib/categories'
-import { num, units } from '@/lib/format'
+import { grams as formatGrams, num } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { GradeBadges } from './badges'
 import { KitchenLabel } from './kitchen-label'
@@ -97,7 +98,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
   function onDetected(code: string) {
     setScanning(false)
     const food = foods.find((f) => f.barcode === code)
-    if (food) choose({ kind: 'food', food, grams: food.unitWeightG ?? 100 })
+    if (food) choose({ kind: 'food', food, grams: mainPortion(food)?.grams ?? 100 })
     else
       toast(t('foods.picker.notInDatabase'), {
         action: canAdd && { label: t('foods.picker.addIt'), onClick: () => void navigate({ to: '/foods/new', search: { barcode: code } }) },
@@ -233,7 +234,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
                         key={food.id}
                         type="button"
                         className={cn('flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left active:bg-muted', food.kitchenId != null && 'bg-primary/10')}
-                        onClick={() => choose({ kind: 'food', food, grams: food.unitWeightG ?? 100 })}
+                        onClick={() => choose({ kind: 'food', food, grams: mainPortion(food)?.grams ?? 100 })}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 truncate text-sm font-medium">
@@ -294,10 +295,13 @@ function SelectedItem({
   const { t } = useTranslation()
   const foodsById = useFoodsById()
   const variantsById = useVariantsById()
+  const [portionIndex, setPortionIndex] = useState(0)
 
   if (selected.kind === 'food') {
     const { food, grams } = selected
-    const unit = food.unitWeightG
+    const portions = portionsOf(food)
+    const portion = portions[portionIndex]
+    const chips = portions.length > 1 || (portion && portionName(portion))
     return (
       <div className="flex flex-1 flex-col gap-5 px-4 pt-2 pb-6">
         <div className="flex items-center gap-2">
@@ -306,12 +310,33 @@ function SelectedItem({
         </div>
         <div className="space-y-2">
           <span className="block text-sm font-medium">{t('foods.picker.quantity')}</span>
-          <NumberStepper value={grams} onChange={(g) => onChange({ ...selected, grams: g })} step={unit ? unit / 2 : 10} min={1} unit="g" className="w-full" label={t('foods.grams')} />
-          {unit && (
+          <NumberStepper value={grams} onChange={(g) => onChange({ ...selected, grams: g })} step={portion ? portion.grams / 2 : 10} min={1} unit="g" className="w-full" label={t('foods.grams')} />
+          {chips && (
+            <div className="flex flex-wrap gap-1.5">
+              {portions.map((p, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  aria-pressed={index === portionIndex}
+                  onClick={() => {
+                    setPortionIndex(index)
+                    onChange({ ...selected, grams: p.grams })
+                  }}
+                  className={cn(
+                    'max-w-full truncate rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                    index === portionIndex ? 'border-primary bg-primary text-primary-foreground' : 'bg-card text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {portionLabel(p, 1, food.category)} · {formatGrams(p.grams)}
+                </button>
+              ))}
+            </div>
+          )}
+          {portion && (
             <div className="flex gap-2">
               {[0.5, 1, 2, 3].map((count) => (
-                <Button key={count} variant="outline" size="sm" className="flex-1" onClick={() => onChange({ ...selected, grams: Math.round(unit * count) })}>
-                  {units(count, food.category)}
+                <Button key={count} variant="outline" size="sm" className="flex-1" onClick={() => onChange({ ...selected, grams: Math.round(portion.grams * count) })}>
+                  {chips ? `${num(count)} ×` : portionLabel(portion, count, food.category)}
                 </Button>
               ))}
             </div>

@@ -1,6 +1,7 @@
 package com.macromate.foods;
 
 import com.macromate.data.Food;
+import com.macromate.data.FoodPortion;
 import com.macromate.data.SeedFoodIds;
 import com.macromate.sync.SyncWriter;
 import jakarta.persistence.EntityManager;
@@ -56,7 +57,9 @@ public class StartingFoods {
                 food.setFatG(seedFood.fatG());
                 food.setFiberG(seedFood.fiberG());
                 food.setSodiumMg(seedFood.sodiumMg());
-                food.setUnitWeightG(seedFood.unitWeightG());
+                if (seedFood.unitWeightG() != null) {
+                    food.setPortions(List.of(new FoodPortion(null, null, seedFood.unitWeightG())));
+                }
                 food.setGlycemicGrade(seedFood.glycemicGrade());
                 food.setGradesReason(seedFood.reason());
                 food.setGradesReasonEn(seedFood.reasonEn());

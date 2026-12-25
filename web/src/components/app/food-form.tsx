@@ -10,15 +10,17 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useAiStatus } from '@/hooks/use-ai-status'
-import { draftCountry, draftValues, enrichDraft, isSameEverywhere, nutrientFields, type FoodDraft, type NutrientKey } from '@/lib/food-draft'
+import { draftCountry, draftValues, enrichDraft, isSameEverywhere, newPortionGrams, nutrientFields, type FoodDraft, type NutrientKey } from '@/lib/food-draft'
 import { categoryCodes, categoryLabel } from '@/lib/categories'
 import { countryOptions } from '@/lib/countries'
 import { proteinGrade, volumeGrade } from '@/lib/nutrition'
+import { withPortion } from '@/lib/portions'
 import { cn } from '@/lib/utils'
 import { EstimatedBadge, GlycemicBadge, ProteinBadge, VolumeBadge } from './badges'
 import { ExistingFoods } from './existing-foods'
 import { NativeSelect } from './native-select'
 import { PhotoInput } from './photo'
+import { PortionsInput } from './portions-input'
 import { currentLanguage, languages, locale, type Language } from '@/i18n'
 import { decimalText } from '@/lib/decimal'
 import { foodReason, formatFoodName, nameFields } from '@/lib/food-name'
@@ -61,7 +63,7 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
     onError: (error) => toast.error(error instanceof ApiError ? error.message : t('foods.form.aiUnreachable')),
   })
 
-  const save = useMutation({ mutationFn: () => onSubmit(draft) })
+  const save = useMutation({ mutationFn: onSubmit })
 
   function set<K extends keyof FoodDraft>(key: K, value: FoodDraft[K]) {
     setDraft((d) => ({ ...d, [key]: value }))
@@ -78,8 +80,11 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
     if (!draft.category) problems.push(t('foods.form.categoryRequired'))
     const values = draftValues(draft)
     if (nutrientFields.some((f) => values[f.key] == null)) problems.push(t('foods.form.valuesRequired'))
+    const { name, grams } = draft.newPortion
+    const weight = newPortionGrams(draft.newPortion)
+    if ((name.trim() || grams.trim()) && weight == null) problems.push(t('foods.form.portionGramsRequired'))
     setErrors(problems)
-    if (problems.length === 0) save.mutate()
+    if (problems.length === 0) save.mutate(weight == null ? draft : { ...draft, portions: withPortion(draft.portions, name, weight) })
   }
 
   const missingCount = nutrientFields.filter((f) => !draft.values[f.key].trim()).length
@@ -207,13 +212,13 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
               </Button>
             </div>
           )}
-          <label className="block space-y-1.5">
-            <span className="text-sm font-medium">{t('foods.form.unitWeight')}</span>
-            <div className="relative">
-              <Input inputMode="decimal" value={decimalText(draft.unitWeightG)} onChange={(e) => set('unitWeightG', e.target.value)} placeholder={t('foods.form.unitWeightPlaceholder')} className="h-10 pr-10" />
-              <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-muted-foreground">g</span>
-            </div>
-          </label>
+          <PortionsInput
+            portions={draft.portions}
+            onChange={(portions) => set('portions', portions)}
+            typed={draft.newPortion}
+            onType={(typed) => set('newPortion', typed)}
+            category={draft.category}
+          />
         </section>
 
         <section className={card}>

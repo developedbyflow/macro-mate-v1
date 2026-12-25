@@ -108,7 +108,7 @@ classDiagram
 
 | Tabel | Al cui e | Ce ține |
 |---|---|---|
-| `foods` | baza generală sau o bucătărie | numele în română și în engleză (`name_en`), valori la 100 g, note, motivul notei glicemice în română și în engleză (`grades_reason_en`), categorie, descriere (`description`: ce conține), cod de bare, țara de unde a fost luat (`country`: două litere, ca `RO`; gol la fructe, legume și ouă fără marcă), dacă valorile sunt pentru produsul gătit (`cooked`), greutatea unei bucăți, bucătăria (`kitchen_id`: gol pentru baza generală) |
+| `foods` | baza generală sau o bucătărie | numele în română și în engleză (`name_en`), valori la 100 g, note, motivul notei glicemice în română și în engleză (`grades_reason_en`), categorie, descriere (`description`: ce conține), cod de bare, țara de unde a fost luat (`country`: două litere, ca `RO`; gol la fructe, legume și ouă fără marcă), dacă valorile sunt pentru produsul gătit (`cooked`), porțiile (`portions`, `jsonb`: nume în română și engleză și grame; prima e cea principală), bucătăria (`kitchen_id`: gol pentru baza generală) |
 | `recipes` | bucătăria | rețeta principală: nume, preparare, timp, dificultate, lista de ingrediente fără cantități |
 | `recipe_variants` | bucătăria | o variantă: porții și ingrediente cu grame |
 | `meal_plans` | bucătăria | o zi: mesele și ce e în fiecare |
@@ -201,7 +201,7 @@ WHERE name = 'Afine' AND kitchen_id IS NULL;
 Exemplu: vrei să ții la aliment și zahărul (`sugarG`).
 
 1. Adaugi câmpul în `data/Food.java`: `private Double sugarG;`. E `Double`, nu `double`, pentru că alimentele existente nu-l au.
-2. Scrii migrarea, cu următorul număr liber, de exemplu `db/migration/V14__food_sugar.sql`:
+2. Scrii migrarea, cu următorul număr liber, de exemplu `db/migration/V16__food_sugar.sql`:
    ```sql
    ALTER TABLE foods ADD COLUMN sugar_g double precision;
    ```
