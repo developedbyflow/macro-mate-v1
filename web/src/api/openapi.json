@@ -742,6 +742,34 @@
         }
       }
     },
+    "/api/ai/foods/suggest-category" : {
+      "post" : {
+        "tags" : [ "ai-controller" ],
+        "operationId" : "suggestFoodCategory",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FoodCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FoodCategorySuggestion"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ai/foods/enrich" : {
       "post" : {
         "tags" : [ "ai-controller" ],
@@ -1574,6 +1602,31 @@
           }
         },
         "required" : [ "name", "nameEn" ]
+      },
+      "FoodCategoryRequest" : {
+        "properties" : {
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "nameEn" : {
+            "type" : [ "string", "null" ]
+          },
+          "brand" : {
+            "type" : [ "string", "null" ]
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "brand", "description", "name", "nameEn" ]
+      },
+      "FoodCategorySuggestion" : {
+        "properties" : {
+          "category" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "category" ]
       },
       "FoodEnrichRequest" : {
         "properties" : {

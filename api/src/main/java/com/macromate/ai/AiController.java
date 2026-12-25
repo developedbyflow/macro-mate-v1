@@ -17,6 +17,7 @@ class AiController {
     private final DeepSeek ai;
     private final FoodEnricher foods;
     private final FoodNameTranslator foodNames;
+    private final FoodCategorizer foodCategories;
     private final RecipeGenerator recipes;
     private final MealScanner meals;
     private final CurrentUser me;
@@ -36,6 +37,12 @@ class AiController {
     @PostMapping("/foods/translate-name")
     FoodNames translateFoodName(@RequestBody FoodNames names) {
         return foodNames.translate(me.id(), names);
+    }
+
+    @RateLimited(Limit.AI)
+    @PostMapping("/foods/suggest-category")
+    FoodCategorySuggestion suggestFoodCategory(@RequestBody FoodCategoryRequest request) {
+        return foodCategories.suggest(me.id(), request);
     }
 
     @RateLimited(Limit.AI)

@@ -436,6 +436,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/foods/suggest-category": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["suggestFoodCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/foods/enrich": {
         parameters: {
             query?: never;
@@ -848,6 +864,15 @@ export interface components {
         FoodNames: {
             name: string | null;
             nameEn: string | null;
+        };
+        FoodCategoryRequest: {
+            name: string | null;
+            nameEn: string | null;
+            brand: string | null;
+            description: string | null;
+        };
+        FoodCategorySuggestion: {
+            category: string;
         };
         FoodEnrichRequest: {
             name: string | null;
@@ -1949,6 +1974,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["FoodNames"];
+                };
+            };
+        };
+    };
+    suggestFoodCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FoodCategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FoodCategorySuggestion"];
                 };
             };
         };

@@ -13,7 +13,7 @@ final class AiPrompts {
             Tasks:
             1. If a label photo is present, read the values per 100 g from it. List in "fromLabel" the fields you read from the label.
             2. Fill every missing value per 100 g with your best estimate for this exact product. When the description lists what is in it, estimate from those ingredients in their usual proportions. Meat, fish, grains, pasta and legumes are raw or dry, unless the state says cooked or, when the state is unknown, the product is sold ready to eat (canned beans, rotisserie chicken). "cooked" is true only when your values are for the cooked food.
-            3. Choose one category code from this list: {categories}. "ready_meals" is only for a whole dish bought ready to eat (shaorma, pizza, a takeaway soup).
+            3. Choose one category code from this list: {categories}. {readyMeals}
             4. Give a glycemic grade, for people with insulin resistance. Judge the glycemic load of one usual portion of this food: glycemic index × grams of carbohydrates in the portion / 100.
                - "A": glycemic load 10 or less.
                - "B": glycemic load 11 to 19.
@@ -29,6 +29,12 @@ final class AiPrompts {
     /** Short on purpose: it goes out for every food saved in only one language. */
     private static final String FOOD_NAME = """
             Translate this food name from {from} to {to}, as people write it on a shopping list. Keep brands and numbers as they are. Answer in JSON only: {"name": string}""";
+
+    private static final String FOOD_CATEGORY = """
+            Choose the category of this food for a meal-planning app used in Romania, the way a shop would group it. You receive its name and sometimes the brand and what is in it. Use one code from this list: {categories}. {readyMeals} Answer in JSON only: {"category": string}""";
+
+    private static final String READY_MEALS = """
+            "ready_meals" is only for a whole dish bought ready to eat (shaorma, pizza, a takeaway soup).""";
 
     private static final String MEAL_SCAN = """
             You are a nutrition assistant for a meal-planning app. You receive a photo of a meal and the list of foods in the app's database (index, name, English name, category, values per 100 g). Answer in JSON only.
@@ -65,10 +71,18 @@ final class AiPrompts {
 
     /** Its answer always has both languages. */
     static String foodEnrich() {
+        return withCategories(FOOD_ENRICH);
+    }
+
+    static String foodCategory() {
+        return withCategories(FOOD_CATEGORY);
+    }
+
+    private static String withCategories(String prompt) {
         var categories = FoodCategories.LABELS.entrySet().stream()
                 .map(category -> category.getKey() + " (" + category.getValue() + ")")
                 .collect(Collectors.joining(", "));
-        return FOOD_ENRICH.replace("{categories}", categories);
+        return prompt.replace("{categories}", categories).replace("{readyMeals}", READY_MEALS);
     }
 
     static String foodName(String from, String to) {

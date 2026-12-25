@@ -12,9 +12,6 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 class FoodNameTranslator {
-    /** As long as the column. */
-    private static final int MAX_LENGTH = 200;
-
     private final DeepSeek ai;
 
     private record Answer(String name) {}
@@ -22,8 +19,8 @@ class FoodNameTranslator {
     FoodNames translate(UUID userId, FoodNames names) {
         var romanian = trimmed(names.name());
         var english = trimmed(names.nameEn());
-        if (romanian.isEmpty() && english.isEmpty() || romanian.length() > MAX_LENGTH || english.length() > MAX_LENGTH) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "FoodNameToTranslate");
+        if (romanian.isEmpty() && english.isEmpty() || romanian.length() > FoodNames.MAX_LENGTH || english.length() > FoodNames.MAX_LENGTH) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "FoodNameNeeded");
         }
         if (romanian.isEmpty()) {
             romanian = ask(userId, "English", "Romanian", english);
@@ -35,7 +32,7 @@ class FoodNameTranslator {
 
     private String ask(UUID userId, String from, String to, String name) {
         var answer = trimmed(ai.askSimple(userId, AiPrompts.foodName(from, to), name, Answer.class).name());
-        if (answer.isEmpty() || answer.length() > MAX_LENGTH) {
+        if (answer.isEmpty() || answer.length() > FoodNames.MAX_LENGTH) {
             throw DeepSeek.failed("AiEmptyAnswer");
         }
         return answer;

@@ -149,6 +149,28 @@ class AiTest extends ApiTest {
         assertRefused(translate(ana, "Afine", null), 502, "DeepSeek a trimis un răspuns gol.");
     }
 
+    @Test
+    void suggestsACategoryFromTheList() {
+        var ana = newUser("Ana");
+        deepSeek.answers("{\"category\": \"cheese\"}");
+        var food = Map.of("name", " Brânză topită ", "nameEn", "", "brand", "Hochland", "description", "felii");
+        var suggested = ana.post("/api/ai/foods/suggest-category", food);
+
+        assertThat(suggested.body().get("category").asString()).isEqualTo("cheese");
+        assertThat(deepSeek.lastText()).isEqualTo("Brânză topită\nHochland\nfelii");
+        assertThat(deepSeek.lastPrompt()).contains("cheese (brânzeturi)", "\"ready_meals\" is only for", "JSON").doesNotContain("{categories}", "{readyMeals}");
+        assertThat(deepSeek.lastQuestion().at("/thinking/type").asString()).as("thinking costs tokens").isEqualTo("disabled");
+
+        var before = deepSeek.questions();
+        assertRefused(ana.post("/api/ai/foods/suggest-category", Map.of("name", " ")), 400, "Dă un nume de cel mult 200 de caractere.");
+        assertRefused(ana.post("/api/ai/foods/suggest-category", Map.of("name", "a".repeat(201))), 400, "Dă un nume de cel mult 200 de caractere.");
+        assertThat(deepSeek.questions()).as("nothing to ask").isEqualTo(before);
+        assertThat(used(ana)).isEqualTo(1);
+
+        deepSeek.answers("{\"category\": \"pets\"}");
+        assertRefused(ana.post("/api/ai/foods/suggest-category", food), 502, "AI-ul nu a găsit o categorie potrivită. Alege tu una.");
+    }
+
     // The recipe
 
     @Test
