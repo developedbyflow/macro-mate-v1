@@ -149,6 +149,8 @@ export const foods = {
     countryGuessed: 'Completată după fusul orar al telefonului. Schimb-o dacă l-ai luat din altă parte.',
     choose: 'Alege…',
     valuesPer100: 'Valori la 100 g',
+    salt: 'Sare',
+    saltHint: 'Completează ce scrie pe etichetă, sarea sau sodiul. Cealaltă se calculează singură.',
     state: 'Valorile sunt pentru produsul',
     stateHint: 'Alege „gătit” la conserve sau la ce cumperi deja gătit.',
     barcode: 'Cod de bare {{code}}',

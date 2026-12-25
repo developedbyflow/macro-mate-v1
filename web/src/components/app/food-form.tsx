@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { Check, ChevronDown, Sparkles } from 'lucide-react'
-import { useMemo, useState, type FormEvent } from 'react'
+import { Fragment, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { api, ApiError } from '@/api/client'
@@ -25,6 +25,7 @@ import { currentLanguage, languages, locale, type Language } from '@/i18n'
 import { decimalText } from '@/lib/decimal'
 import { foodReason, formatFoodName, nameFields } from '@/lib/food-name'
 import { hasState } from '@/lib/food-state'
+import { saltFromSodium, sodiumFromSalt } from '@/lib/salt'
 
 /** On a phone the sections follow one another; on a wide screen each one is a card. */
 const card = 'space-y-4 lg:rounded-2xl lg:border lg:bg-card lg:p-5'
@@ -41,6 +42,7 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
   const { t } = useTranslation()
   const [draft, setDraft] = useState(initial)
   const [errors, setErrors] = useState<string[]>([])
+  const [typedSalt, setTypedSalt] = useState('')
   const countries = useMemo(() => countryOptions(), [])
   const country = draftCountry(draft)
   const ai = useAiStatus()
@@ -71,6 +73,14 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
 
   function setValue(key: NutrientKey, value: string) {
     setDraft((d) => ({ ...d, values: { ...d.values, [key]: value }, estimatedFields: d.estimatedFields.filter((f) => f !== key) }))
+  }
+
+  /** The text as typed, like "0,", until the sodium changes in another way. */
+  const salt = sodiumFromSalt(typedSalt) === draft.values.sodiumMg ? typedSalt : saltFromSodium(draft.values.sodiumMg)
+
+  function setSalt(value: string) {
+    setTypedSalt(value)
+    setValue('sodiumMg', sodiumFromSalt(value))
   }
 
   function submit(e: FormEvent) {
@@ -186,23 +196,19 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
           )}
           <div className="grid grid-cols-2 gap-3">
             {nutrientFields.map((field) => (
-              <label key={field.key} className="space-y-1.5">
-                <span className="flex items-center gap-1.5 text-sm font-medium">
-                  {field.label}
-                  {draft.estimatedFields.includes(field.key) && <EstimatedBadge />}
-                </span>
-                <div className="relative">
-                  <Input
-                    inputMode="decimal"
-                    value={decimalText(draft.values[field.key])}
-                    onChange={(e) => setValue(field.key, e.target.value)}
-                    className={cn('h-10 pr-12 tabular-nums', draft.estimatedFields.includes(field.key) && 'border-kcal/60 bg-kcal/5')}
-                    placeholder="—"
-                  />
-                  <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-muted-foreground">{field.unit}</span>
-                </div>
-              </label>
+              <Fragment key={field.key}>
+                {field.key === 'sodiumMg' && <ValueInput label={t('foods.form.salt')} unit="g" value={salt} onChange={setSalt} />}
+                <ValueInput
+                  label={field.label}
+                  unit={field.unit}
+                  value={draft.values[field.key]}
+                  onChange={(value) => setValue(field.key, value)}
+                  estimated={draft.estimatedFields.includes(field.key)}
+                  className={field.key === 'kcal' ? 'col-span-2' : undefined}
+                />
+              </Fragment>
             ))}
+            <p className="col-span-2 text-xs text-muted-foreground">{t('foods.form.saltHint')}</p>
           </div>
           {draft.estimatedFields.length > 0 && (
             <div className="flex items-center justify-between gap-3">
@@ -320,5 +326,26 @@ function NameInput({ draft, onChange }: { draft: FoodDraft; onChange: (field: 'n
         className="h-10"
       />
     </div>
+  )
+}
+
+function ValueInput({ label, unit, value, onChange, estimated, className }: { label: string; unit: string; value: string; onChange: (value: string) => void; estimated?: boolean; className?: string }) {
+  return (
+    <label className={cn('space-y-1.5', className)}>
+      <span className="flex items-center gap-1.5 text-sm font-medium">
+        {label}
+        {estimated && <EstimatedBadge />}
+      </span>
+      <div className="relative">
+        <Input
+          inputMode="decimal"
+          value={decimalText(value)}
+          onChange={(e) => onChange(e.target.value)}
+          className={cn('h-10 pr-12 tabular-nums', estimated && 'border-kcal/60 bg-kcal/5')}
+          placeholder="—"
+        />
+        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-muted-foreground">{unit}</span>
+      </div>
+    </label>
   )
 }

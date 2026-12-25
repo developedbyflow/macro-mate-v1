@@ -66,6 +66,12 @@ Câmpul **„Descriere”** spune ce conține alimentul. E opțional și e la to
 - O scrii **înainte** de „Completează cu AI”: AI-ul completează doar valorile goale. Dacă o schimbi după, golești valorile și apeși din nou.
 - Încap 500 de caractere. Pe server e `foods.description`.
 
+## Sare sau sodiu
+
+- **Ce e**: două câmpuri legate, „Sare” în grame și „Sodiu” în miligrame. Scrii ce găsești pe etichetă, iar cealaltă se calculează: 0,8 g de sare înseamnă 320 mg de sodiu.
+- **Ce câștigi**: etichetele din Europa scriu sarea, iar limita zilei e la sodiu. Dacă ai pune sarea în locul sodiului, valoarea ar ieși de 2,5 ori prea mare.
+- În baza de date se salvează doar sodiul. Calculul e în `web/src/lib/salt.ts`.
+
 ## Porții
 
 Un aliment poate avea mai multe **porții**, cu numele scrise de tine: „pumn”, „lingura”, „cana mica”, „cana mare”. La mese alegi porția, fără să cântărești. De exemplu, la ou: „mic · 45 g”, „mare · 65 g”; 2 ouă mari înseamnă 130 g.

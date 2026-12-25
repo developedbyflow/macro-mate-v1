@@ -148,6 +148,8 @@ export const foods = {
     countryGuessed: 'Filled in from your phone’s time zone. Change it if you bought it somewhere else.',
     choose: 'Choose…',
     valuesPer100: 'Values per 100 g',
+    salt: 'Salt',
+    saltHint: 'Fill in what the label shows, salt or sodium. The other one is calculated for you.',
     state: 'The values are for the product',
     stateHint: 'Choose “cooked” for canned food or food sold already cooked.',
     barcode: 'Barcode {{code}}',
