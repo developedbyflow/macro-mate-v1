@@ -65,6 +65,7 @@ export const foods = {
   },
   origin: {
     base: 'Verified',
+    unverified: 'From the general base, with estimated values',
     kitchen: 'From your kitchen · added by {{name}}',
     kitchenShort: 'my kitchen',
   },
@@ -151,6 +152,8 @@ export const foods = {
     barcode: 'Barcode {{code}}',
     thinking: 'Thinking…',
     aiFill: 'Fill with AI',
+    estimatedHint: 'The AI estimated the marked values. Compare them with the label.',
+    confirmEstimates: 'I checked them',
     recalculateGrades: 'Recalculate grades',
     unitWeight: 'Weight of one piece',
     unitWeightPlaceholder: 'optional, e.g. 120 for a banana',

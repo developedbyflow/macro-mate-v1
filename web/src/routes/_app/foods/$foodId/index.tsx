@@ -143,12 +143,14 @@ function FoodPage() {
           <PortionNutrients food={food} />
 
           <p className="text-center text-xs text-muted-foreground">
-            {food.kitchenId == null ? (
+            {food.kitchenId != null ? (
+              t('foods.origin.kitchen', { name: users.get(food.createdBy) ?? '—' })
+            ) : food.estimatedFields.length > 0 ? (
+              t('foods.origin.unverified')
+            ) : (
               <span className="font-medium text-primary">
                 <BadgeCheck className="inline size-3.5 align-text-bottom" aria-hidden /> {t('foods.origin.base')}
               </span>
-            ) : (
-              t('foods.origin.kitchen', { name: users.get(food.createdBy) ?? '—' })
             )}{' '}
             · {source ? t(source) : food.source}
             {food.country && ` · ${t('foods.detail.country', { country: countryName(food.country) })}`}

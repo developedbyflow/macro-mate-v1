@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { api } from '@/api/client'
-import { draftCountry, draftFromFood, emptyDraft, foodFromDraft, translateDraft } from './food-draft'
+import { draftCountry, draftFromFood, emptyDraft, enrichDraft, foodFromDraft, translateDraft } from './food-draft'
 import { food } from './test-data'
 
 vi.mock('./countries', () => ({ countryOfTimeZone: () => 'GR' }))
@@ -36,6 +36,17 @@ describe('the state in the draft', () => {
     const cooked = { ...emptyDraft(), name: 'Năut', cooked: true }
     expect(foodFromDraft({ ...cooked, category: 'legumes' }).cooked).toBe(true)
     expect(foodFromDraft({ ...cooked, category: 'fruits' }).cooked).toBe(false)
+  })
+})
+
+describe('enrichDraft', () => {
+  it('keeps the estimates marked when the AI is asked again', async () => {
+    const answer = { name: 'Shaorma', nameEn: 'Shawarma', kcal: 220, proteinG: 12, carbsG: 20, fatG: 10, fiberG: 2, sodiumMg: 600, category: 'ready_meals', cooked: false, glycemicGrade: 'B', reason: '', reasonEn: '' }
+    const ask = vi.spyOn(api, 'enrichFood')
+    ask.mockResolvedValueOnce({ ...answer, estimatedFields: ['fiberG', 'sodiumMg'] })
+    const filled = await enrichDraft({ ...emptyDraft(), name: 'Shaorma' })
+    ask.mockResolvedValueOnce({ ...answer, estimatedFields: [] })
+    expect((await enrichDraft(filled)).estimatedFields).toEqual(['fiberG', 'sodiumMg'])
   })
 })
 

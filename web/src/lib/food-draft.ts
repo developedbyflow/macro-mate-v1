@@ -131,7 +131,7 @@ export async function enrichDraft(draft: FoodDraft, labelImageDataUrl?: string):
     glycemicGrade: result.glycemicGrade,
     gradesReason: result.reason,
     gradesReasonEn: result.reasonEn || null,
-    estimatedFields: [...new Set([...draft.estimatedFields.filter((k) => values[k as NutrientKey] == null), ...result.estimatedFields])],
+    estimatedFields: [...new Set([...draft.estimatedFields.filter((k) => values[k as NutrientKey] != null), ...result.estimatedFields])],
     source: labelImageDataUrl ? 'label_photo' : draft.source,
   }
 }

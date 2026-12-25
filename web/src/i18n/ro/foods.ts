@@ -66,6 +66,7 @@ export const foods = {
   },
   origin: {
     base: 'Verificat',
+    unverified: 'Din baza generală, cu valori estimate',
     kitchen: 'Din bucătăria ta · adăugat de {{name}}',
     kitchenShort: 'bucătăria mea',
   },
@@ -152,6 +153,8 @@ export const foods = {
     barcode: 'Cod de bare {{code}}',
     thinking: 'Se gândește…',
     aiFill: 'Completează cu AI',
+    estimatedHint: 'AI-ul a estimat valorile marcate. Compară-le cu eticheta.',
+    confirmEstimates: 'Le-am verificat',
     recalculateGrades: 'Recalculează notele',
     unitWeight: 'Greutatea unei bucăți',
     unitWeightPlaceholder: 'opțional, ex. 120 pentru o banană',

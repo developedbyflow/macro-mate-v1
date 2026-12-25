@@ -151,7 +151,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Fără reclame. Baza generală o îngrijește adminul; ce adaugi tu rămâne în bucătăria ta.
 2. **Alimente**
    - Listă cu căutare (după numele în română sau în engleză) și filtre: categorie, notă glicemică, de proteină și de volum, cămara, bucătăria mea (ce nu e în baza generală), țara (alimentele fără țară rămân mereu; filtrul apare de la două țări în sus). La „Toate”, alimentele bucătăriei au fundal verde și eticheta „bucătăria mea”.
-   - Fișa alimentului arată valorile (la 100 g, pe o bucată sau la orice gramaj), notele, motivul notelor și de unde e: „✓ Verificat” (din baza generală, unde adaugă doar adminul) sau „Din bucătăria ta · adăugat de …”, plus „înregistrat în România”, dacă are țară. Un aliment din baza generală nu se poate edita decât de admin; ceilalți au „Raportează o greșeală”.
+   - Fișa alimentului arată valorile (la 100 g, pe o bucată sau la orice gramaj), notele, motivul notelor și de unde e: „✓ Verificat” (din baza generală, unde adaugă doar adminul; cât timp are valori estimate de AI scrie „Din baza generală, cu valori estimate”) sau „Din bucătăria ta · adăugat de …”, plus „înregistrat în România”, dacă are țară. Un aliment din baza generală nu se poate edita decât de admin; ceilalți au „Raportează o greșeală”.
    - Un aliment nou se adaugă scanând codul, cu o poză la etichetă sau manual (§6).
 3. **Rețete**
    - Listă cu poză, timp, dificultate și note.
@@ -197,7 +197,7 @@ flowchart TD
   AI --> VER[Verifici și salvezi]
 ```
 
-- Ce citește DeepSeek din poza etichetei e exact. Ce completează doar după nume e marcat „estimat”, în formular și pe pagina alimentului. Când adminul salvează alimentul în baza generală, marcajul dispare: valorile sunt verificate.
+- Ce citește DeepSeek din poza etichetei e exact. Ce completează doar după nume e marcat „estimat”, în formular și pe pagina alimentului. Marcajul rămâne după salvare, și în baza generală, până schimbi valoarea sau apeși „Le-am verificat”.
 - Țara vine completată după ce scrii numele, din fusul orar al telefonului; se poate schimba. Fructele, legumele și ouăle fără marcă și fără cod de bare rămân fără țară.
 - Numele alimentului are doar prima literă mare și nu are diacritice; marca rămâne cum e scrisă. În câmpurile cu zecimale, punctul devine virgulă (în engleză, virgula devine punct).
 - „Valorile sunt pentru produsul: negătit / gătit” apare la carne, pește, cereale și paste, leguminoase, cu „negătit” ales. Starea se vede lângă nume sau în fața valorilor, nu se scrie în nume.

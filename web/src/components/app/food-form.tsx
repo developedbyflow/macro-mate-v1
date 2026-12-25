@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { ChevronDown, Sparkles } from 'lucide-react'
+import { Check, ChevronDown, Sparkles } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -199,6 +199,14 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
               </label>
             ))}
           </div>
+          {draft.estimatedFields.length > 0 && (
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs text-muted-foreground">{t('foods.form.estimatedHint')}</p>
+              <Button type="button" variant="outline" size="sm" onClick={() => set('estimatedFields', [])}>
+                <Check className="size-4" /> {t('foods.form.confirmEstimates')}
+              </Button>
+            </div>
+          )}
           <label className="block space-y-1.5">
             <span className="text-sm font-medium">{t('foods.form.unitWeight')}</span>
             <div className="relative">

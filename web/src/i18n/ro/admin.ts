@@ -18,7 +18,7 @@ export const admin = {
     kitchens_other: 'în {{count}} de bucătării',
     inBase: 'deja în bază',
     promote: 'Pune în bază',
-    check: 'Verifică valorile cu eticheta și corectează ce e greșit. După ce apeși „Pune în bază”, toți văd alimentul ca verificat.',
+    check: 'Verifică valorile cu eticheta și corectează ce e greșit. La valorile estimate apeși „Le-am verificat”; altfel, toți văd că sunt estimate.',
     gone: 'Alimentul a fost șters sau e deja în bază.',
     empty: 'Nimic de verificat acum.',
     similar: 'Seamănă cu: {{names}}',

@@ -40,7 +40,7 @@ class SyncTest extends ApiTest {
         var food = find(pulled.get("foods"), id);
         assertThat(food.get("name").asString()).isEqualTo("Iaurt");
         assertThat(food.get("nameEn").asString()).isEqualTo("Yogurt");
-        assertThat(food.get("estimatedFields")).as("the admin checked them").isEmpty();
+        assertThat(food.get("estimatedFields").get(0).asString()).as("until the admin confirms it").isEqualTo("kcal");
         assertThat(food.get("kitchenId").isNull()).isTrue();
         assertThat(pulled.get("cursor").asLong()).isGreaterThan(cursor);
     }
