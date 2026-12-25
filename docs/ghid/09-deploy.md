@@ -561,7 +561,7 @@ Caută: `ls -lh /opt/macromate/deploy/backups` arată `app-data-AAAA-LL-ZZ.tar.g
 
 ## 12. Actualizările
 
-Codul nou ajunge singur pe server: la fiecare push pe `main`, GitHub Actions rulează testele și, dacă trec, `deploy/deploy.sh` pe server. Cum merge și cum îl configurezi: [capitolul 14](14-ci-cd.md).
+Codul nou ajunge pe server când faci o versiune, de exemplu `v1.1.0`: GitHub Actions rulează testele și, dacă trec, `deploy/deploy.sh` pe server. Cum merge și cum îl configurezi: [capitolul 14](14-ci-cd.md).
 
 De mână, pe server, același lucru:
 
@@ -569,7 +569,7 @@ De mână, pe server, același lucru:
 /opt/macromate/deploy/deploy.sh
 ```
 
-Caută: `Deploying …`, apoi `Deployed …`. Fără argument pune ultimul commit de pe `main`; cu id-ul complet al unui commit, pune commit-ul acela.
+Caută: `Deploying …`, apoi `Deployed …`. Fără argument pune ultima versiune; cu id-ul complet al unui commit, pune commit-ul acela.
 
 Migrările bazei rulează singure la pornirea API-ului (Flyway, din `api/src/main/resources/db/migration/`). Pe telefoane apare „Există o versiune nouă a aplicației” → **Actualizează**. `deploy.sh` șterge singur imaginile vechi.
 

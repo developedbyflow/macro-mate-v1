@@ -300,7 +300,7 @@ Adăugat apoi, tot pe 2026-10-04:
 - **Limitarea cererilor**: 10 pe minut de la o adresă IP la login, cont și invitații; 30 la 10 minute pe cont la AI (fără verificarea stării AI-ului); peste limită, 429 cu `Retry-After` și mesajul „Încearcă din nou peste N min.”.
 - **Scanarea farfuriei**: poză → DeepSeek recunoaște alimentele din bază și gramele (în starea din bază: orez uscat, carne crudă) și estimează ce nu e în bază → verifici → intră în jurnal; cele estimate fără `foodId`, marcate „estimat”.
 - **Azi**: pe toată lățimea pe desktop, banda de sus (inel, 5 bare, Progres), mesele în grilă, cu macro-urile fiecăreia; fără plan, ziua pornește goală și „Adaugă o masă” cere numele mesei; „Copiază dintr-o zi…” (toată ziua sau o masă); „Ziua e completă”, cu greutatea estimată peste 4 săptămâni.
-- **Meniul din stânga**: numele utilizatorului, cu un cerc cu inițiala, în locul lui „Profil”.
+- **Meniul din stânga**: numele utilizatorului, cu un cerc cu inițiala, în locul lui „Profil”. Sub el, numărul versiunii; pe telefon, versiunea e în Profil.
 - **Rețetele generate**: pașii fără numere duble.
 - **Țintele în Profil**: procentul din calorii lângă proteine, carbohidrați și grăsimi, plus comutatorul „Macro în: grame / procente” (se salvează tot în grame).
 - **Conturi și roluri** ([ghid/15-conturi-si-roluri.md](ghid/15-conturi-si-roluri.md)):

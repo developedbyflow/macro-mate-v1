@@ -84,6 +84,7 @@ export const profile = {
     aiOffline: 'offline',
     aiReady: 'pregătit',
     aiKeyMissing: 'cheie nesetată pe server',
+    version: 'Versiune',
     install: 'Pune aplicația pe ecranul telefonului. Pe iPhone: Safari → Share → „Add to Home Screen”. Pe Android: meniul Chrome → „Instalează aplicația”.',
     unsentChanges_one: 'Ai {{count}} modificare netrimisă. Conectează-te la internet înainte să ieși, altfel se pierde.',
     unsentChanges_few: 'Ai {{count}} modificări netrimise. Conectează-te la internet înainte să ieși, altfel se pierd.',

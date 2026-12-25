@@ -5,8 +5,10 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import app from './package.json' with { type: 'json' }
 
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(app.version) },
   plugins: [
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),
@@ -61,7 +63,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    proxy: { '/api': 'http://localhost:5180' },
+    proxy: { '/api': `http://localhost:${process.env.API_PORT ?? 5180}` },
   },
   preview: {
     port: 4180,

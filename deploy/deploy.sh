@@ -5,9 +5,11 @@ main() {
   local target="${1:-${SSH_ORIGINAL_COMMAND:-}}"
 
   cd "$(dirname "$(readlink -f "$0")")/.."
-  git fetch --quiet origin main
+  git fetch --quiet --tags origin main
   if [ -z "$target" ]; then
-    target="$(git rev-parse origin/main)"
+    # The newest release, or main if there is none yet.
+    target="$(git describe --tags --abbrev=0 --match 'v*' origin/main 2>/dev/null || echo origin/main)"
+    target="$(git rev-parse "$target^{commit}")"
   fi
   if ! [[ "$target" =~ ^[0-9a-f]{40}$ ]]; then
     echo "Expected a full commit id, got: $target" >&2

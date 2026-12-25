@@ -3,6 +3,7 @@ name: CI/CD
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -31,6 +32,14 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v5
+      - name: The tag matches the version shown in the app
+        if: github.ref_type == 'tag'
+        run: |
+          version="v$(jq -r .version package.json)"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but web/package.json says $version"
+            exit 1
+          fi
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: web/package.json
@@ -47,7 +56,8 @@ jobs:
   deploy:
     name: Deploy to production
     needs: [api, web]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_HOST != ''
+    # Only a release, a tag like v1.2.0, goes to the server. A push to main only runs the tests.
+    if: startsWith(github.ref, 'refs/tags/v') && vars.DEPLOY_HOST != ''
     runs-on: ubuntu-latest
     environment:
       name: production

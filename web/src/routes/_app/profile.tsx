@@ -26,6 +26,7 @@ import { decimal, kcal } from '@/lib/format'
 import { type ActivityLevel, activityLevels, computeTargets, energyPlan, type Goal, goals, gramsFromShare, macroShares, proteinForWeight, type Sex, shareOfKcal } from '@/lib/targets'
 import { toggleInProfile } from '@/lib/profile'
 import { cn } from '@/lib/utils'
+import { appVersion } from '@/lib/version'
 import { foodName } from '@/lib/food-name'
 import { AccountSection } from '@/components/app/account-section'
 
@@ -541,6 +542,9 @@ function AppSection() {
         </Row>
         <Row label={t('profile.app.ai')}>
           <span className="text-muted-foreground">{!ai.online ? t('profile.app.aiOffline') : ai.configured ? t('profile.app.aiReady') : t('profile.app.aiKeyMissing')}</span>
+        </Row>
+        <Row label={t('profile.app.version')}>
+          <span className="text-muted-foreground tabular-nums">{appVersion}</span>
         </Row>
         {!standalone && (
           <div className="flex gap-3 p-4">

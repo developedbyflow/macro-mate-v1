@@ -66,6 +66,24 @@ Caută: `Local: http://localhost:5173/`. Deschizi adresa și intri cu un cont de
 
 Pe laptop, aplicația merge fără service worker: Vite îl pornește doar în build-ul de producție. Offline-ul pentru date (Dexie, coada) merge însă la fel.
 
+## Alte porturi
+
+Dacă porturile obișnuite sunt ocupate, pornești o a doua copie, cu baza ei. `API_PORT` îi spune lui Vite unde e API-ul; `PORT` și `DB_URL` îi spun API-ului pe ce port ascultă și ce bază folosește. Fiecare comandă în terminalul ei:
+
+```bash
+docker run -d --name macromate-dev-db -v macromate-dev-data:/var/lib/postgresql -e POSTGRES_USER=macromate -e POSTGRES_PASSWORD=macromate -e POSTGRES_DB=macromate -p 127.0.0.1:5492:5432 postgres:18
+```
+
+```bash
+env JAVA_HOME=$(/usr/libexec/java_home -v 25) PORT=5181 PUBLIC_URL=http://localhost:5174 DB_URL=jdbc:postgresql://localhost:5492/macromate mvn -q -f api/pom.xml spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+```bash
+env API_PORT=5181 pnpm --dir web dev --port 5174 --strictPort
+```
+
+Caută: `Local: http://localhost:5174/`. A doua oară, baza o pornești cu `docker start macromate-dev-db`.
+
 ## Cheia DeepSeek pe laptop
 
 Fără cheie, aplicația merge, dar butoanele de AI arată „AI-ul nu e configurat: lipsește cheia DeepSeek pe server.”. Pe laptop, cheia stă în fișierul `api/.env`. Fișierul e trecut în `api/.gitignore`, deci cheia nu ajunge niciodată în git.

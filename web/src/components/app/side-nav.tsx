@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useMe } from '@/hooks/use-data'
+import { appVersion } from '@/lib/version'
 import { sideTabs } from './nav-tabs'
 import { SyncIndicator } from './sync-indicator'
 
@@ -45,6 +46,7 @@ export function SideNav() {
         </Link>
         <SyncIndicator />
       </div>
+      <p className="px-6 pb-3 text-xs text-muted-foreground tabular-nums">{appVersion}</p>
     </aside>
   )
 }

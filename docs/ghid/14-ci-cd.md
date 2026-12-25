@@ -1,14 +1,14 @@
-# 14. CI/CD: deploy la fiecare push pe `main`
+# 14. CI/CD: teste la fiecare push, deploy la fiecare versiune
 
 **CI/CD** e un program care rulează singur la fiecare push pe GitHub:
 - **CI** (continuous integration): rulează testele, lint-ul și build-ul pe un calculator al GitHub-ului. Dacă ceva pică, ai un X roșu la commit.
-- **CD** (continuous deployment): dacă totul a trecut și commit-ul e pe `main`, pune codul pe server.
+- **CD** (continuous deployment): când faci o versiune nouă și testele trec, pune codul pe server.
 
 Programul ăsta e **GitHub Actions**. Pașii lui sunt scriși în `.github/workflows/ci-cd.yml`. Un fișier de felul ăsta se numește **workflow**, iar fiecare bloc din el se numește **job**.
 
 ```mermaid
 flowchart LR
-  P[git push pe main] --> A[job api: mvn test]
+  P["versiune nouă: tag v1.1.0"] --> A[job api: mvn test]
   P --> W[job web: lint, test, build]
   A --> D{amândouă verzi?}
   W --> D
@@ -18,13 +18,43 @@ flowchart LR
   SH --> H[verifică /api/health]
 ```
 
+## Versiunile
+
+Lucrezi pe laptop, unde vezi modificările imediat. Pe server ajunge doar o **versiune**: un pachet de modificări cu un număr, de exemplu `1.1.0`.
+
+- **Unde o vezi:** pe ecran mare, în stânga jos, sub numele tău; pe telefon, în Profil, la „Aplicația”. Pe laptop scrie `v1.1.0 · local`, ca să nu o confunzi cu aplicația live.
+- **Ce îți dă:** știi exact ce rulează pe telefon și poți reveni la o versiune veche.
+
+Cum crește numărul:
+
+| Ce ai schimbat | Exemplu |
+|---|---|
+| ceva nou în aplicație | `1.0.0` → `1.1.0` |
+| doar reparații | `1.1.0` → `1.1.1` |
+
+Un **tag** e un nume pus pe un commit. Tag-ul `v1.1.0` înseamnă „acesta e codul versiunii 1.1.0”.
+
+### Faci o versiune nouă
+
+1. Schimbi `version` în `web/package.json`. De aici își ia aplicația numărul.
+2. Faci commit și push pe `main`. Rulează testele; pe server nu se schimbă nimic.
+3. Faci versiunea pe GitHub, cu lista noutăților. Comanda pune și tag-ul, iar tag-ul pornește deploy-ul:
+
+   ```bash
+   gh release create v1.1.0 --repo developedbyflow/macro-mate-v1 --target main --title v1.1.0 --notes "Ce e nou"
+   ```
+
+   Caută: linkul versiunii, apoi în **Actions** o rulare pornită de `v1.1.0`.
+
+Dacă tag-ul și numărul din `web/package.json` nu sunt la fel, rularea se oprește cu `The tag is …` și pe server nu ajunge nimic.
+
 ## Ce rulează la fiecare push
 
 | Job | Ce face | Când |
 |---|---|---|
-| `api` | instalează Java 25 și rulează `mvn test`; testele își pornesc singure câte un Postgres 18 | la orice push și la orice pull request spre `main` |
+| `api` | instalează Java 25 și rulează `mvn test`; testele își pornesc singure câte un Postgres 18 | la orice push pe `main`, la orice versiune și la orice pull request spre `main` |
 | `web` | `pnpm install`, `pnpm lint`, `pnpm test`, `pnpm build` (cu `tsc -b`) | la fel |
-| `deploy` | intră pe server cu SSH și rulează `deploy/deploy.sh` | doar pe `main`, doar dacă `api` și `web` au trecut |
+| `deploy` | intră pe server cu SSH și rulează `deploy/deploy.sh` | doar la o versiune (tag `v…`), doar dacă `api` și `web` au trecut |
 
 `api` și `web` rulează în paralel. `deploy` le așteaptă pe amândouă (`needs: [api, web]`).
 
@@ -33,13 +63,13 @@ La un **pull request** rulează doar testele: vezi dacă ramura strică ceva în
 ## Ce face `deploy.sh` pe server
 
 ```bash
-git fetch --quiet origin main
+git fetch --quiet --tags origin main
 git checkout --quiet --detach "$target"
 docker compose -f compose.prod.yaml up -d --build --remove-orphans
 ```
 
 1. Aduce de pe GitHub commit-urile noi.
-2. Trece exact pe commit-ul care a trecut testele. GitHub îi trimite id-ul lui, cele 40 de caractere din `git log`. Dacă între timp ai mai dat un push, fiecare deploy pune commit-ul lui, în ordine.
+2. Trece exact pe commit-ul care a trecut testele. GitHub îi trimite id-ul lui, cele 40 de caractere din `git log`. Două versiuni făcute una după alta se instalează în ordine.
 3. Reconstruiește imaginile și reface containerele care s-au schimbat. Migrările bazei (Flyway) rulează singure la pornirea API-ului.
 4. Întreabă API-ul `/api/health`, din containerul `web`, din 2 în 2 secunde, cel mult 5 minute. Dacă răspunde, șterge imaginile vechi și iese cu succes. Dacă nu, afișează ultimele 50 de rânduri din logurile API-ului și iese cu eroare, iar job-ul din GitHub devine roșu.
 
@@ -141,10 +171,10 @@ Toate comenzile sunt pe **laptop**, în afară de cea marcată „pe server”. 
    rm ~/.ssh/macromate_deploy
    ```
 
-8. Pornești workflow-ul de mână, prima dată:
+8. Pornești workflow-ul de mână, prima dată, cu o versiune care există:
 
    ```bash
-   gh workflow run ci-cd.yml --repo developedbyflow/macro-mate-v1 && sleep 5 && gh run watch --repo developedbyflow/macro-mate-v1
+   gh workflow run ci-cd.yml --ref v1.0.0 --repo developedbyflow/macro-mate-v1 && sleep 5 && gh run watch --repo developedbyflow/macro-mate-v1
    ```
 
    Caută: `✓ API tests`, `✓ Web lint, tests and build`, `✓ Deploy to production`.
@@ -160,18 +190,26 @@ Toate comenzile sunt pe **laptop**, în afară de cea marcată „pe server”. 
 
 | Simptom | Te uiți la | Ce faci |
 |---|---|---|
-| X roșu la `API tests` sau `Web lint, tests and build` | logul job-ului, în Actions | repari testul pe laptop, rulezi testele din [README](../../README.md), dai push din nou. Pe server nu s-a schimbat nimic |
+| X roșu la `API tests` sau `Web lint, tests and build` | logul job-ului, în Actions | repari testul pe laptop, rulezi testele din [README](../../README.md), dai push din nou. Dacă a picat la o versiune, faci alta, cu numărul următor. Pe server nu s-a schimbat nimic |
 | `Permission denied (publickey)` la deploy | rândul din `authorized_keys` de pe server, secretul `DEPLOY_SSH_KEY` | repeți pașii 1, 2 și 6 cu o cheie nouă |
 | `Host key verification failed` | secretul `DEPLOY_KNOWN_HOSTS` | apare după o reinstalare a serverului: rulezi iar comanda cu `ssh-keyscan` din pasul 6 |
-| `The API did not answer /api/health` | ultimele rânduri din logul job-ului (sunt logurile API-ului) | des: o migrare care pică. Repari, dai push; sau revii la commit-ul vechi, mai jos |
-| `deploy` apare `skipped` | variabila `DEPLOY_HOST` | `gh variable list --repo developedbyflow/macro-mate-v1` |
+| `The API did not answer /api/health` | ultimele rânduri din logul job-ului (sunt logurile API-ului) | des: o migrare care pică. Repari și faci o versiune nouă; sau revii la cea veche, mai jos |
+| `deploy` apare `skipped` | ce a pornit rularea și variabila `DEPLOY_HOST` | la un push pe `main` e normal, pornește doar la o versiune. Altfel: `gh variable list --repo developedbyflow/macro-mate-v1` |
 
 ## Revii la o versiune veche
 
-Pe server, cu id-ul complet al commit-ului bun (îl iei din `git log` sau din GitHub):
+De pe laptop, cu numărul versiunii bune (merge de la `v1.0.0` încolo):
+
+```bash
+gh workflow run ci-cd.yml --ref v1.0.0 --repo developedbyflow/macro-mate-v1
+```
+
+Caută: în **Actions**, o rulare nouă pe `v1.0.0`, apoi numărul vechi în aplicație.
+
+Sau direct pe server, cu id-ul complet al commit-ului bun (îl iei din `git log` sau din GitHub):
 
 ```bash
 /opt/macromate/deploy/deploy.sh ID_COMMIT_COMPLET
 ```
 
-Fără argument, `deploy.sh` pune ultimul commit de pe `main`. O migrare deja rulată nu se anulează la revenire; codul vechi trebuie să meargă cu baza nouă.
+Fără argument, `deploy.sh` pune ultima versiune. O migrare deja rulată nu se anulează la revenire; codul vechi trebuie să meargă cu baza nouă.

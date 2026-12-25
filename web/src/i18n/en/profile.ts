@@ -84,6 +84,7 @@ export const profile = {
     aiOffline: 'offline',
     aiReady: 'ready',
     aiKeyMissing: 'key not set on the server',
+    version: 'Version',
     install: 'Put the app on your phone’s home screen. On iPhone: Safari → Share → “Add to Home Screen”. On Android: Chrome menu → “Install app”.',
     unsentChanges_one: 'You have {{count}} unsent change. Connect to the internet before you sign out, or it will be lost.',
     unsentChanges_other: 'You have {{count}} unsent changes. Connect to the internet before you sign out, or they will be lost.',
