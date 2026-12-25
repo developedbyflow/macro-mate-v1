@@ -30,6 +30,9 @@ const nutrientColumns = [
   { key: 'sodiumMg', label: 'nutrients.sodium', unit: 'mg', dot: 'bg-sodium', wide: true },
 ] as const satisfies readonly { key: NutrientKey; label: string; unit: string; dot: string; wide: boolean }[]
 
+/** On a small laptop there is no room for these next to the names. */
+const narrowHidden = 'hidden xl:table-cell'
+
 const ascendingFirst: SortKey[] = ['name', 'glycemic', 'protein', 'volume']
 
 function sortValue(food: Food, key: SortKey) {
@@ -102,9 +105,9 @@ export function FoodTable({ foods, pantry, markKitchen }: { foods: Food[]; pantr
                 <div className="pr-[1.125rem] text-[11px] text-muted-foreground/70">{c.unit}</div>
               </th>
             ))}
-            <th className={cn(th, 'w-20 text-center')}>{header('glycemic', t('foods.glycemic'))}</th>
-            <th className={cn(th, 'w-20 text-center')}>{header('protein', t('grades.protein.label'))}</th>
-            <th className={cn(th, 'w-20 rounded-tr-2xl text-center')}>{header('volume', t('grades.volume.label'))}</th>
+            <th className={cn(th, 'w-20 rounded-tr-2xl text-center xl:rounded-none')}>{header('glycemic', t('foods.glycemic'))}</th>
+            <th className={cn(th, narrowHidden, 'w-20 text-center')}>{header('protein', t('grades.protein.label'))}</th>
+            <th className={cn(th, narrowHidden, 'w-20 rounded-tr-2xl text-center')}>{header('volume', t('grades.volume.label'))}</th>
           </tr>
         </thead>
         <tbody>
@@ -139,7 +142,8 @@ export function FoodTable({ foods, pantry, markKitchen }: { foods: Food[]; pantr
                     <Refrigerator className="size-4" />
                   </button>}
                 </td>
-                <td className="px-3 py-2">
+                {/* Without max-w-0 a long name would make the table wider than the page, instead of being cut. */}
+                <td className="max-w-0 px-3 py-2">
                   <Link
                     to="/foods/$foodId"
                     params={{ foodId: food.id }}
@@ -172,10 +176,10 @@ export function FoodTable({ foods, pantry, markKitchen }: { foods: Food[]; pantr
                 <td className="px-3 py-2 text-center">
                   {grades.glycemic ? <GlycemicBadge grade={grades.glycemic} /> : <span className="text-muted-foreground">—</span>}
                 </td>
-                <td className="px-3 py-2 text-center">
+                <td className={cn(narrowHidden, 'px-3 py-2 text-center')}>
                   {grades.protein ? <ProteinBadge grade={grades.protein} /> : <span className="text-muted-foreground">—</span>}
                 </td>
-                <td className="px-3 py-2 text-center">
+                <td className={cn(narrowHidden, 'px-3 py-2 text-center')}>
                   {grades.volume ? <VolumeBadge grade={grades.volume} /> : <span className="text-muted-foreground">—</span>}
                 </td>
 
