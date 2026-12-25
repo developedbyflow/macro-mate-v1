@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { api } from '@/api/client'
-import { draftCountry, draftFromFood, emptyDraft, enrichDraft, foodFromDraft, translateDraft } from './food-draft'
+import { draftCountry, draftFromFood, emptyDraft, enrichDraft, foodFromDraft, impossibleValues, translateDraft } from './food-draft'
 import { food } from './test-data'
 
 vi.mock('./countries', () => ({ countryOfTimeZone: () => 'GR' }))
@@ -82,4 +82,10 @@ describe('translateDraft', () => {
     askPortions.mockRejectedValueOnce(new Error('offline'))
     expect(await translateDraft(rice)).toEqual(rice)
   })
+})
+
+it('finds the values 100 g of food can not have', () => {
+  const values = { kcal: 112, proteinG: 23.1, carbsG: 0.2, fatG: 1.7, fiberG: null, sodiumMg: 760 }
+  expect(impossibleValues(values)).toEqual([])
+  expect(impossibleValues({ ...values, kcal: 1120, sodiumMg: 760_000 }).map((f) => f.highest)).toEqual([900, 40_000])
 })

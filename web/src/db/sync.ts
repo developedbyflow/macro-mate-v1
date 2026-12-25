@@ -4,6 +4,7 @@ import { api, ApiError, OfflineError, type SyncChange } from '@/api/client'
 import type { SyncPullResponse } from '@/api/types'
 import { db, getMeta, resetKitchenData, setMeta, syncedTables } from './database'
 import i18n from '@/i18n'
+import { foodName } from '@/lib/food-name'
 
 type SyncState = {
   running: boolean
@@ -100,10 +101,13 @@ async function pushOutbox() {
     // They became a reader while they still had changes to send: the kitchen goes back to how the server has it.
     const readOnly = result.rejected.some((change) => change.reason === 'read-only')
     const kitchen = readOnly ? await api.pull(0) : null
+    // The messages about earlier refusals close once the corrected rows arrive.
+    for (const change of changes) toast.dismiss(change.id)
     const refused = result.rejected.filter((change) => change.reason !== 'read-only')
     if (refused.length > 0) {
       console.warn('Modificări respinse de server', refused)
       setState({ rejected: state.rejected + refused.length })
+      await tellRefused(refused)
     }
     await db.outbox.bulkDelete(batch.map((entry) => entry.seq!))
     if (kitchen) {
@@ -112,6 +116,14 @@ async function pushOutbox() {
       toast(i18n.t('sync.becameReader'))
     }
   }
+}
+
+/** The change stays only on this device, so people must know which one to correct. */
+async function tellRefused(refused: { table: string; id: string; reason: string }[]) {
+  const isWrongFood = (change: (typeof refused)[number]) => change.table === 'foods' && change.reason !== 'not-owner'
+  const foods = await db.foods.bulkGet(refused.filter(isWrongFood).map((change) => change.id))
+  for (const food of foods) if (food) toast.error(i18n.t('sync.foodRefused', { name: foodName(food) }), { id: food.id, duration: Infinity, closeButton: true })
+  if (!refused.every(isWrongFood)) toast.error(i18n.t('sync.refused'), { id: 'refused', duration: Infinity, closeButton: true })
 }
 
 async function pull() {

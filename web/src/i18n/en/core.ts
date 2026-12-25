@@ -34,6 +34,8 @@ export const core = {
     failedGeneric: 'Sync failed.',
     pending: '{{pending}} to send',
     done: 'Synced',
+    foodRefused: '“{{name}}” didn’t reach the server, because one of its values is wrong. Open the food, tap “Edit”, correct it and save again.',
+    refused: 'The server didn’t accept your last change. Check what you filled in and save again.',
     becameReader: 'You’re now a reader in the kitchen. Your last changes to it weren’t saved.',
   },
   errors: {

@@ -5,8 +5,15 @@ const sodiumMgPerSaltG = 400
 
 /** Both as typed in the form, so an empty or wrong text stays without a value. */
 export function sodiumFromSalt(salt: string) {
-  const grams = parseNumber(salt)
-  return grams == null ? '' : String(Math.round(grams * sodiumMgPerSaltG * 10) / 10)
+  const typed = parseNumber(salt)
+  if (typed == null) return ''
+  const grams = isSaltInMg(salt) ? typed / 1000 : typed
+  return String(Math.round(grams * sodiumMgPerSaltG * 10) / 10)
+}
+
+/** Some labels give salt in milligrams. 100 g of food can't have more than 100 g of salt, so a larger number is one of those. */
+export function isSaltInMg(salt: string) {
+  return (parseNumber(salt) ?? 0) > 100
 }
 
 export function saltFromSodium(sodium: string) {

@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useAiStatus } from '@/hooks/use-ai-status'
-import { draftCountry, draftValues, enrichDraft, isSameEverywhere, newPortionGrams, nutrientFields, type FoodDraft, type NutrientKey } from '@/lib/food-draft'
+import { draftCountry, draftValues, enrichDraft, impossibleValues, isSameEverywhere, newPortionGrams, nutrientFields, type FoodDraft, type NutrientKey } from '@/lib/food-draft'
 import { categoryCodes, categoryLabel } from '@/lib/categories'
 import { countryOptions } from '@/lib/countries'
 import { proteinGrade, volumeGrade } from '@/lib/nutrition'
@@ -25,7 +25,7 @@ import { currentLanguage, languages, locale, type Language } from '@/i18n'
 import { decimalText } from '@/lib/decimal'
 import { foodReason, formatFoodName, nameFields } from '@/lib/food-name'
 import { hasState } from '@/lib/food-state'
-import { saltFromSodium, sodiumFromSalt } from '@/lib/salt'
+import { isSaltInMg, saltFromSodium, sodiumFromSalt } from '@/lib/salt'
 
 /** On a phone the sections follow one another; on a wide screen each one is a card. */
 const card = 'space-y-4 lg:rounded-2xl lg:border lg:bg-card lg:p-5'
@@ -90,6 +90,8 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
     if (!draft.category) problems.push(t('foods.form.categoryRequired'))
     const values = draftValues(draft)
     if (nutrientFields.some((f) => values[f.key] == null)) problems.push(t('foods.form.valuesRequired'))
+    const impossible = impossibleValues(values)
+    if (impossible.length > 0) problems.push(t('foods.form.valuesImpossible', { fields: impossible.map((f) => `${f.label} (max. ${f.highest} ${f.unit})`).join(', ') }))
     const { name, grams } = draft.newPortion
     const weight = newPortionGrams(draft.newPortion)
     if ((name.trim() || grams.trim()) && weight == null) problems.push(t('foods.form.portionGramsRequired'))
@@ -197,7 +199,7 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
           <div className="grid grid-cols-2 gap-3">
             {nutrientFields.map((field) => (
               <Fragment key={field.key}>
-                {field.key === 'sodiumMg' && <ValueInput label={t('foods.form.salt')} unit="g" value={salt} onChange={setSalt} />}
+                {field.key === 'sodiumMg' && <ValueInput label={t('foods.form.salt')} unit="g" value={salt} onChange={setSalt} onBlur={() => isSaltInMg(typedSalt) && setTypedSalt('')} />}
                 <ValueInput
                   label={field.label}
                   unit={field.unit}
@@ -329,7 +331,7 @@ function NameInput({ draft, onChange }: { draft: FoodDraft; onChange: (field: 'n
   )
 }
 
-function ValueInput({ label, unit, value, onChange, estimated, className }: { label: string; unit: string; value: string; onChange: (value: string) => void; estimated?: boolean; className?: string }) {
+function ValueInput({ label, unit, value, onChange, onBlur, estimated, className }: { label: string; unit: string; value: string; onChange: (value: string) => void; onBlur?: () => void; estimated?: boolean; className?: string }) {
   return (
     <label className={cn('space-y-1.5', className)}>
       <span className="flex items-center gap-1.5 text-sm font-medium">
@@ -341,6 +343,7 @@ function ValueInput({ label, unit, value, onChange, estimated, className }: { la
           inputMode="decimal"
           value={decimalText(value)}
           onChange={(e) => onChange(e.target.value)}
+          onBlur={onBlur}
           className={cn('h-10 pr-12 tabular-nums', estimated && 'border-kcal/60 bg-kcal/5')}
           placeholder="—"
         />

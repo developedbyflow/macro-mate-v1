@@ -31,6 +31,13 @@ export const nutrientFields = [
 
 export type NutrientKey = (typeof nutrientFields)[number]['key']
 
+/** The most 100 g of food can have. The server refuses more than this. */
+const highestValues: Record<NutrientKey, number> = { kcal: 900, proteinG: 100, carbsG: 100, fatG: 100, fiberG: 100, sodiumMg: 40_000 }
+
+export function impossibleValues(values: Record<NutrientKey, number | null>) {
+  return nutrientFields.filter((f) => (values[f.key] ?? 0) > highestValues[f.key]).map((f) => ({ label: f.label, unit: f.unit, highest: highestValues[f.key] }))
+}
+
 /** As typed, before it becomes a portion. */
 export type NewPortion = { name: string; grams: string }
 

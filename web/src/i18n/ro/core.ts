@@ -34,6 +34,8 @@ export const core = {
     failedGeneric: 'Sincronizarea a eșuat.',
     pending: '{{pending}} de trimis',
     done: 'Sincronizat',
+    foodRefused: '„{{name}}” nu a ajuns pe server, pentru că are o valoare greșită. Deschide alimentul, apasă „Editează”, corectează și salvează din nou.',
+    refused: 'Serverul nu a primit ultima modificare. Verifică ce ai completat și salvează din nou.',
     becameReader: 'Ești acum cititor în bucătărie. Ultimele tale modificări la ea nu s-au salvat.',
   },
   errors: {

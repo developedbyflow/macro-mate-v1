@@ -70,6 +70,8 @@ Câmpul **„Descriere”** spune ce conține alimentul. E opțional și e la to
 
 - **Ce e**: două câmpuri legate, „Sare” în grame și „Sodiu” în miligrame. Scrii ce găsești pe etichetă, iar cealaltă se calculează: 0,8 g de sare înseamnă 320 mg de sodiu.
 - **Ce câștigi**: etichetele din Europa scriu sarea, iar limita zilei e la sodiu. Dacă ai pune sarea în locul sodiului, valoarea ar ieși de 2,5 ori prea mare.
+- **Sarea în mg**: 100 g de produs nu pot avea peste 100 g de sare, deci un număr mai mare e luat ca miligrame. Scrii 1900, apare 1,9 g.
+- **Valori imposibile**: formularul nu salvează peste 900 kcal, 100 g de macronutrienți sau 40.000 mg de sodiu la 100 g și îți spune care valoare e prea mare. Sunt aceleași limite ca pe server.
 - În baza de date se salvează doar sodiul. Calculul e în `web/src/lib/salt.ts`.
 
 ## Porții

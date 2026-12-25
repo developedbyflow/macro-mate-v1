@@ -120,7 +120,7 @@ flowchart TD
   | alimente | `FoodTable` | e în bucătăria ta; un aliment din baza generală e „al tău” doar dacă ești admin |
 
   Lista de cumpărături din exemplu e în bucătăria voastră, deci bifa ta trece.
-- **Regulile** sunt în metoda `validate` din clasa fiecărui tabel, de exemplu `FoodTable.java`. De exemplu: un aliment are nume, categorie din listă și calorii între 0 și 900 la 100 g. Un rând care nu trece e respins cu motivul, iar celelalte rânduri din cerere merg mai departe.
+- **Regulile** sunt în metoda `validate` din clasa fiecărui tabel, de exemplu `FoodTable.java`. De exemplu: un aliment are nume, categorie din listă și calorii între 0 și 900 la 100 g. Un rând care nu trece e respins cu motivul, iar celelalte rânduri din cerere merg mai departe. Rândul respins rămâne doar pe telefon, de aceea `tellRefused` din `db/sync.ts` arată un mesaj cu numele alimentului, ca să-l corectezi și să-l salvezi din nou.
 - **Câmpurile serverului** sunt `createdBy`, `userId`, `kitchenId`, `createdAt`, `version` și `deletedAt`. Ce trimite telefonul în ele se ignoră. Singura excepție: un admin poate lăsa gol `kitchenId` la un aliment nou, ca să intre în baza generală. Un telefon nu poate pretinde că o rețetă e a altcuiva, nu o poate muta în altă bucătărie și nu-și poate da singur un `version`. Testul `serverFieldsSentByTheClientAreIgnored` verifică exact asta.
 
 ## Pasul 5. Telefonul ei află de bifă
