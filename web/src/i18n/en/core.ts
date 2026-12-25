@@ -94,7 +94,7 @@ export const core = {
     nuts_seeds: 'nuts and seeds',
     oils_fats: 'oils and fats',
     sauces_condiments: 'sauces and condiments',
-    sweets: 'sweets',
+    sweets: 'sweets and sweeteners',
     drinks: 'drinks',
     ready_meals: 'ready-made meals',
   },

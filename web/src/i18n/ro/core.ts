@@ -94,7 +94,7 @@ export const core = {
     nuts_seeds: 'nuci și semințe',
     oils_fats: 'uleiuri și grăsimi',
     sauces_condiments: 'sosuri și condimente',
-    sweets: 'dulciuri',
+    sweets: 'dulciuri și îndulcitori',
     drinks: 'băuturi',
     ready_meals: 'mâncare gata făcută',
   },

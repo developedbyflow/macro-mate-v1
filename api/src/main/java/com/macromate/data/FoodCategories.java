@@ -30,7 +30,7 @@ public final class FoodCategories {
         labels.put("nuts_seeds", "nuci și semințe");
         labels.put("oils_fats", "uleiuri și grăsimi");
         labels.put("sauces_condiments", "sosuri și condimente");
-        labels.put("sweets", "dulciuri");
+        labels.put("sweets", "dulciuri și îndulcitori");
         labels.put("drinks", "băuturi");
         labels.put(READY_MEALS, "mâncare gata făcută");
         LABELS = Collections.unmodifiableMap(labels);
