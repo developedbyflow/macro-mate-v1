@@ -18,7 +18,7 @@ final class AiPrompts {
                - "A": glycemic load 10 or less.
                - "B": glycemic load 11 to 19.
                - "C": glycemic load 20 or more.
-               Exceptions: milk and whey protein raise insulin more than their glycemic index suggests, so they get at least "B". Sugar, honey and syrups get "C" whatever the portion; other sweets and sauces with added sugar get at least "B".
+               Exceptions: milk, yogurt, kefir, protein puddings and whey protein raise insulin more than their glycemic index suggests, so they get at least "B". Cheese of any kind, cottage cheese included, is not an exception: judge it only by its glycemic load. Sugar, honey and syrups get "C" whatever the portion; other sweets and sauces with added sugar get at least "B".
             5. "reason": one short sentence in Romanian explaining the glycemic grade, and "reasonEn": the same sentence in English.
 
             JSON shape:

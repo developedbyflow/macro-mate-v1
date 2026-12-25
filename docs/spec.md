@@ -214,7 +214,7 @@ flowchart TD
   - **A**: 10 sau mai puțin.
   - **B**: 11–19.
   - **C**: 20 sau mai mult.
-  - Excepții: laptele și proteina din zer primesc cel puțin B, pentru că urcă insulina mai mult decât arată indicele glicemic. Zahărul, mierea și siropurile primesc C indiferent de porție; alte dulciuri și sosurile cu zahăr adăugat primesc cel puțin B.
+  - Excepții: laptele, iaurtul, chefirul, budincile proteice și proteina din zer primesc cel puțin B, pentru că urcă insulina mai mult decât arată indicele glicemic. Brânzeturile, inclusiv cottage, nu sunt o excepție: contează doar încărcătura glicemică. Zahărul, mierea și siropurile primesc C indiferent de porție; alte dulciuri și sosurile cu zahăr adăugat primesc cel puțin B.
 
 **Notele calculate din valori**, fără AI, deci ies mereu la fel și apar și offline:
 - **Proteină**, pentru dietele high protein. Contează partea din calorii care vine din proteină (proteine × 4 / kcal), plus un minim de grame, ca legumele să nu iasă A doar pentru că au foarte puține calorii.
