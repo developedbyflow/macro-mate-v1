@@ -3,7 +3,7 @@ import { ChevronDown, Sparkles } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { ApiError } from '@/api/client'
+import { api, ApiError } from '@/api/client'
 import type { Food } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -23,6 +23,9 @@ import { currentLanguage, languages, locale, type Language } from '@/i18n'
 import { decimalText } from '@/lib/decimal'
 import { foodReason, formatFoodName, nameFields } from '@/lib/food-name'
 import { hasState } from '@/lib/food-state'
+
+/** On a phone the sections follow one another; on a wide screen each one is a card. */
+const card = 'space-y-4 lg:rounded-2xl lg:border lg:bg-card lg:p-5'
 
 type Props = {
   initial: FoodDraft
@@ -49,6 +52,15 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
     onError: (error) => toast.error(error instanceof ApiError ? error.message : t('foods.form.aiUnreachable')),
   })
 
+  const suggestCategory = useMutation({
+    mutationFn: () => api.suggestCategory({ name: draft.name, nameEn: draft.nameEn, brand: draft.brand, description: draft.description }),
+    onSuccess: ({ category }) => {
+      set('category', category)
+      toast.success(t('foods.form.categorySuggested', { category: categoryLabel(category) }))
+    },
+    onError: (error) => toast.error(error instanceof ApiError ? error.message : t('foods.form.aiUnreachable')),
+  })
+
   const save = useMutation({ mutationFn: () => onSubmit(draft) })
 
   function set<K extends keyof FoodDraft>(key: K, value: FoodDraft[K]) {
@@ -62,7 +74,7 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
   function submit(e: FormEvent) {
     e.preventDefault()
     const problems: string[] = []
-    if (!draft.name.trim() && !draft.nameEn.trim()) problems.push(t('foods.form.nameRequired'))
+    if (!named) problems.push(t('foods.form.nameRequired'))
     if (!draft.category) problems.push(t('foods.form.categoryRequired'))
     const values = draftValues(draft)
     if (nutrientFields.some((f) => values[f.key] == null)) problems.push(t('foods.form.valuesRequired'))
@@ -79,56 +91,73 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
           return { protein: proteinGrade(n), volume: volumeGrade(n) }
         })()
       : null
+  const named = !!(draft.name.trim() || draft.nameEn.trim())
   const aiHint = !ai.online ? t('foods.form.aiNeedsInternet') : !ai.configured ? t('foods.aiKeyMissing') : null
 
   return (
-    <form onSubmit={submit} className="space-y-5 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-5 lg:space-y-0">
-      <div className="space-y-5 lg:col-start-1 lg:row-start-1">
-        <PhotoInput value={draft.photoId} onChange={(id) => set('photoId', id)} label={t('foods.form.photo')} />
-
-        <div className="grid gap-3">
-          <NameInput draft={draft} onChange={set} />
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="brand">{t('foods.form.brand')}</Label>
-              <Input id="brand" value={draft.brand} onChange={(e) => set('brand', e.target.value)} placeholder={t('foods.form.optional')} className="h-10" />
+    <form onSubmit={submit} className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+      <div className="space-y-6">
+        <section className={card}>
+          <div className="flex items-start gap-4">
+            <PhotoInput value={draft.photoId} onChange={(id) => set('photoId', id)} label={t('foods.form.photo')} />
+            <div className="min-w-0 flex-1 space-y-3">
+              <NameInput draft={draft} onChange={set} />
+              <div className="space-y-1.5">
+                <Label htmlFor="brand">{t('foods.form.brand')}</Label>
+                <Input id="brand" value={draft.brand} onChange={(e) => set('brand', e.target.value)} placeholder={t('foods.form.optional')} className="h-10" />
+              </div>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="category">{t('foods.form.category')}</Label>
-              <NativeSelect id="category" value={draft.category} onChange={(e) => set('category', e.target.value)}>
-                <option value="">{t('foods.form.choose')}</option>
-                {categoryCodes.map((code) => (
-                  <option key={code} value={code}>
-                    {categoryLabel(code)}
-                  </option>
-                ))}
-              </NativeSelect>
+          </div>
+          <div className="space-y-1.5">
+            <div className="grid gap-4 sm:grid-cols-2 sm:gap-3">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-1">
+                  <Label htmlFor="category">{t('foods.form.category')}</Label>
+                  <button
+                    type="button"
+                    disabled={!!aiHint || !named || suggestCategory.isPending}
+                    onClick={() => suggestCategory.mutate()}
+                    className="-my-2 flex items-center gap-1 rounded-md py-2 text-xs leading-none font-medium whitespace-nowrap text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+                  >
+                    <Sparkles className="size-3.5" />
+                    {suggestCategory.isPending ? t('foods.form.thinking') : t('foods.form.suggestCategory')}
+                  </button>
+                </div>
+                <NativeSelect id="category" value={draft.category} onChange={(e) => set('category', e.target.value)}>
+                  <option value="">{t('foods.form.choose')}</option>
+                  {categoryCodes.map((code) => (
+                    <option key={code} value={code}>
+                      {categoryLabel(code)}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="country">{t('foods.form.country')}</Label>
+                <NativeSelect id="country" value={country} onChange={(e) => set('country', e.target.value)}>
+                  <option value="">{t('foods.form.noCountry')}</option>
+                  {countries.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
             </div>
+            {draft.country == null && country && <p className="text-xs text-muted-foreground">{t('foods.form.countryGuessed')}</p>}
+            {draft.country == null && isSameEverywhere(draft) && <p className="text-xs text-muted-foreground">{t('foods.form.countryNotNeeded')}</p>}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="description">{t('foods.form.description')}</Label>
             <Textarea id="description" value={draft.description} onChange={(e) => set('description', e.target.value)} placeholder={t('foods.form.descriptionPlaceholder')} maxLength={500} />
             <p className="text-xs text-muted-foreground">{t('foods.form.descriptionHint')}</p>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="country">{t('foods.form.country')}</Label>
-            <NativeSelect id="country" value={country} onChange={(e) => set('country', e.target.value)}>
-              <option value="">{t('foods.form.noCountry')}</option>
-              {countries.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.name}
-                </option>
-              ))}
-            </NativeSelect>
-            {draft.country == null && country && <p className="text-xs text-muted-foreground">{t('foods.form.countryGuessed')}</p>}
-            {draft.country == null && isSameEverywhere(draft) && <p className="text-xs text-muted-foreground">{t('foods.form.countryNotNeeded')}</p>}
-          </div>
-        </div>
+        </section>
         {existing && <ExistingFoods draft={draft} foods={existing.foods} onChoose={(food) => existing.onChoose(food, draft)} />}
       </div>
 
-      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <section className="space-y-3">
+      <div className="space-y-6">
+        <section className={card}>
           <div className="flex items-end justify-between gap-2">
             <div>
               <h2 className="font-semibold">{t('foods.form.valuesPer100')}</h2>
@@ -178,43 +207,46 @@ export function FoodForm({ initial, submitLabel, onSubmit, existing }: Props) {
             </div>
           </label>
         </section>
-      </div>
 
-      <div className="space-y-5 lg:col-start-1 lg:row-start-2">
-        <section className="space-y-3 rounded-xl border bg-card p-4">
+        <section className={card}>
           <h2 className="font-semibold">{t('foods.form.grades')}</h2>
-          {computed && (
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-3 text-sm">
+          {(computed || draft.glycemicGrade) && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              {draft.glycemicGrade && (
                 <span className="flex items-center gap-1.5">
-                  {t('grades.protein.label')} <ProteinBadge grade={computed.protein} />
+                  {t('foods.glycemic')} <GlycemicBadge grade={draft.glycemicGrade} />
                 </span>
-                <span className="flex items-center gap-1.5">
-                  {t('grades.volume.label')} <VolumeBadge grade={computed.volume} />
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground">{t('foods.form.computedFromValues')}</p>
+              )}
+              {computed && (
+                <>
+                  <span className="flex items-center gap-1.5">
+                    {t('grades.protein.label')} <ProteinBadge grade={computed.protein} />
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    {t('grades.volume.label')} <VolumeBadge grade={computed.volume} />
+                  </span>
+                </>
+              )}
             </div>
           )}
           {draft.glycemicGrade ? (
             <>
-              <div className="flex items-center gap-1.5 text-sm">
-                {t('foods.glycemic')} <GlycemicBadge grade={draft.glycemicGrade} />
-              </div>
               {foodReason(draft) && <p className="text-sm text-muted-foreground">{foodReason(draft)}</p>}
-              <NativeSelect aria-label={t('foods.form.glycemicGrade')} value={draft.glycemicGrade} onChange={(e) => set('glycemicGrade', e.target.value || null)}>
-                {['A', 'B', 'C'].map((g) => (
-                  <option key={g} value={g}>
-                    {t('foods.glycemic')} {g}
-                  </option>
-                ))}
-              </NativeSelect>
+              <div className="flex items-center justify-between gap-3">
+                <Label htmlFor="glycemic-grade">{t('foods.form.glycemicGrade')}</Label>
+                <NativeSelect id="glycemic-grade" className="w-24" value={draft.glycemicGrade} onChange={(e) => set('glycemicGrade', e.target.value || null)}>
+                  {['A', 'B', 'C'].map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">
-              {t('foods.form.glycemicHint')}
-            </p>
+            <p className="text-sm text-muted-foreground">{t('foods.form.glycemicHint')}</p>
           )}
+          {computed && <p className="text-xs text-muted-foreground">{t('foods.form.computedFromValues')}</p>}
         </section>
 
         {errors.length > 0 && (

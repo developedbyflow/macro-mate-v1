@@ -42,11 +42,12 @@ export function RecipeForm({ initial, submitLabel, onSubmit }: { initial: Recipe
   return (
     <form onSubmit={submit} className="space-y-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
       <div className="space-y-5">
-        <PhotoInput value={draft.photoId} onChange={(id) => set('photoId', id)} label={t('recipes.form.photo')} />
-
-        <div className="space-y-1.5">
-          <Label htmlFor="recipe-name">{t('recipes.name')}</Label>
-          <Input id="recipe-name" value={draft.name} onChange={(e) => set('name', e.target.value)} placeholder={t('recipes.form.namePlaceholder')} className="h-10" />
+        <div className="flex items-start gap-4">
+          <PhotoInput value={draft.photoId} onChange={(id) => set('photoId', id)} label={t('recipes.form.photo')} />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Label htmlFor="recipe-name">{t('recipes.name')}</Label>
+            <Input id="recipe-name" value={draft.name} onChange={(e) => set('name', e.target.value)} placeholder={t('recipes.form.namePlaceholder')} className="h-10" />
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">

@@ -148,7 +148,7 @@ function NewFoodPage() {
         )}
 
         {step.kind === 'form' && me?.isAdmin && canEditKitchen && (
-          <label className="mb-4 flex items-start gap-3 rounded-2xl border bg-card p-4 text-sm lg:max-w-xl">
+          <label className="mb-6 flex items-start gap-3 rounded-2xl border bg-card p-4 text-sm lg:w-[calc(50%-0.75rem)]">
             <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={toBase} onChange={(e) => setToBase(e.target.checked)} />
             <span>
               <span className="block font-medium">{t('foods.new.addToBase')}</span>

@@ -92,28 +92,29 @@ function FoodPage() {
       />
       <main className="mx-auto max-w-2xl space-y-4 px-4 pt-4 pb-8 lg:mx-0 lg:grid lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0 lg:px-8">
         <div className="space-y-4">
-          {food.photoId && <Photo id={food.photoId} className="aspect-[4/3] w-full rounded-2xl" />}
+          <div className="flex items-start gap-4">
+            {food.photoId && <Photo id={food.photoId} className="size-32 shrink-0 rounded-2xl bg-white object-contain sm:size-40" />}
+            <section className="min-w-0 flex-1 space-y-3 rounded-2xl border bg-card p-4">
+              <div className="flex flex-wrap items-center gap-4 text-sm">
+                <span className="flex items-center gap-1.5">
+                  {t('foods.glycemic')} <GlycemicBadge grade={food.glycemicGrade} />
+                  {!food.glycemicGrade && <span className="text-muted-foreground">—</span>}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  {t('grades.protein.label')} <ProteinBadge grade={grades.protein} />
+                </span>
+                <span className="flex items-center gap-1.5">
+                  {t('grades.volume.label')} <VolumeBadge grade={grades.volume} />
+                </span>
+              </div>
+              {foodReason(food) ? (
+                <p className="text-sm text-muted-foreground">{foodReason(food)}</p>
+              ) : (
+                <p className="text-sm text-muted-foreground">{t('foods.detail.noGlycemicGrade')}</p>
+              )}
+            </section>
+          </div>
           {food.description && <p className="rounded-2xl border bg-card p-4 text-sm whitespace-pre-line">{food.description}</p>}
-
-          <section className="space-y-3 rounded-2xl border bg-card p-4">
-            <div className="flex flex-wrap items-center gap-4 text-sm">
-              <span className="flex items-center gap-1.5">
-                {t('foods.glycemic')} <GlycemicBadge grade={food.glycemicGrade} />
-                {!food.glycemicGrade && <span className="text-muted-foreground">—</span>}
-              </span>
-              <span className="flex items-center gap-1.5">
-                {t('grades.protein.label')} <ProteinBadge grade={grades.protein} />
-              </span>
-              <span className="flex items-center gap-1.5">
-                {t('grades.volume.label')} <VolumeBadge grade={grades.volume} />
-              </span>
-            </div>
-            {foodReason(food) ? (
-              <p className="text-sm text-muted-foreground">{foodReason(food)}</p>
-            ) : (
-              <p className="text-sm text-muted-foreground">{t('foods.detail.noGlycemicGrade')}</p>
-            )}
-          </section>
 
           <div className="grid auto-cols-fr grid-flow-col gap-2">
             {(canEditKitchen || inPantry) && <Toggle

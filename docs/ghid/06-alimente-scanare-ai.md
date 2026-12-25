@@ -66,6 +66,14 @@ Câmpul **„Descriere”** spune ce conține alimentul. E opțional și e la to
 - O scrii **înainte** de „Completează cu AI”: AI-ul completează doar valorile goale. Dacă o schimbi după, golești valorile și apeși din nou.
 - Încap 500 de caractere. Pe server e `foods.description`.
 
+## Poza produsului
+
+Poza e opțională. Pe pagina alimentului și în formular, lângă nume, apare într-un pătrat mic, la fel de mare la orice poză (cel mult 160 px). Poza se vede întreagă, pe fundal alb, oricât de lată sau de înaltă e.
+
+- **Micșorarea**: înainte de trimitere, telefonul aduce poza la cel mult 1280 px pe latura mare și o face JPEG cu calitate 80%. O poză de 4 MB ajunge la câteva sute de KB. Fundalul transparent devine alb. Codul e în `web/src/lib/photos.ts`.
+- **Stocarea**: fișierul stă pe server, în `/data/photos`, iar în baza de date rămâne doar id-ul lui (`foods.photo_id`). O vede doar cine e logat.
+- **Offline**: poza stă și în telefon. Dacă n-ai internet când o adaugi, pleacă la server când revine.
+
 ## Mâncare gata făcută
 
 O shaorma cumpărată e, teoretic, o rețetă, dar nu știi ce și cât au pus în ea. Categoria **„mâncare gata făcută”** e pentru astfel de feluri: shaorma, pizza, o ciorbă la pachet. O adaugi ca pe orice aliment, cu valorile la 100 g, și apoi notezi doar câte grame ai mâncat.
@@ -100,13 +108,14 @@ Scanarea recunoaște un produs doar dacă alimentul are codul de bare salvat. Da
 
 **DeepSeek** e serviciul de AI. Aplicația folosește modelul `deepseek-flash`, adică DeepSeek-V4.1-Flash: primește text și imagini. Modelul e setat în `application.yml`, fișierul de setări al API-ului, la `deepseek.model`. Codul care îl cheamă e `ai/DeepSeek.java`. Căile către fișierele Java din capitolul ăsta pornesc din `api/src/main/java/com/macromate/`.
 
-DeepSeek face cinci lucruri în aplicație:
+DeepSeek face șase lucruri în aplicație:
 
 | Ce | Endpoint | Cât durează, cam |
 |---|---|---|
 | completează un aliment după nume | `POST /api/ai/foods/enrich` | 3–15 s |
 | citește eticheta dintr-o poză | același, cu poza | 3–15 s |
 | traduce numele unui aliment din baza generală | `POST /api/ai/foods/translate-name` | câteva secunde |
+| sugerează categoria unui aliment | `POST /api/ai/foods/suggest-category` | câteva secunde |
 | generează o rețetă dintr-o poftă | `POST /api/ai/recipes/generate` | 10–20 s |
 | recunoaște mâncarea dintr-o poză | `POST /api/ai/meals/scan` | 10–20 s |
 
@@ -145,6 +154,12 @@ Numele și motivul ajung în coloanele `name`, `name_en`, `grades_reason` și `g
 - nu cere nimic dacă ambele nume sunt scrise sau dacă alimentul e doar al bucătăriei tale.
 
 Dacă DeepSeek nu răspunde în 15 secunde sau nu e internet, alimentul se salvează cu numele scris, iar aplicația îți spune să-l traduci tu. Codul e în `ai/FoodNameTranslator.java` și în `translateDraft` din `web/src/lib/food-draft.ts`. După fiecare răspuns de la DeepSeek, API-ul scrie în log câți tokeni a consumat: „DeepSeek used … tokens”.
+
+**„Sugerează”, lângă „Categorie”.** Când nu știi unde intră un aliment, scrii numele și apeși butonul. AI-ul alege o categorie din listă, iar tu o poți schimba. De exemplu, brânza topită intră la „brânzeturi”. „Completează cu AI” alege și el categoria dacă e goală, dar completează și valorile; „Sugerează” schimbă doar categoria.
+- Ține cont de nume, de marcă și de descriere.
+- Consumă puțin, ca traducerea: o instrucțiune scurtă (`FOOD_CATEGORY`), fără „gândire”.
+- Fără nume, fără internet sau fără cheia DeepSeek, butonul e oprit.
+- Dacă AI-ul răspunde cu ceva din afara listei, aplicația îți spune să alegi tu. Codul e în `ai/FoodCategorizer.java`.
 
 Notele de proteină și de volum nu vin de la AI: le calculează aplicația din valori, în `proteinGrade` și `volumeGrade` din `web/src/lib/nutrition.ts`.
 
@@ -252,7 +267,7 @@ Pe lângă ea e o **limită pe zi**, numărată în Postgres, în tabelul `ai_us
 - toată aplicația: 300 (`ai-total-per-day`);
 - un admin: fără limită.
 
-Contează completarea alimentului, traducerea numelui, rețeta generată și scanarea farfuriei. Ziua e ziua UTC. Cererea se numără chiar înainte de apelul la DeepSeek. Una respinsă de verificările noastre, de exemplu cu o poză prea mare, nu se numără. Una la care DeepSeek dă eroare se numără. Detaliile sunt în [capitolul 15](15-conturi-si-roluri.md).
+Contează completarea alimentului, traducerea numelui, sugestia de categorie, rețeta generată și scanarea farfuriei. Ziua e ziua UTC. Cererea se numără chiar înainte de apelul la DeepSeek. Una respinsă de verificările noastre, de exemplu cu o poză prea mare, nu se numără. Una la care DeepSeek dă eroare se numără. Detaliile sunt în [capitolul 15](15-conturi-si-roluri.md).
 
 ## Când AI-ul nu merge
 

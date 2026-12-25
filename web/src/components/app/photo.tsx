@@ -53,10 +53,10 @@ export function PhotoInput({ value, onChange, label }: { value: string | null; o
   }
 
   return (
-    <div className="relative">
+    <div className="size-28 shrink-0 lg:size-36">
       {value ? (
-        <div className="relative overflow-hidden rounded-xl">
-          <Photo id={value} className="aspect-[4/3] w-full" />
+        <div className="relative size-full overflow-hidden rounded-xl">
+          <Photo id={value} className="size-full bg-white object-contain" />
           <button
             type="button"
             className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-black/60 text-white"
@@ -71,7 +71,7 @@ export function PhotoInput({ value, onChange, label }: { value: string | null; o
           type="button"
           onClick={() => input.current?.click()}
           disabled={busy}
-          className="flex h-24 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-muted/40 text-sm text-muted-foreground transition-colors active:bg-muted"
+          className="flex size-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-border bg-muted/40 p-2 text-xs text-muted-foreground transition-colors active:bg-muted"
         >
           <Camera className="size-6" />
           {busy ? t('common.processing') : (label ?? t('common.addPhoto'))}

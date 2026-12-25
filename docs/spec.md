@@ -203,6 +203,7 @@ flowchart TD
 - „Valorile sunt pentru produsul: negătit / gătit” apare la carne, pește, cereale și paste, leguminoase, cu „negătit” ales. Starea se vede lângă nume sau în fața valorilor, nu se scrie în nume.
 - „Există deja?” apare sub nume când un aliment existent seamănă cu cel scris: „Da, e acesta” îl deschide pe cel existent, „Nu, e altul” continuă.
 - La fiecare aliment, DeepSeek întoarce: valorile care lipsesc, categoria, `glycemic_grade` și un motiv de o propoziție.
+- „Sugerează”, lângă „Categorie”, cere de la DeepSeek doar categoria, după nume, marcă și descriere.
 - La salvarea în baza generală, dacă numele e scris într-o singură limbă, DeepSeek îl traduce în cealaltă. Dacă nu răspunde, alimentul se salvează cu numele scris.
 - Fără internet, alimentul se salvează cu ce ai completat tu. Notele vin când revine internetul.
 - Alimentul nou intră în bucătăria ta. Un admin are bifa „Adaugă în baza generală”, bifată de la început, iar pe alimentele din bucătăria lui butonul „Pune în baza generală”.

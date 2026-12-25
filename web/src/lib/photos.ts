@@ -10,7 +10,11 @@ async function draw(file: Blob, maxSize: number) {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
-  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, width, height)
+  const context = canvas.getContext('2d')!
+  // JPEG has no transparency: without this, a cut-out product would get a black background.
+  context.fillStyle = 'white'
+  context.fillRect(0, 0, width, height)
+  context.drawImage(bitmap, 0, 0, width, height)
   bitmap.close()
   return canvas
 }
