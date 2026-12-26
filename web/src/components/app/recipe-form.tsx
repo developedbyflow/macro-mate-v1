@@ -29,11 +29,13 @@ type Props = {
   variants: { id?: string; draft: VariantDraft }[]
   /** The place of the one to show first. */
   start?: number
+  /** While writing a new recipe. A saved one gets more variants from its page. */
+  canAddVariant?: boolean
   submitLabel: string
   onSubmit: (draft: RecipeDraft, variants: EditedVariants) => Promise<void>
 }
 
-export function RecipeForm({ initial, variants: written, start = 0, submitLabel, onSubmit }: Props) {
+export function RecipeForm({ initial, variants: written, start = 0, canAddVariant = false, submitLabel, onSubmit }: Props) {
   const { t } = useTranslation()
   const [draft, setDraft] = useState(initial)
   const [steps, setSteps] = useState(() => {
@@ -43,6 +45,7 @@ export function RecipeForm({ initial, variants: written, start = 0, submitLabel,
   const { variants, removedIds, add, remove } = useVariantDrafts(written)
   const [pickedId, setPickedId] = useState(() => variants[start].id)
   const variant = variants.find((v) => v.id === pickedId) ?? variants[0]
+  const showAdd = canAddVariant && variant.draft.ingredients.length > 0
   const isFirst = variants.length === 1 && variant.isNew && removedIds.length === 0
   const foods = useFoodsById()
   const [error, setError] = useState<string | null>(null)
@@ -122,14 +125,14 @@ export function RecipeForm({ initial, variants: written, start = 0, submitLabel,
         <section className="space-y-3">
           <h2 className="font-semibold">{t(isFirst ? 'recipes.form.firstVariant' : 'recipes.ingredients')}</h2>
           {isFirst && <p className="text-sm text-muted-foreground">{t('recipes.form.firstVariantHint')}</p>}
-          {(variants.length > 1 || variant.draft.ingredients.length > 0) && (
+          {(variants.length > 1 || showAdd) && (
             <div role="group" aria-label={t('recipes.detail.variants')} className="flex flex-wrap items-center gap-1.5">
               {variants.map((v) => (
                 <Chip key={v.id} active={v === variant} onClick={() => setPickedId(v.id)}>
                   <span className="max-w-56 truncate">{v.draft.name || v.suggestedName}</span>
                 </Chip>
               ))}
-              {variant.draft.ingredients.length > 0 && (
+              {showAdd && (
                 <button type="button" onClick={() => setPickedId(add(copyOf(variant.draft)))} className={addVariantStyle}>
                   <Plus className="size-3" /> {t('recipes.detail.addVariant')}
                 </button>
