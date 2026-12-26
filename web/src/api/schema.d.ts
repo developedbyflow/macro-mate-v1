@@ -420,6 +420,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/recipes/adjust-grams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adjustGrams"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/meals/scan": {
         parameters: {
             query?: never;
@@ -869,6 +885,31 @@ export interface components {
             name: string;
             /** Format: double */
             grams: number;
+        };
+        AdjustGramsRequest: {
+            goal: string;
+            /** Format: double */
+            kcalPerServing: number;
+            /** Format: int32 */
+            servings: number;
+            ingredients: components["schemas"]["AdjustGramsRequestIngredient"][];
+        };
+        AdjustGramsRequestIngredient: {
+            name: string;
+            on: string | null;
+            /** Format: double */
+            grams: number;
+            /** Format: double */
+            kcal: number;
+            /** Format: double */
+            proteinG: number;
+            /** Format: double */
+            carbsG: number;
+            /** Format: double */
+            fatG: number;
+        };
+        AdjustedGrams: {
+            grams: number[];
         };
         MealScanRequest: {
             imageDataUrl: string;
@@ -2042,6 +2083,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RecipeDraft"];
+                };
+            };
+        };
+    };
+    adjustGrams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustGramsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdjustedGrams"];
                 };
             };
         };

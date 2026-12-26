@@ -21,6 +21,7 @@ class AiController {
     private final FoodCategorizer foodCategories;
     private final RecipeGenerator recipes;
     private final RecipeTagger recipeTags;
+    private final GramsAdjuster grams;
     private final MealScanner meals;
     private final CurrentUser me;
 
@@ -63,6 +64,12 @@ class AiController {
     @PostMapping("/recipes/suggest-tags")
     RecipeTagsSuggestion suggestRecipeTags(@RequestBody RecipeTagsRequest request) {
         return recipeTags.suggest(me.id(), request);
+    }
+
+    @RateLimited(Limit.AI)
+    @PostMapping("/recipes/adjust-grams")
+    AdjustedGrams adjustGrams(@RequestBody AdjustGramsRequest request) {
+        return grams.adjust(me.id(), request);
     }
 
     @RateLimited(Limit.AI)

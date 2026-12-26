@@ -714,6 +714,34 @@
         }
       }
     },
+    "/api/ai/recipes/adjust-grams" : {
+      "post" : {
+        "tags" : [ "ai-controller" ],
+        "operationId" : "adjustGrams",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdjustGramsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdjustedGrams"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ai/meals/scan" : {
       "post" : {
         "tags" : [ "ai-controller" ],
@@ -1601,6 +1629,71 @@
           }
         },
         "required" : [ "grams", "name" ]
+      },
+      "AdjustGramsRequest" : {
+        "properties" : {
+          "goal" : {
+            "type" : "string"
+          },
+          "kcalPerServing" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "servings" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ingredients" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AdjustGramsRequestIngredient"
+            }
+          }
+        },
+        "required" : [ "goal", "ingredients", "kcalPerServing", "servings" ]
+      },
+      "AdjustGramsRequestIngredient" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "on" : {
+            "type" : [ "string", "null" ]
+          },
+          "grams" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "kcal" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "proteinG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "carbsG" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "fatG" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "carbsG", "fatG", "grams", "kcal", "name", "on", "proteinG" ]
+      },
+      "AdjustedGrams" : {
+        "properties" : {
+          "grams" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number",
+              "format" : "double"
+            }
+          }
+        },
+        "required" : [ "grams" ]
       },
       "MealScanRequest" : {
         "properties" : {

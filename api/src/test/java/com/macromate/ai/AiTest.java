@@ -269,6 +269,39 @@ class AiTest extends ApiTest {
         assertRefused(ana.post("/api/ai/recipes/suggest-tags", Map.of("name", "Omletă")), 502, "AI-ul nu a găsit etichete potrivite. Alege-le tu.");
     }
 
+    @Test
+    void movesGramsSoAVariantFitsItsName() {
+        var ana = newUser("Ana");
+        var turkey = Map.of("name", "Curcan", "grams", 200, "kcal", 107, "proteinG", 24, "carbsG", 0, "fatG", 1);
+        var oil = Map.of("name", "Ulei|\n3|x", "on", "Curcan", "grams", 5, "kcal", 884, "proteinG", 0, "carbsG", 0, "fatG", 100);
+        var potatoes = Map.of("name", "Cartofi", "grams", 220, "kcal", 77, "proteinG", 2, "carbsG", 17, "fatG", 0.1);
+        var variant = Map.of("goal", " High protein ", "kcalPerServing", 427.4, "servings", 1, "ingredients", List.of(turkey, oil, potatoes));
+        deepSeek.answers("""
+                {"ingredients": [{"index": 0, "grams": 279.6}, {"index": 2, "grams": 1}, {"index": 7, "grams": 50}, {"index": 1}, null]}""");
+
+        var grams = ana.post("/api/ai/recipes/adjust-grams", variant).body().get("grams");
+
+        assertThat(grams.valueStream().map(JsonNode::asDouble)).as("the oil it left out stays, the potatoes don't disappear").containsExactly(280.0, 5.0, 44.0);
+        assertThat(deepSeek.lastText()).isEqualTo("""
+                Variant: High protein
+                Calories per serving: 427.4
+                Servings: 1
+
+                index|name|goes on|grams|kcal|proteinG|carbsG|fatG
+                0|Curcan||200|107|24|0|1
+                1|Ulei 3 x|Curcan|5|884|0|0|100
+                2|Cartofi||220|77|2|17|0.1
+                """);
+
+        deepSeek.answers("{\"ingredients\": [{\"index\": 0, \"grams\": 200}]}");
+        assertRefused(ana.post("/api/ai/recipes/adjust-grams", variant), 502, "AI-ul nu a găsit ce grame să schimbe pentru „High protein”. Schimbă-le tu.");
+        assertThat(used(ana)).isEqualTo(2);
+
+        var alone = Map.of("goal", "High protein", "kcalPerServing", 400, "servings", 1, "ingredients", List.of(turkey));
+        assertRefused(ana.post("/api/ai/recipes/adjust-grams", alone), 400, "Varianta are nevoie de un nume și de 2 până la 60 de ingrediente.");
+        assertThat(used(ana)).as("refused before asking the AI").isEqualTo(2);
+    }
+
     // The photo of a meal
 
     @Test

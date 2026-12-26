@@ -7,6 +7,8 @@ import type {
   OpenReport,
   BarcodeProduct,
   FoodCategoryRequest,
+  AdjustedGrams,
+  AdjustGramsRequest,
   FoodCategorySuggestion,
   FoodEnrichRequest,
   FoodEnrichResponse,
@@ -127,6 +129,7 @@ export const api = {
   generateRecipe: (body: RecipeGenerateRequest) => request<RecipeDraft>('POST', '/api/ai/recipes/generate', body),
   suggestRecipeTags: (body: RecipeTagsRequest) =>
     request<RecipeTagsSuggestion>('POST', '/api/ai/recipes/suggest-tags', body, { signal: AbortSignal.timeout(15_000) }),
+  adjustGrams: (body: AdjustGramsRequest) => request<AdjustedGrams>('POST', '/api/ai/recipes/adjust-grams', body, { signal: AbortSignal.timeout(30_000) }),
   scanMeal: (imageDataUrl: string) => request<MealScanResult>('POST', '/api/ai/meals/scan', { imageDataUrl }),
 
   uploadPhoto: (id: string, blob: Blob) =>
