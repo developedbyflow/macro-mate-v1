@@ -307,9 +307,9 @@ class SyncTest extends ApiTest {
     }
 
     @Test
-    void aKitchenStartsWithThreeTagsAndChangesThem() {
+    void aKitchenStartsWithOneTagAndAddsOthers() {
         var ana = newUser("Ana");
-        assertThat(ana.pull(0).get("recipeTags").valueStream().map(tag -> tag.get("name").asString())).containsExactlyInAnyOrder("rapid", "la pachet", "desert");
+        assertThat(ana.pull(0).get("recipeTags").valueStream().map(tag -> tag.get("name").asString())).containsExactly("desert");
 
         UUID added = UUID.randomUUID(), nameless = UUID.randomUUID(), tooLong = UUID.randomUUID();
         var rejected = ana.push(

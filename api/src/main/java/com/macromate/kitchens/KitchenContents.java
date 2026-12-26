@@ -41,7 +41,7 @@ class KitchenContents {
                     .setParameter("from", from)
                     .executeUpdate();
         }
-        // Every kitchen starts with the same tags, so only the others move.
+        // Both kitchens can have the same tag, so only the others move.
         var known = rows(RecipeTag.class, to).stream().map(tag -> tag.getName().toLowerCase()).collect(Collectors.toSet());
         for (var tag : rows(RecipeTag.class, from)) {
             if (known.add(tag.getName().toLowerCase())) {

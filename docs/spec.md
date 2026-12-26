@@ -158,7 +158,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
 3. **Rețete**
    - Listă cu poză, timp, dificultate și note. Pe card sunt steluța de favorite (pentru toți), editarea și ștergerea (pentru editori); pe telefon, ultimele două sunt sub ⋯. Căutarea și „Doar favorite” stau în adresă, deci se păstrează la întoarcere.
    - Filtre în listă: masa, dieta și celelalte etichete. Se combină și apar doar cele folosite de vreo rețetă. Stau și ele în adresă.
-   - Etichete pe rețetă: masa (mic dejun, prânz, cină, gustare), aceeași pentru toți și tradusă, și „Altele”, lista bucătăriei, netradusă. O bucătărie nouă începe cu „rapid”, „la pachet” și „desert”.
+   - Etichete pe rețetă: masa (mic dejun, prânz, cină, gustare), aceeași pentru toți și tradusă, și „Altele”, lista bucătăriei, netradusă. O bucătărie nouă începe doar cu „desert”.
    - „Editează”, lângă „Altele”: adaugi, redenumești (se schimbă în toate rețetele) sau ștergi o etichetă (întreabă întâi și spune de pe câte rețete dispare). Un nume care există deja e refuzat.
    - „Sugerează” cere de la DeepSeek etichetele potrivite, doar din mese și din lista bucătăriei.
    - Dieta (vegetariană, vegană, carnivoră) se află din ingrediente (§7). O poți alege și tu.

@@ -5,7 +5,7 @@
     "prepTimeMin": 10,
     "instructions": "Călești spanacul în ulei.\nAdaugi ouăle bătute și le lași 3–4 minute la foc mic.",
     "instructionsEn": "Wilt the spinach in the oil.\nAdd the beaten eggs and cook for 3–4 minutes on low heat.",
-    "tags": ["breakfast", "quick"],
+    "tags": ["breakfast"],
     "ingredients": [
       { "food": "Ou întreg", "grams": 167 },
       { "food": "Spanac", "grams": 100 },
@@ -18,7 +18,7 @@
     "prepTimeMin": 25,
     "instructions": "Fierbi orezul.\nTai puiul cuburi și îl rumenești în ulei.\nFierbi broccoli la abur 5 minute.",
     "instructionsEn": "Boil the rice.\nCut the chicken into cubes and brown it in the oil.\nSteam the broccoli for 5 minutes.",
-    "tags": ["lunch", "dinner", "to_go"],
+    "tags": ["lunch", "dinner"],
     "ingredients": [
       { "food": "Piept de pui", "grams": 150 },
       { "food": "Orez alb", "grams": 70 },
@@ -32,7 +32,7 @@
     "prepTimeMin": 10,
     "instructions": "Fierbi ovăzul în apă 5 minute.\nPui afinele, nucile și mierea deasupra.",
     "instructionsEn": "Simmer the oats in water for 5 minutes.\nTop with the blueberries, walnuts and honey.",
-    "tags": ["breakfast", "quick"],
+    "tags": ["breakfast"],
     "ingredients": [
       { "food": "Fulgi de ovăz", "grams": 50 },
       { "food": "Afine", "grams": 100 },

@@ -156,7 +156,7 @@ După salvare revii de unde ai plecat. Lista își păstrează căutarea și fil
 Sunt două feluri:
 
 - **Mesele** (mic dejun, prânz, cină, gustare) sunt aceleași pentru toți. Se salvează ca un cod (`dinner`), iar aplicația le traduce. Dacă scrii tu „cina”, se pune tot codul (`tagFrom`, din `web/src/lib/recipe-tags.ts`).
-- **Celelalte** sunt lista bucătăriei, în tabelul `recipe_tags`. O văd toți membrii, iar alte bucătării au lista lor. Nu se traduc. O bucătărie nouă începe cu „rapid”, „la pachet” și „desert” (`addStartingTags`, din `auth/AccountService.java`).
+- **Celelalte** sunt lista bucătăriei, în tabelul `recipe_tags`. O văd toți membrii, iar alte bucătării au lista lor. Nu se traduc. O bucătărie nouă începe doar cu „desert” (`addStartingTag`, din `auth/AccountService.java`).
 
 Cu „Editează” adaugi, redenumești sau ștergi una. Rețeta ține numele etichetei, nu id-ul ei, așa că telefonul schimbă și rețetele care o au (`web/src/db/recipe-tags.ts`). Exemplu: redenumești „la pachet” în „pentru birou” și toate rețetele cu „la pachet” au acum „pentru birou”. Merge și fără internet.
 

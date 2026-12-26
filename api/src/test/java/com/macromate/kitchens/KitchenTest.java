@@ -102,7 +102,7 @@ class KitchenTest extends ApiTest {
 
         ok(accept(dan, invite(ana), true));
 
-        assertThat(all(ana.pull(0).get("recipeTags"), "name")).containsExactlyInAnyOrder("rapid", "la pachet", "desert", "de post");
+        assertThat(all(ana.pull(0).get("recipeTags"), "name")).containsExactlyInAnyOrder("desert", "de post");
         var changed = ana.pull(anasCursor);
         assertThat(all(changed.get("recipes"), "id")).containsExactly(danRecipe.toString());
         assertThat(all(changed.get("pantryItems"), "foodId")).containsExactly(food.toString());
@@ -194,7 +194,7 @@ class KitchenTest extends ApiTest {
         assertThat(uuid(mine.at("/pantryItems/0/id"))).isEqualTo(PantryIds.of(uuid(mine.get("kitchenId")), uuid(foodCopy.get("id"))));
         assertThat(mine.at("/dayPlans/0/mealPlanId")).isEqualTo(planCopy.get("id"));
         assertThat(mine.at("/journalEntries/0/variantId")).isEqualTo(variantCopy.get("id"));
-        assertThat(all(mine.get("recipeTags"), "name")).containsExactlyInAnyOrder("rapid", "la pachet", "desert");
+        assertThat(all(mine.get("recipeTags"), "name")).containsExactly("desert");
         assertThat(all(mine.get("recipeTags"), "id")).doesNotContainAnyElementsOf(all(anasView.get("recipeTags"), "id"));
         var profile = mine.at("/userProfiles/0");
         assertThat(profile.at("/likedFoodIds/0")).isEqualTo(foodCopy.get("id"));

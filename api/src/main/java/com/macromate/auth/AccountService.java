@@ -4,7 +4,6 @@ import com.macromate.common.ApiException;
 import com.macromate.common.Messages;
 import com.macromate.data.Kitchen;
 import com.macromate.data.RecipeTag;
-import com.macromate.data.RecipeTags;
 import com.macromate.data.User;
 import com.macromate.data.UserRepository;
 import com.macromate.sync.SyncWriter;
@@ -39,24 +38,22 @@ public class AccountService {
 
         var user = createIn(kitchen.getId(), email, displayName, password);
         kitchen.setOwnerId(user.getId());
-        addStartingTags(user);
+        addStartingTag(user);
         return user;
     }
 
-    /** In the language of the person, who can then change them. */
-    private void addStartingTags(User user) {
+    /** In the language of the person, who can then rename it or add others. */
+    private void addStartingTag(User user) {
         writer.write(stamp -> {
-            for (var code : RecipeTags.STARTING) {
-                var tag = new RecipeTag();
-                tag.setId(UUID.randomUUID());
-                tag.setName(messages.get("RecipeTag." + code));
-                tag.setKitchenId(user.getKitchenId());
-                tag.setCreatedBy(user.getId());
-                tag.setCreatedAt(stamp.now());
-                tag.setUpdatedAt(stamp.now());
-                tag.setVersion(stamp.version());
-                entities.persist(tag);
-            }
+            var tag = new RecipeTag();
+            tag.setId(UUID.randomUUID());
+            tag.setName(messages.get("RecipeTag.dessert"));
+            tag.setKitchenId(user.getKitchenId());
+            tag.setCreatedBy(user.getId());
+            tag.setCreatedAt(stamp.now());
+            tag.setUpdatedAt(stamp.now());
+            tag.setVersion(stamp.version());
+            entities.persist(tag);
             return null;
         });
     }

@@ -1,6 +1,5 @@
 package com.macromate.accounts;
 
-import com.macromate.common.Messages;
 import com.macromate.data.*;
 import com.macromate.sync.SyncStamp;
 import com.macromate.sync.SyncWriter;
@@ -46,13 +45,11 @@ class DemoData {
 
     private final EntityManager entities;
     private final SyncWriter writer;
-    private final Messages messages;
     private final List<DemoRecipe> recipes;
 
-    DemoData(EntityManager entities, SyncWriter writer, Messages messages, JsonMapper json) throws IOException {
+    DemoData(EntityManager entities, SyncWriter writer, JsonMapper json) throws IOException {
         this.entities = entities;
         this.writer = writer;
-        this.messages = messages;
         try (var file = new ClassPathResource("seed/demo-recipes.json").getInputStream()) {
             this.recipes = json.readValue(file, new TypeReference<>() {});
         }
@@ -151,7 +148,7 @@ class DemoData {
             recipe.setInstructions(text(seed.instructions(), seed.instructionsEn()));
             recipe.setPrepTimeMin(seed.prepTimeMin());
             recipe.setDifficulty("easy");
-            recipe.setTags(seed.tags().stream().map(tag -> RecipeTags.MEALS.containsKey(tag) ? tag : messages.get("RecipeTag." + tag)).toList());
+            recipe.setTags(seed.tags());
             recipe.setIngredientFoodIds(ingredients.stream().map(StoredIngredient::foodId).toList());
             addToKitchen(recipe, UUID.randomUUID());
 

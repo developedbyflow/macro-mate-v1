@@ -38,8 +38,7 @@ class DemoTest extends ApiTest {
         assertThat(names(view.get("recipeVariants"))).contains("350 kcal");
         assertThat(view.at("/mealPlans/0/meals")).hasSize(4);
         assertThat(view.get("pantryItems")).hasSize(12);
-        assertThat(names(view.get("recipeTags"))).containsExactlyInAnyOrder("quick", "to go", "dessert");
-        assertThat(view.at("/recipes").toString()).contains("\"to go\"").doesNotContain("to_go");
+        assertThat(names(view.get("recipeTags"))).containsExactly("dessert");
         assertThat(view.get("weightEntries")).hasSize(8);
         assertThat(view.get("dayPlans")).hasSize(7);
         assertThat(view.get("journalEntries")).hasSize(6 * 5 + 1);

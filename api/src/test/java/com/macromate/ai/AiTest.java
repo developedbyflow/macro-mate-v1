@@ -221,7 +221,7 @@ class AiTest extends ApiTest {
 
         var index = indexOf("Tofu afumat");
         deepSeek.answers("""
-                {"name": " ", "instructions": "Taie.\\nPrăjește.", "prepTimeMin": 5000, "difficulty": "extreme", "servings": 0, "tags": ["dinner", " rapid ", "dinner", "pets", null],
+                {"name": " ", "instructions": "Taie.\\nPrăjește.", "prepTimeMin": 5000, "difficulty": "extreme", "servings": 0, "tags": ["dinner", " desert ", "dinner", "pets", null],
                  "ingredients": [{"food": %1$d, "grams": 100.2}, {"food": %1$d, "grams": 50}, {"food": 99999, "grams": 10}, {"food": -1, "grams": 10}, {"grams": 10}, null],
                  "missing": [{"name": " miso "}, {"name": ""}]}""".formatted(index));
         var recipe = generate(ana.speaking("en"), "ceva cald").body();
@@ -230,8 +230,8 @@ class AiTest extends ApiTest {
         assertThat(recipe.get("prepTimeMin").asInt()).isEqualTo(1440);
         assertThat(recipe.get("difficulty").asString()).isEqualTo("easy");
         assertThat(recipe.get("servings").asInt()).isEqualTo(1);
-        assertThat(recipe.get("tags").valueStream().map(JsonNode::asString)).containsExactly("dinner", "rapid");
-        assertThat(deepSeek.lastPrompt()).contains("\"la pachet\"").doesNotContain("{tagRules}", "{tags}");
+        assertThat(recipe.get("tags").valueStream().map(JsonNode::asString)).containsExactly("dinner", "desert");
+        assertThat(deepSeek.lastPrompt()).contains("\"desert\"").doesNotContain("{tagRules}", "{tags}");
         assertThat(recipe.get("ingredients")).hasSize(1);
         assertThat(recipe.at("/ingredients/0/foodId").asString()).isEqualTo(tofu.toString());
         assertThat(recipe.at("/ingredients/0/grams").asDouble()).isEqualTo(150);
@@ -260,7 +260,7 @@ class AiTest extends ApiTest {
 
         assertThat(suggested.body().get("tags").valueStream().map(JsonNode::asString)).containsExactly("breakfast", "de post");
         assertThat(deepSeek.lastText()).isEqualTo("Omletă\nIngredients: Ou, Spanac\nMinutes: 10");
-        assertThat(deepSeek.lastPrompt()).contains("\"breakfast\" (eaten in the morning)", "\"de post\", \"desert\", \"la pachet\", \"rapid\"", "JSON").doesNotContain("{tagRules}", "{tags}");
+        assertThat(deepSeek.lastPrompt()).contains("\"breakfast\" (eaten in the morning)", "\"de post\", \"desert\"", "JSON").doesNotContain("{tagRules}", "{tags}");
 
         assertRefused(ana.post("/api/ai/recipes/suggest-tags", Map.of("name", " ")), 400, "Dă un nume de cel mult 200 de caractere.");
         assertThat(used(ana)).isEqualTo(1);
