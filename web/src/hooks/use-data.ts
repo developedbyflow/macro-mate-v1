@@ -92,9 +92,12 @@ export function useVariantsById() {
 }
 
 export function useRecipeVariants(recipeId: string): RecipeVariant[] {
-  return (
-    useLiveQuery(async () => alive(await db.recipeVariants.where('recipeId').equals(recipeId).toArray()), [recipeId]) ?? empty
-  )
+  return useLoadedRecipeVariants(recipeId) ?? empty
+}
+
+/** Undefined until they are read. */
+export function useLoadedRecipeVariants(recipeId: string): RecipeVariant[] | undefined {
+  return useLiveQuery(async () => alive(await db.recipeVariants.where('recipeId').equals(recipeId).toArray()), [recipeId])
 }
 
 export function useVariant(id: string) {

@@ -68,7 +68,7 @@ export const recipes = {
     minutesUnit: 'min',
     minutes: 'minute',
     difficulty: 'Dificultate',
-    ingredientsInVariant: 'Ingredientele și gramele le schimbi din „Editează varianta”, pe pagina rețetei.',
+    variantEmpty: '„{{name}}” nu are niciun ingredient. Adaugă unul sau șterge varianta de pe pagina ei.',
     firstVariant: 'Ingrediente pentru prima variantă',
     firstVariantHint: 'O variantă e aceeași rețetă, cu alte grame sau ingrediente: „High protein”, „Low carb”, „500 kcal”. Pe celelalte le adaugi după ce salvezi.',
     addToRecipe: 'Pune în rețetă',

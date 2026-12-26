@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { EditedVariant } from '@/db/recipes'
 import { difficulties, type RecipeDraft } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useFoodsById } from '@/hooks/use-data'
-import { useVariantDraft, type VariantDraft } from '@/hooks/use-variant-draft'
+import { useVariantDrafts, type VariantDraft } from '@/hooks/use-variant-draft'
 import { cn } from '@/lib/utils'
+import { Chip } from './filters'
 import { IngredientsEditor } from './ingredients-editor'
 import { MacroLine } from './nutrients'
 import { NativeSelect } from './native-select'
@@ -21,20 +23,26 @@ import { isOnDrive, videoLink } from '@/lib/video'
 
 type Props = {
   initial: RecipeDraft
-  /** Of a recipe that exists. Its ingredients are changed in its variants. */
-  foodIds?: string[]
+  /** At least one. One without an id is the first variant, not saved yet. */
+  variants: { id?: string; draft: VariantDraft }[]
+  /** The one to show first. */
+  variantId?: string
   submitLabel: string
-  onSubmit: (draft: RecipeDraft, first: VariantDraft) => Promise<void>
+  onSubmit: (draft: RecipeDraft, variants: EditedVariant[]) => Promise<void>
 }
 
-export function RecipeForm({ initial, foodIds, submitLabel, onSubmit }: Props) {
+export function RecipeForm({ initial, variants, variantId, submitLabel, onSubmit }: Props) {
   const { t } = useTranslation()
   const [draft, setDraft] = useState(initial)
   const [steps, setSteps] = useState(() => {
     const written = stepsOf(initial)
     return written.length > 0 ? written.map(stepRow) : [stepRow()]
   })
-  const variant = useVariantDraft({ name: '', servings: 1, ingredients: [] })
+  const [ids] = useState(() => variants.map((v) => v.id))
+  const drafts = useVariantDrafts(variants.map((v) => v.draft))
+  const [picked, setPicked] = useState(() => Math.max(0, variantId ? ids.indexOf(variantId) : 0))
+  const variant = drafts[picked]
+  const isFirst = ids[picked] == null
   const foods = useFoodsById()
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -43,13 +51,19 @@ export function RecipeForm({ initial, foodIds, submitLabel, onSubmit }: Props) {
     setDraft((d) => ({ ...d, [key]: value }))
   }
 
-  const ingredientIds = foodIds ?? variant.draft.ingredients.map((x) => x.foodId)
+  const ingredientIds = [...new Set(drafts.flatMap((v) => v.draft.ingredients.map((x) => x.foodId)))]
   const read = readDiet(ingredientIds.map((id) => foods.get(id)))
 
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (!draft.name.trim()) {
       setError(t('recipes.form.nameRequired'))
+      return
+    }
+    const empty = drafts.findIndex((v, i) => ids[i] != null && v.draft.ingredients.length === 0)
+    if (empty >= 0) {
+      setPicked(empty)
+      setError(t('recipes.form.variantEmpty', { name: drafts[empty].draft.name || t('recipes.variant.title') }))
       return
     }
     const wordless = steps.findIndex((step) => step.photoId && !step.text.trim())
@@ -65,7 +79,7 @@ export function RecipeForm({ initial, foodIds, submitLabel, onSubmit }: Props) {
     setError(null)
     setSaving(true)
     try {
-      await onSubmit({ ...draft, ...stepsToSave(steps), videoUrl, name: draft.name.trim() }, variant.toSave)
+      await onSubmit({ ...draft, ...stepsToSave(steps), videoUrl, name: draft.name.trim() }, drafts.map((v, i) => ({ id: ids[i], changed: v.changed, ...v.toSave })))
     } finally {
       setSaving(false)
     }
@@ -105,24 +119,32 @@ export function RecipeForm({ initial, foodIds, submitLabel, onSubmit }: Props) {
         </div>
 
         <section className="space-y-3">
-          <h2 className="font-semibold">{t(foodIds ? 'recipes.ingredients' : 'recipes.form.firstVariant')}</h2>
-          {foodIds ? (
-            <p className="text-sm text-muted-foreground">{t('recipes.form.ingredientsInVariant')}</p>
-          ) : (
-            <>
-              <p className="text-sm text-muted-foreground">{t('recipes.form.firstVariantHint')}</p>
-              <VariantNameAndServings variant={variant} />
-              <IngredientsEditor ingredients={variant.draft.ingredients} onChange={variant.setIngredients} confirmLabel={t('recipes.form.addToRecipe')} />
-              {variant.draft.ingredients.length > 0 && (
-                <div className="space-y-3 rounded-2xl border bg-card p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                    <span className="text-sm font-medium">{t('recipes.variant.perServing')}</span>
-                    <MacroLine n={variant.totals.perServing} className="text-sm" />
-                  </div>
-                  <VariantKcal variant={variant} />
-                </div>
-              )}
-            </>
+          <h2 className="font-semibold">{t(isFirst ? 'recipes.form.firstVariant' : 'recipes.ingredients')}</h2>
+          {isFirst && <p className="text-sm text-muted-foreground">{t('recipes.form.firstVariantHint')}</p>}
+          {drafts.length > 1 && (
+            <div role="group" aria-label={t('recipes.detail.variants')} className="flex flex-wrap gap-1.5">
+              {drafts.map((v, i) => (
+                <Chip key={ids[i]} active={i === picked} onClick={() => setPicked(i)}>
+                  <span className="max-w-56 truncate">{v.draft.name || v.suggestedName}</span>
+                </Chip>
+              ))}
+            </div>
+          )}
+          <VariantNameAndServings variant={variant} />
+          <IngredientsEditor
+            key={picked}
+            ingredients={variant.draft.ingredients}
+            onChange={variant.setIngredients}
+            confirmLabel={t(isFirst ? 'recipes.form.addToRecipe' : 'recipes.variant.addToVariant')}
+          />
+          {variant.draft.ingredients.length > 0 && (
+            <div className="space-y-3 rounded-2xl border bg-card p-4">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <span className="text-sm font-medium">{t('recipes.variant.perServing')}</span>
+                <MacroLine n={variant.totals.perServing} className="text-sm" />
+              </div>
+              <VariantKcal variant={variant} />
+            </div>
           )}
         </section>
       </div>

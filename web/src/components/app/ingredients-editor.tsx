@@ -9,7 +9,6 @@ import { useDesktop } from '@/hooks/use-desktop'
 import { foodLabel } from '@/lib/food-state'
 import { kcal } from '@/lib/format'
 import { alternativesFor, foodGrades, forGrams } from '@/lib/nutrition'
-import { mainPortion } from '@/lib/portions'
 import { putInVariant, removeFromVariant, seasoningCategories, swapInVariant, variantGroups } from '@/lib/recipe-ingredients'
 import { AddSeasoning } from './add-seasoning'
 import { GradeBadges } from './badges'
@@ -51,7 +50,6 @@ export function IngredientsEditor({ ingredients, onChange, canEdit = true, confi
         {variantGroups(ingredients).map(({ index, seasonings }) => {
           const ingredient = ingredients[index]
           const food = foods.get(ingredient.foodId)
-          const portion = mainPortion(food)
           return (
             <li key={`${ingredient.foodId}-${index}`} className="space-y-2 p-3">
               <div className="flex items-center gap-2">
@@ -74,7 +72,7 @@ export function IngredientsEditor({ ingredients, onChange, canEdit = true, confi
               {canEdit && <NumberStepper
                 value={ingredient.grams}
                 onChange={(grams) => setIngredient(index, { ...ingredient, grams })}
-                step={portion ? Math.round(portion.grams / 2) : 10}
+                step={10}
                 min={1}
                 unit="g"
                 size="sm"

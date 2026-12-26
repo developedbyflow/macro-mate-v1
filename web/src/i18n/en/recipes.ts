@@ -67,7 +67,7 @@ export const recipes = {
     minutesUnit: 'min',
     minutes: 'minutes',
     difficulty: 'Difficulty',
-    ingredientsInVariant: 'You change the ingredients and their grams with “Edit variant”, on the recipe page.',
+    variantEmpty: '“{{name}}” has no ingredients. Add one, or delete the variant on its page.',
     firstVariant: 'Ingredients for the first variant',
     firstVariantHint: 'A variant is the same recipe with other grams or ingredients: “High protein”, “Low carb”, “500 kcal”. You add the others after you save.',
     addToRecipe: 'Add to recipe',

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { useCanEditKitchen, useFoodsById } from '@/hooks/use-data'
 import { foodLabel } from '@/lib/food-state'
 import { grams, servings } from '@/lib/format'
-import { variantGrades, variantTotals } from '@/lib/nutrition'
+import { byKcal, variantGrades, variantTotals } from '@/lib/nutrition'
 import { ingredientGroups, variantGroups } from '@/lib/recipe-ingredients'
 import { GradeBadges } from './badges'
 import { Chip } from './filters'
@@ -21,8 +21,7 @@ export function RecipeIngredientsCard({ recipe, variants, variantId }: { recipe:
   const foods = useFoodsById()
   const canEdit = useCanEditKitchen()
 
-  const kcalOf = (v: RecipeVariant) => variantTotals(v, foods).perServing.kcal
-  const sorted = [...variants].sort((a, b) => kcalOf(a) - kcalOf(b))
+  const sorted = byKcal(variants, foods)
   const variant = sorted.find((v) => v.id === variantId) ?? sorted[0]
   const totals = variant && variantTotals(variant, foods)
   const lines: { main: Line; seasonings: Line[] }[] = variant

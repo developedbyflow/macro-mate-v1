@@ -16,11 +16,10 @@ import { newId } from '@/db/mutations'
 import { deleteVariant, saveVariant } from '@/db/recipes'
 import { useCanEditKitchen, useFoodsById, useRecipe, useVariant } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
-import { useVariantDraft, type VariantDraft } from '@/hooks/use-variant-draft'
+import { useVariantDraft, variantDraft, type VariantDraft } from '@/hooks/use-variant-draft'
 import { kcal, servings } from '@/lib/format'
-import { variantGrades, variantTotals } from '@/lib/nutrition'
+import { variantGrades } from '@/lib/nutrition'
 import { startingIngredients } from '@/lib/recipe-ingredients'
-import { variantName } from '@/lib/recipes'
 
 export const Route = createFileRoute('/_app/recipes/$recipeId/variants/$variantId')({
   validateSearch: (search: Record<string, unknown>): { from?: string } => ({
@@ -43,9 +42,7 @@ function VariantPage() {
     if (!recipe || foods.size === 0) return null
     if (isNew && !from) return { name: '', servings: 1, ingredients: startingIngredients(recipe, foods) }
     if (!existing) return null
-    // One named by the app is named again when the calories change.
-    const named = existing.name !== variantName(variantTotals(existing, foods).perServing.kcal)
-    return { name: isNew || !named ? '' : existing.name, servings: existing.servings, ingredients: existing.ingredients.map((i) => ({ ...i })) }
+    return { ...variantDraft(existing, foods), ...(isNew ? { name: '' } : {}) }
   }, [recipe, existing, isNew, from, foods])
 
   if (isNew && !canEdit) return <ReadOnlyPage title={t('recipes.variant.newTitle')} />

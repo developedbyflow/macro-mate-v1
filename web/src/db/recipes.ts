@@ -5,7 +5,9 @@ import { db } from './database'
 import { deleteRow, newId, saveRow } from './mutations'
 
 type Variant = Pick<RecipeVariant, 'id' | 'recipeId' | 'name' | 'servings' | 'ingredients'>
-export type FirstVariant = Omit<Variant, 'id' | 'recipeId'>
+type FirstVariant = Omit<Variant, 'id' | 'recipeId'>
+/** From the form of the recipe. One without an id is new. */
+export type EditedVariant = FirstVariant & { id?: string; changed: boolean }
 
 /** The amounts are in the variants, so a recipe with ingredients starts with one. */
 export async function createRecipe(draft: RecipeDraft, first: FirstVariant, ownerId: string) {
@@ -13,6 +15,13 @@ export async function createRecipe(draft: RecipeDraft, first: FirstVariant, owne
   await saveRow('recipes', { id, ...draft, ...ingredientsOf([first]) }, ownerId)
   if (first.ingredients.length > 0) await saveRow('recipeVariants', { id: newId(), recipeId: id, ...first }, ownerId)
   return id
+}
+
+export async function saveRecipe(recipe: Recipe, draft: RecipeDraft, variants: EditedVariant[], ownerId: string) {
+  await saveRow('recipes', { ...recipe, ...draft }, ownerId)
+  for (const { id, changed, ...variant } of variants) {
+    if (id ? changed : variant.ingredients.length > 0) await saveVariant({ id: id ?? newId(), recipeId: recipe.id, ...variant }, ownerId)
+  }
 }
 
 export async function saveVariant(variant: Variant, ownerId: string) {

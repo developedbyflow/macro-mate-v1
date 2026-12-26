@@ -198,3 +198,9 @@ export function alternativesFor(food: Food, grams: number, all: Food[], exclusio
 export function isExcluded(food: Food, exclusions: Exclusions) {
   return exclusions.foodIds.has(food.id) || exclusions.categories.has(food.category)
 }
+
+/** From the smallest serving to the largest. */
+export function byKcal(variants: RecipeVariant[], foods: FoodsById) {
+  const kcalOf = (variant: RecipeVariant) => variantTotals(variant, foods).perServing.kcal
+  return [...variants].sort((a, b) => kcalOf(a) - kcalOf(b))
+}
