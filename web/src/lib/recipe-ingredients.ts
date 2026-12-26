@@ -41,17 +41,12 @@ export function removeSeasoning(groups: IngredientGroup[], forFoodId: string, fo
   return groups.map((g) => (g.foodId === forFoodId ? { ...g, seasonings: g.seasonings.filter((id) => id !== foodId) } : g))
 }
 
-const isSalt = (food: Food | undefined) => (food?.sodiumMg ?? 0) > 10000
-
 /** What to start from: 100 g would be a lot of oil, and far too much salt. */
 export function seasoningGrams(food: Food | undefined) {
-  if (isSalt(food)) return 1
+  const isSalt = (food?.sodiumMg ?? 0) > 10000
+  if (isSalt) return 1
   const portion = mainPortion(food)
   return portion && portion.grams <= 20 ? portion.grams : 5
-}
-
-export function seasoningStep(food: Food | undefined) {
-  return isSalt(food) ? 1 : 5
 }
 
 /** The ingredients of the recipe, for a new variant. */

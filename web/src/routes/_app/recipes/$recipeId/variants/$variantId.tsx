@@ -24,7 +24,7 @@ import { kcal, servings } from '@/lib/format'
 import { alternativesFor, foodGrades, forGrams, scaleToKcal, variantGrades, variantTotals } from '@/lib/nutrition'
 import { foodLabel } from '@/lib/food-state'
 import { mainPortion } from '@/lib/portions'
-import { putInVariant, removeFromVariant, seasoningCategories, seasoningStep, startingIngredients, swapInVariant, variantGroups } from '@/lib/recipe-ingredients'
+import { putInVariant, removeFromVariant, seasoningCategories, startingIngredients, swapInVariant, variantGroups } from '@/lib/recipe-ingredients'
 
 export const Route = createFileRoute('/_app/recipes/$recipeId/variants/$variantId')({
   validateSearch: (search: Record<string, unknown>): { from?: string } => ({
@@ -326,7 +326,7 @@ function SeasoningRow({ ingredient, food, canEdit, onChange, onRemove }: Seasoni
       {!canEdit && <span className="text-sm font-medium tabular-nums">{Math.round(ingredient.grams)} g</span>}
       {canEdit && (
         <>
-          <NumberStepper value={ingredient.grams} onChange={onChange} step={seasoningStep(food)} min={1} unit="g" size="sm" className="w-32" label={t('recipes.variant.gramsOf', { food: label })} />
+          <NumberStepper value={ingredient.grams} onChange={onChange} min={1} unit="g" size="sm" className="w-32" label={t('recipes.variant.gramsOf', { food: label })} />
           <Button variant="ghost" size="icon-sm" aria-label={`${t('recipes.variant.remove')} ${label}`} onClick={onRemove}>
             <X className="size-4" />
           </Button>

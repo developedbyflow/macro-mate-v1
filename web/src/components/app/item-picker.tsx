@@ -170,7 +170,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
           </DrawerHeader>
 
           {selected ? (
-            <SelectedItem selected={selected} onChange={setSelected} onConfirm={() => confirm()} confirmLabel={confirmLabel ?? t('common.add')} />
+            <SelectedItem small={seasoning} selected={selected} onChange={setSelected} onConfirm={() => confirm()} confirmLabel={confirmLabel ?? t('common.add')} />
           ) : (
             <>
               <div className="flex gap-2 px-4 pb-2">
@@ -308,11 +308,14 @@ function pickedTitle(picked: PickedItem) {
 }
 
 function SelectedItem({
+  small,
   selected,
   onChange,
   onConfirm,
   confirmLabel,
 }: {
+  /** A seasoning, changed gram by gram. */
+  small: boolean
   selected: PickedItem
   onChange: (item: PickedItem) => void
   onConfirm: () => void
@@ -336,7 +339,7 @@ function SelectedItem({
         </div>
         <div className="space-y-2">
           <span className="block text-sm font-medium">{t('foods.picker.quantity')}</span>
-          <NumberStepper value={grams} onChange={(g) => onChange({ ...selected, grams: g })} step={portion ? portion.grams / 2 : 10} min={1} unit="g" className="w-full" label={t('foods.grams')} />
+          <NumberStepper value={grams} onChange={(g) => onChange({ ...selected, grams: g })} step={small ? 1 : portion ? portion.grams / 2 : 10} min={1} unit="g" className="w-full" label={t('foods.grams')} />
           {chips && (
             <div className="flex flex-wrap gap-1.5">
               {portions.map((p, index) => (
