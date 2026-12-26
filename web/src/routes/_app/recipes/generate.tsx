@@ -81,6 +81,7 @@ function GeneratePage() {
         difficulty: draft.difficulty,
         photoId: null,
         ingredientFoodIds: draft.ingredients.map((i) => i.foodId),
+        seasonings: [],
         tags: draft.tags,
         diet: 'auto',
         stepPhotos: [],

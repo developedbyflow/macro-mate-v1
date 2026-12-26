@@ -25,7 +25,7 @@ public class RecipeVariantTable extends KitchenTable<RecipeVariant, RecipeVarian
         e.setRecipeId(row.recipeId());
         e.setName(row.name());
         e.setServings(row.servings());
-        e.setIngredients(row.ingredients().stream().map(i -> new StoredIngredient(i.foodId(), i.grams())).toList());
+        e.setIngredients(row.ingredients().stream().map(i -> new StoredIngredient(i.foodId(), i.grams(), i.forFoodId())).toList());
     }
 
     @Override
@@ -35,7 +35,7 @@ public class RecipeVariantTable extends KitchenTable<RecipeVariant, RecipeVarian
                 e.getRecipeId(),
                 e.getName(),
                 e.getServings(),
-                e.getIngredients().stream().map(i -> new RecipeVariantRow.Ingredient(i.foodId(), i.grams())).toList(),
+                e.getIngredients().stream().map(i -> new RecipeVariantRow.Ingredient(i.foodId(), i.grams(), i.forFoodId())).toList(),
                 e.getCreatedBy(),
                 e.getKitchenId(),
                 e.getCreatedAt(),

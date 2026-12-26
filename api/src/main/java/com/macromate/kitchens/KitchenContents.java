@@ -74,6 +74,9 @@ class KitchenContents {
             copyRow(recipe, recipes.next(recipe.getId()), stamp, copy -> {
                 copy.setKitchenId(to);
                 copy.setIngredientFoodIds(foods.of(recipe.getIngredientFoodIds()));
+                copy.setSeasonings(recipe.getSeasonings().stream()
+                        .map(s -> new Seasoning(foods.of(s.foodId()), foods.of(s.forFoodId())))
+                        .toList());
             });
         }
 
@@ -86,7 +89,7 @@ class KitchenContents {
                 copy.setKitchenId(to);
                 copy.setRecipeId(recipes.of(variant.getRecipeId()));
                 copy.setIngredients(variant.getIngredients().stream()
-                        .map(i -> new StoredIngredient(foods.of(i.foodId()), i.grams()))
+                        .map(i -> new StoredIngredient(foods.of(i.foodId()), i.grams(), foods.of(i.forFoodId())))
                         .toList());
             });
         }

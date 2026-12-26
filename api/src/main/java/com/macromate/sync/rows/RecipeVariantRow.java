@@ -28,7 +28,8 @@ public record RecipeVariantRow(
         ingredients = orEmpty(ingredients);
     }
 
-    public record Ingredient(UUID foodId, Double grams) {
+    /** {@code forFoodId}: the ingredient it goes on, for a spice, oil or sauce. */
+    public record Ingredient(UUID foodId, Double grams, @Nullable UUID forFoodId) {
         public Ingredient {
             grams = orZero(grams);
         }

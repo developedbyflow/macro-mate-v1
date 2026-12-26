@@ -324,6 +324,29 @@ class SyncTest extends ApiTest {
     }
 
     @Test
+    void aSeasoningKnowsWhatItGoesOn() {
+        var ana = newUser("Ana");
+        UUID turkey = UUID.randomUUID(), salt = UUID.randomUUID(), dish = UUID.randomUUID(), broken = UUID.randomUUID(), variant = UUID.randomUUID();
+
+        var rejected = ana.push(
+                upsert("recipes", dish, Map.of("name", "Curcan", "ingredientFoodIds", List.of(turkey, salt), "seasonings", List.of(Map.of("foodId", salt, "forFoodId", turkey)))),
+                upsert("recipes", broken, Map.of("name", "Curcan", "seasonings", List.of(Map.of("foodId", salt)))),
+                upsert("recipeVariants", variant, Map.of("recipeId", dish, "name", "500 kcal", "servings", 1, "ingredients",
+                        List.of(Map.of("foodId", turkey, "grams", 180), Map.of("foodId", salt, "grams", 1, "forFoodId", turkey)))));
+        assertThat(rejected).isEqualTo(Map.of(broken, "invalid-seasoning"));
+
+        // From an app that doesn't know them.
+        ana.push(upsert("recipes", dish, Map.of("name", "Curcan cu orez", "ingredientFoodIds", List.of(turkey, salt))));
+        var pulled = ana.pull(0);
+        assertThat(find(pulled.get("recipes"), dish).at("/seasonings/0/forFoodId").asString()).isEqualTo(turkey.toString());
+        assertThat(find(pulled.get("recipeVariants"), variant).at("/ingredients/0/forFoodId").isNull()).isTrue();
+        assertThat(find(pulled.get("recipeVariants"), variant).at("/ingredients/1/forFoodId").asString()).isEqualTo(turkey.toString());
+
+        ana.push(upsert("recipes", dish, Map.of("name", "Curcan", "ingredientFoodIds", List.of(turkey, salt), "seasonings", List.of())));
+        assertThat(find(ana.pull(0).get("recipes"), dish).get("seasonings")).isEmpty();
+    }
+
+    @Test
     void tooManyChangesAreRefused() {
         var changes = IntStream.rangeClosed(0, 2000).mapToObj(_ -> delete("recipes", UUID.randomUUID())).toList();
         var response = newUser("Ana").post("/api/sync", Map.of("changes", changes));

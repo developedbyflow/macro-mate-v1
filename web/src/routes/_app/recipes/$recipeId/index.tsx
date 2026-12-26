@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/app/page-header'
 import { Photo } from '@/components/app/photo'
 import { RecipeSteps } from '@/components/app/recipe-steps'
 import { RecipeVideo } from '@/components/app/recipe-video'
+import { ingredientGroups } from '@/lib/recipe-ingredients'
 import { dietOf, isMeal, tagLabel, tagsOf } from '@/lib/recipe-tags'
 import { difficultyLabel } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
@@ -126,10 +127,19 @@ function RecipePage() {
         <div className="space-y-5">
           <section className="space-y-3 rounded-2xl border bg-card p-4">
             <h2 className="font-semibold">{t('recipes.ingredients')}</h2>
-            <ul className="flex flex-wrap gap-1.5">
-              {recipe.ingredientFoodIds.map((id) => (
-                <li key={id} className="rounded-full bg-muted px-3 py-1 text-sm">
-                  {foodLabel(foods.get(id)) ?? t('fallback.deletedFood')}
+            <ul className="divide-y">
+              {ingredientGroups(recipe).map(({ foodId, seasonings }) => (
+                <li key={foodId} className="space-y-1.5 py-2.5 first:pt-0 last:pb-0">
+                  <span className="text-sm font-medium">{foodLabel(foods.get(foodId)) ?? t('fallback.deletedFood')}</span>
+                  {seasonings.length > 0 && (
+                    <ul className="flex flex-wrap gap-1.5">
+                      {seasonings.map((id) => (
+                        <li key={id} className="rounded-full bg-carbs/15 px-2.5 py-0.5 text-xs">
+                          {foodLabel(foods.get(id)) ?? t('fallback.deletedFood')}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
               {recipe.ingredientFoodIds.length === 0 && <li className="text-sm text-muted-foreground">{t('recipes.detail.noIngredients')}</li>}

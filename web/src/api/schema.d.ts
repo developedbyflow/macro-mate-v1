@@ -1146,6 +1146,7 @@ export interface components {
             /** Format: uuid */
             photoId: string | null;
             ingredientFoodIds: string[];
+            seasonings: components["schemas"]["RecipeRowSeasoning"][] | null;
             tags: string[] | null;
             diet: string | null;
             stepPhotos: components["schemas"]["RecipeRowStepPhoto"][] | null;
@@ -1162,6 +1163,12 @@ export interface components {
             deletedAt: string | null;
             /** Format: int64 */
             version: number;
+        };
+        RecipeRowSeasoning: {
+            /** Format: uuid */
+            foodId: string;
+            /** Format: uuid */
+            forFoodId: string;
         };
         RecipeRowStepPhoto: {
             /** Format: int32 */
@@ -1213,6 +1220,8 @@ export interface components {
             foodId: string;
             /** Format: double */
             grams: number;
+            /** Format: uuid */
+            forFoodId: string | null;
         };
         SavedMealRow: {
             /** Format: uuid */

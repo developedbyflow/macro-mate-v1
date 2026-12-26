@@ -116,8 +116,8 @@ Reguli pentru toate tabelele sincronizate:
 | Tabel | Al cui e | Ce ține |
 |---|---|---|
 | `foods` | baza generală (`kitchen_id` gol) sau bucătăria | nume, marcă, descriere, cod de bare, țara de unde a fost luat (`country`, gol la fructe, legume și ouă fără marcă), categorie, dacă valorile sunt pentru produsul gătit (`cooked`), valori la 100 g, porțiile (`jsonb`: nume în română și engleză, grame), notele, motivul notelor, câmpurile estimate (`text[]`), sursa (Open Food Facts, etichetă sau manual), poza, bucătăria |
-| `recipes` | bucătăria | nume, preparare, timp, dificultate, poză, ingredientele main (`uuid[]`, fără cantități), etichetele (`tags`, `text[]`), dieta (`diet`: `auto` sau ce a ales cineva), pozele pașilor (`step_photos`, `jsonb`: rândul pasului + poza), linkul de clip (`video_url`) |
-| `recipe_variants` | bucătăria | rețeta, nume, porții, ingredientele cu grame (`jsonb`) |
+| `recipes` | bucătăria | nume, preparare, timp, dificultate, poză, ingredientele main (`uuid[]`, fără cantități), ce condiment stă pe ce ingredient (`seasonings`, `jsonb`), etichetele (`tags`, `text[]`), dieta (`diet`: `auto` sau ce a ales cineva), pozele pașilor (`step_photos`, `jsonb`: rândul pasului + poza), linkul de clip (`video_url`) |
+| `recipe_variants` | bucătăria | rețeta, nume, porții, ingredientele cu grame (`jsonb`; un condiment ține și ingredientul pe care stă, `forFoodId`) |
 | `meal_plans` | bucătăria | nume, mesele (`jsonb`: etichetă + elemente, fiecare element e rețetă cu porții sau aliment cu grame) |
 | `recipe_tags` | bucătăria | etichetele bucătăriei: numele. Rețeta ține numele, nu id-ul |
 | `saved_meals` | bucătăria | nume, elementele (`jsonb`, ca într-o masă din plan) |
@@ -166,7 +166,8 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Fiecare pas poate avea o poză. Rețeta poate avea un link de clip. Cele de pe YouTube, Google Drive, TikTok și Instagram se văd direct în rețetă; celelalte se deschid în pagina lor. Pe Drive, fișierul trebuie să fie „Oricine are linkul”.
    - Când gătești, atingi un pas și se taie. Bifele stau doar pe telefonul tău, până a doua zi. „Ia de la capăt” le scoate pe toate.
    - Pagina rețetei: sus poza mică, lângă ea timpul, etichetele și butoanele „Adaugă la favorite” și „Exclude pentru mine” (pe telefon, butoanele sunt sub poză). Dedesubt, ingredientele și variantele, iar în dreapta clipul și prepararea. Pe telefon, toate vin una sub alta. Poza nu se mărește.
-   - Pagina variantei: gramaje, valori pe o porție și note. La fiecare ingredient e butonul „schimbă”, cu 2 alternative.
+   - Condimentele, uleiurile și sosurile stau sub ingredientul pe care se pun: „+ condiment sau sos”, la fiecare ingredient, în rețetă și în variantă. Același condiment poate sta sub mai multe. Unul care era pe rândul lui se mută. Dacă scoți ingredientul, pleacă și ele.
+   - Pagina variantei: gramaje, valori pe o porție și note. Fiecare condiment are gramele lui, în fiecare loc; pornește de la o porție mică (sarea de la 1 g). La fiecare ingredient e butonul „schimbă”, cu 2 alternative; condimentele de sub el rămân.
    - Varianta nouă: scrii caloriile pe porție și gramele se calculează singure, cu aceleași proporții.
    - Butonul **„Generează rețetă”** (§8).
 4. **Planuri**

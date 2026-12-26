@@ -5,9 +5,10 @@ type Schemas = components['schemas']
 export type Food = Schemas['FoodRow']
 export type Portion = Schemas['FoodRowPortion']
 export type Recipe = Schemas['RecipeRow']
-export type RecipeVariant = Schemas['RecipeVariantRow']
+export type RecipeVariant = Omit<Schemas['RecipeVariantRow'], 'ingredients'> & { ingredients: VariantIngredient[] }
 export type RecipeTag = Schemas['RecipeTagRow']
-export type VariantIngredient = Schemas['RecipeVariantRowIngredient']
+/** One the phone saved before the seasonings existed has no `forFoodId`. */
+export type VariantIngredient = Omit<Schemas['RecipeVariantRowIngredient'], 'forFoodId'> & { forFoodId?: string | null }
 export type MealPlan = Schemas['MealPlanRow']
 export type Meal = Schemas['MealPlanRowMeal']
 export type SavedMeal = Schemas['SavedMealRow']

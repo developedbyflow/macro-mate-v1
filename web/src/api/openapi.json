@@ -2261,6 +2261,12 @@
               "format" : "uuid"
             }
           },
+          "seasonings" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/RecipeRowSeasoning"
+            }
+          },
           "tags" : {
             "type" : [ "array", "null" ],
             "items" : {
@@ -2304,7 +2310,20 @@
             "format" : "int64"
           }
         },
-        "required" : [ "createdAt", "createdBy", "deletedAt", "diet", "difficulty", "id", "ingredientFoodIds", "instructions", "kitchenId", "name", "photoId", "prepTimeMin", "stepPhotos", "tags", "updatedAt", "version", "videoUrl" ]
+        "required" : [ "createdAt", "createdBy", "deletedAt", "diet", "difficulty", "id", "ingredientFoodIds", "instructions", "kitchenId", "name", "photoId", "prepTimeMin", "seasonings", "stepPhotos", "tags", "updatedAt", "version", "videoUrl" ]
+      },
+      "RecipeRowSeasoning" : {
+        "properties" : {
+          "foodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "forFoodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "foodId", "forFoodId" ]
       },
       "RecipeRowStepPhoto" : {
         "properties" : {
@@ -2414,9 +2433,13 @@
           "grams" : {
             "type" : "number",
             "format" : "double"
+          },
+          "forFoodId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
           }
         },
-        "required" : [ "foodId", "grams" ]
+        "required" : [ "foodId", "forFoodId", "grams" ]
       },
       "SavedMealRow" : {
         "properties" : {

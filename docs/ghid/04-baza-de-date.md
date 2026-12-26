@@ -109,7 +109,7 @@ classDiagram
 | Tabel | Al cui e | Ce ține |
 |---|---|---|
 | `foods` | baza generală sau o bucătărie | numele în română și în engleză (`name_en`), valori la 100 g, note, motivul notei glicemice în română și în engleză (`grades_reason_en`), categorie, descriere (`description`: ce conține), cod de bare, țara de unde a fost luat (`country`: două litere, ca `RO`; gol la fructe, legume și ouă fără marcă), dacă valorile sunt pentru produsul gătit (`cooked`), porțiile (`portions`, `jsonb`: nume în română și engleză și grame; prima e cea principală), bucătăria (`kitchen_id`: gol pentru baza generală) |
-| `recipes` | bucătăria | rețeta principală: nume, preparare, timp, dificultate, lista de ingrediente fără cantități, etichetele, dieta, pozele pașilor și linkul de clip |
+| `recipes` | bucătăria | rețeta principală: nume, preparare, timp, dificultate, lista de ingrediente fără cantități, ce condiment stă pe ce ingredient (`seasonings`), etichetele, dieta, pozele pașilor și linkul de clip |
 | `recipe_variants` | bucătăria | o variantă: porții și ingrediente cu grame |
 | `meal_plans` | bucătăria | o zi: mesele și ce e în fiecare |
 | `recipe_tags` | bucătăria | etichetele pe care bucătăria le poate pune pe rețete; rețeta ține numele lor |
@@ -157,7 +157,8 @@ private List<StoredIngredient> ingredients = new ArrayList<>();
 ```java
 public record StoredIngredient(
         @JsonProperty("FoodId") UUID foodId,
-        @JsonProperty("Grams") double grams
+        @JsonProperty("Grams") double grams,
+        @JsonProperty("ForFoodId") @Nullable UUID forFoodId
 ) {}
 ```
 

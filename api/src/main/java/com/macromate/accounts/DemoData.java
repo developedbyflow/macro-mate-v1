@@ -143,7 +143,7 @@ class DemoData {
             var ingredients = new ArrayList<StoredIngredient>();
             for (var part : seed.ingredients()) {
                 total = total.plus(food(part.food()), part.grams());
-                ingredients.add(new StoredIngredient(SeedFoodIds.of(part.food()), part.grams()));
+                ingredients.add(new StoredIngredient(SeedFoodIds.of(part.food()), part.grams(), null));
             }
 
             var recipe = new Recipe();

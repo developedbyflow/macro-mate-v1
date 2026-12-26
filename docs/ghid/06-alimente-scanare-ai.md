@@ -162,6 +162,15 @@ Cu „Editează” adaugi, redenumești sau ștergi una. Rețeta ține numele et
 
 **Dieta** (vegetariană, vegană, carnivoră) nu e o etichetă pusă de mână: aplicația o află din categoriile ingredientelor, la rețetă și la toate variantele ei (`dietOf`, în același fișier). Dacă adaugi pui, „vegetariană” dispare singură. Când nu poate fi sigură, de exemplu la o mâncare gata făcută, nu scrie nimic. Un sos cu carne nu se vede din categorie, așa că poți alege tu dieta în formular.
 
+## Condimentele, sub ingredientul lor
+
+- **Ce sunt**: condimentele, uleiurile și sosurile puse sub ingredientul pe care merg, în rețetă și în variantă.
+- **Ce câștigi**: vezi dintr-o privire ce se pune pe ce. Sub curcan stau uleiul și sarea, sub orez doar sarea.
+
+Rețeta ține în `ingredient_food_ids` toate alimentele, și condimentele, iar în `seasonings` doar legătura: „sarea merge pe curcan”. Așa dieta și excluderile caută într-un singur loc. În variantă, legătura e chiar pe ingredient, `forFoodId`, lângă grame. Dacă sarea stă în două locuri, are grame în fiecare, iar caloriile, sodiul și lista de cumpărături le adună.
+
+Dacă schimbi curcanul cu pui, condimentele rămân pe pui. Dacă îl scoți, pleacă și ele. Regulile sunt în `web/src/lib/recipe-ingredients.ts`.
+
 ## Pașii unei rețete
 
 - **Ce sunt**: un rând pentru fiecare pas, numerotat singur, cu o poză dacă vrei. Rețeta poate avea și un link de clip.

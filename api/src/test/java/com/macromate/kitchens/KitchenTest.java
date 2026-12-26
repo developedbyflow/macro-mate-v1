@@ -143,11 +143,12 @@ class KitchenTest extends ApiTest {
                 day = UUID.randomUUID(), eaten = UUID.randomUUID(), orphan = UUID.randomUUID(), gone = UUID.randomUUID();
         assertThat(ana.push(
                 upsert("foods", food, Map.of("name", "Iaurt", "category", "dairy", "kcal", 60)),
-                upsert("recipes", recipe, Map.of("name", "Bol", "ingredientFoodIds", List.of(food, general))),
+                upsert("recipes", recipe, Map.of("name", "Bol", "ingredientFoodIds", List.of(food, general),
+                        "seasonings", List.of(Map.of("foodId", general, "forFoodId", food)))),
                 upsert("recipes", gone, Map.of("name", "Ștearsă")),
                 upsert("recipeVariants", orphan, Map.of("recipeId", gone, "name", "A ei")),
                 upsert("recipeVariants", variant, Map.of("recipeId", recipe, "name", "500 kcal", "servings", 1, "ingredients",
-                        List.of(Map.of("foodId", food, "grams", 150), Map.of("foodId", general, "grams", 20)))),
+                        List.of(Map.of("foodId", food, "grams", 150), Map.of("foodId", general, "grams", 20, "forFoodId", food)))),
                 upsert("mealPlans", plan, Map.of("name", "Luni", "meals", List.of(Map.of("id", UUID.randomUUID(), "label", "Prânz", "items", List.of(
                         Map.of("id", UUID.randomUUID(), "kind", "variant", "variantId", variant, "servings", 1),
                         Map.of("id", UUID.randomUUID(), "kind", "food", "foodId", food, "grams", 100)))))),
@@ -177,9 +178,13 @@ class KitchenTest extends ApiTest {
         assertThat(uuid(recipeCopy.get("id"))).isNotEqualTo(recipe);
         assertThat(recipeCopy.at("/ingredientFoodIds/0")).isEqualTo(foodCopy.get("id"));
         assertThat(uuid(recipeCopy.at("/ingredientFoodIds/1"))).isEqualTo(general);
+        assertThat(uuid(recipeCopy.at("/seasonings/0/foodId"))).isEqualTo(general);
+        assertThat(recipeCopy.at("/seasonings/0/forFoodId")).isEqualTo(foodCopy.get("id"));
         assertThat(variantCopy.get("recipeId")).isEqualTo(recipeCopy.get("id"));
         assertThat(variantCopy.at("/ingredients/0/foodId")).isEqualTo(foodCopy.get("id"));
         assertThat(uuid(variantCopy.at("/ingredients/1/foodId"))).isEqualTo(general);
+        assertThat(variantCopy.at("/ingredients/0/forFoodId").isNull()).isTrue();
+        assertThat(variantCopy.at("/ingredients/1/forFoodId")).isEqualTo(foodCopy.get("id"));
         assertThat(planCopy.at("/meals/0/items/0/variantId")).isEqualTo(variantCopy.get("id"));
         assertThat(planCopy.at("/meals/0/items/1/foodId")).isEqualTo(foodCopy.get("id"));
         assertThat(mine.at("/savedMeals/0/items/0/variantId")).isEqualTo(variantCopy.get("id"));

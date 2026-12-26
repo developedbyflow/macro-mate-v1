@@ -180,6 +180,7 @@ export const foods = {
   picker: {
     notInDatabase: 'Produsul nu e încă în bază.',
     addIt: 'Adaugă-l',
+    seasonings: 'Condimente',
     recent: 'Recente',
     all: 'Toate',
     backToList: 'Înapoi la listă',

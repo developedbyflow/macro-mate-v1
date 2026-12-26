@@ -10,6 +10,7 @@ import { useCanAddFood, useExclusions, useFoods, useFoodsById, usePantryFoodIds,
 import { useDesktop } from '@/hooks/use-desktop'
 import { useDishes } from '@/hooks/use-dishes'
 import { foodGrades, forGrams, isExcluded, mealTotals, scale, variantTotals } from '@/lib/nutrition'
+import { seasoningCategories, seasoningGrams } from '@/lib/recipe-ingredients'
 import { mainPortion, portionLabel, portionName, portionsOf } from '@/lib/portions'
 import { search } from '@/lib/search'
 import { categoryLabel } from '@/lib/categories'
@@ -39,11 +40,13 @@ type Props = {
   confirmLabel?: string
   askQuantity?: boolean
   startScanning?: boolean
+  /** Opens on the spices, oils and sauces, and starts from a small quantity. */
+  seasoning?: boolean
 }
 
-type Tab = 'all' | 'recent' | 'pantry' | 'recipes' | 'meals'
+type Tab = 'seasonings' | 'all' | 'recent' | 'pantry' | 'recipes' | 'meals'
 
-export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = true, confirmLabel, askQuantity = true, startScanning = false }: Props) {
+export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = true, confirmLabel, askQuantity = true, startScanning = false, seasoning = false }: Props) {
   const { t } = useTranslation()
   const desktop = useDesktop()
   const navigate = useNavigate()
@@ -56,7 +59,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
   const canAdd = useCanAddFood()
 
   const [query, setQuery] = useState('')
-  const [tab, setTab] = useState<Tab>('recent')
+  const [tab, setTab] = useState<Tab>(seasoning ? 'seasonings' : 'recent')
   const [selected, setSelected] = useState<PickedItem | null>(null)
   const [scanning, setScanning] = useState(false)
   const [autoScanned, setAutoScanned] = useState(false)
@@ -70,7 +73,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
   function reset() {
     setQuery('')
     setSelected(null)
-    setTab('recent')
+    setTab(seasoning ? 'seasonings' : 'recent')
   }
 
   const effectiveTab: Tab = tab === 'recent' && recent.length === 0 ? 'all' : tab
@@ -83,6 +86,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
   const foodRows = useMemo(() => {
     if (query.trim()) return search(visibleFoods, query, foodSearchText)
     if (effectiveTab === 'recent') return recent.map((id) => foodsById.get(id)).filter((f): f is Food => !!f && !f.deletedAt && !isExcluded(f, exclusions))
+    if (effectiveTab === 'seasonings') return visibleFoods.filter((f) => seasoningCategories.has(f.category))
     if (effectiveTab === 'pantry') return visibleFoods.filter((f) => pantry.has(f.id))
     return visibleFoods
   }, [query, effectiveTab, visibleFoods, recent, foodsById, exclusions, pantry])
@@ -95,10 +99,12 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
   const showMeals = allowRecipes && (effectiveTab === 'meals' || query.trim().length > 0)
   const showRecipes = allowRecipes && (effectiveTab === 'recipes' || query.trim().length > 0)
 
+  const startingGrams = (food: Food) => (seasoning ? seasoningGrams(food) : (mainPortion(food)?.grams ?? 100))
+
   function onDetected(code: string) {
     setScanning(false)
     const food = foods.find((f) => f.barcode === code)
-    if (food) choose({ kind: 'food', food, grams: mainPortion(food)?.grams ?? 100 })
+    if (food) choose({ kind: 'food', food, grams: startingGrams(food) })
     else
       toast(t('foods.picker.notInDatabase'), {
         action: canAdd && { label: t('foods.picker.addIt'), onClick: () => void navigate({ to: '/foods/new', search: { barcode: code } }) },
@@ -118,6 +124,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
   }
 
   const tabs: { key: Tab; label: string }[] = [
+    ...(seasoning ? [{ key: 'seasonings' as const, label: t('foods.picker.seasonings') }] : []),
     { key: 'recent', label: t('foods.picker.recent') },
     { key: 'pantry', label: t('foods.pantry.title') },
     { key: 'all', label: t('foods.picker.all') },
@@ -231,7 +238,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
                         key={food.id}
                         type="button"
                         className={cn('flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left active:bg-muted', food.kitchenId != null && 'bg-primary/10')}
-                        onClick={() => choose({ kind: 'food', food, grams: mainPortion(food)?.grams ?? 100 })}
+                        onClick={() => choose({ kind: 'food', food, grams: startingGrams(food) })}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 truncate text-sm font-medium">

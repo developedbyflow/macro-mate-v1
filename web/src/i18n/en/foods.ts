@@ -179,6 +179,7 @@ export const foods = {
   picker: {
     notInDatabase: 'This product isn’t in the database yet.',
     addIt: 'Add it',
+    seasonings: 'Seasonings',
     recent: 'Recent',
     all: 'All',
     backToList: 'Back to list',

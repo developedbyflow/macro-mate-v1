@@ -3,8 +3,9 @@ import { ArrowLeftRight, Copy, Plus, Trash2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import type { RecipeVariant, VariantIngredient } from '@/api/types'
+import type { Food, RecipeVariant, VariantIngredient } from '@/api/types'
 import { GradeBadges } from '@/components/app/badges'
+import { AddSeasoning } from '@/components/app/add-seasoning'
 import { ConfirmDelete } from '@/components/app/confirm-delete'
 import { ItemPicker } from '@/components/app/item-picker'
 import { MacroLine, NutrientTable } from '@/components/app/nutrients'
@@ -23,6 +24,7 @@ import { kcal, servings } from '@/lib/format'
 import { alternativesFor, foodGrades, forGrams, scaleToKcal, variantGrades, variantTotals } from '@/lib/nutrition'
 import { foodLabel } from '@/lib/food-state'
 import { mainPortion } from '@/lib/portions'
+import { removeFromVariant, seasoningCategories, seasoningStep, startingIngredients, swapInVariant, variantGroups } from '@/lib/recipe-ingredients'
 
 export const Route = createFileRoute('/_app/recipes/$recipeId/variants/$variantId')({
   validateSearch: (search: Record<string, unknown>): { from?: string } => ({
@@ -45,7 +47,7 @@ function VariantPage() {
 
   const initial = useMemo<Draft | null>(() => {
     if (!recipe || foods.size === 0) return null
-    if (isNew && !from) return { name: '', servings: 1, ingredients: recipe.ingredientFoodIds.map((foodId) => ({ foodId, grams: mainPortion(foods.get(foodId))?.grams ?? 100 })) }
+    if (isNew && !from) return { name: '', servings: 1, ingredients: startingIngredients(recipe, foods) }
     if (!existing) return null
     return { name: isNew ? '' : existing.name, servings: existing.servings, ingredients: existing.ingredients.map((i) => ({ ...i })) }
   }, [recipe, existing, isNew, from, foods])
@@ -67,7 +69,8 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
   const [dirty, setDirty] = useState(variantId === null)
   // The calories asked for, and the grams they are computed from, so that trying several values doesn't add up the rounding.
   const [target, setTarget] = useState<{ kcal: number; from: Draft } | null>(null)
-  const [picking, setPicking] = useState(false)
+  /** Open, for an ingredient or for what goes on one. */
+  const [picking, setPicking] = useState<{ forFoodId?: string } | null>(null)
   const pantry = usePantryFoodIds()
   const [swapIndex, setSwapIndex] = useState<number | null>(null)
   const desktop = useDesktop()
@@ -165,7 +168,8 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
           <section className="space-y-2">
             <h2 className="font-semibold">{t('recipes.variant.ingredients')}</h2>
             <ul className="divide-y rounded-2xl border bg-card">
-              {draft.ingredients.map((ingredient, index) => {
+              {variantGroups(draft.ingredients).map(({ index, seasonings }) => {
+                const ingredient = draft.ingredients[index]
                 const food = foods.get(ingredient.foodId)
                 const portion = mainPortion(food)
                 return (
@@ -181,7 +185,7 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
                           <Button variant="ghost" size="icon-sm" aria-label={t('recipes.variant.swap')} disabled={!food} onClick={() => setSwapIndex(index)}>
                             <ArrowLeftRight className="size-4" />
                           </Button>
-                          <Button variant="ghost" size="icon-sm" aria-label={t('recipes.variant.remove')} onClick={() => setIngredients(draft.ingredients.filter((_, i) => i !== index))}>
+                          <Button variant="ghost" size="icon-sm" aria-label={t('recipes.variant.remove')} onClick={() => setIngredients(removeFromVariant(draft.ingredients, index))}>
                             <X className="size-4" />
                           </Button>
                         </>
@@ -197,11 +201,28 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
                       className="w-full"
                       label={t('recipes.variant.gramsOf', { food: foodLabel(food) ?? '' })}
                     />}
+                    {seasonings.length > 0 && (
+                      <ul className="border-l-2 border-carbs/50 pl-3">
+                        {seasonings.map((i) => (
+                          <SeasoningRow
+                            key={i}
+                            ingredient={draft.ingredients[i]}
+                            food={foods.get(draft.ingredients[i].foodId)}
+                            canEdit={canEdit}
+                            onChange={(grams) => setIngredient(i, { ...draft.ingredients[i], grams })}
+                            onRemove={() => setIngredients(removeFromVariant(draft.ingredients, i))}
+                          />
+                        ))}
+                      </ul>
+                    )}
+                    {canEdit && food && ingredient.forFoodId == null && !seasoningCategories.has(food.category) && (
+                      <AddSeasoning food={foodLabel(food) ?? ''} onClick={() => setPicking({ forFoodId: food.id })} />
+                    )}
                   </li>
                 )
               })}
               {canEdit && <li>
-                <button type="button" onClick={() => setPicking(true)} className="flex w-full items-center gap-2 px-4 py-3 text-sm font-medium text-primary">
+                <button type="button" onClick={() => setPicking({})} className="flex w-full items-center gap-2 px-4 py-3 text-sm font-medium text-primary">
                   <Plus className="size-4" /> {t('recipes.addIngredient')}
                 </button>
               </li>}
@@ -246,12 +267,16 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
       )}
 
       <ItemPicker
-        open={picking}
-        onOpenChange={setPicking}
-        title={t('recipes.ingredient')}
+        key={picking?.forFoodId ?? ''}
+        open={picking !== null}
+        onOpenChange={(open) => !open && setPicking(null)}
+        title={picking?.forFoodId ? t('recipes.addSeasoningFor', { food: foodLabel(foods.get(picking.forFoodId)) ?? '' }) : t('recipes.ingredient')}
         allowRecipes={false}
+        seasoning={picking?.forFoodId != null}
         confirmLabel={t('recipes.variant.addToVariant')}
-        onPick={(picked) => picked.kind === 'food' && setIngredients([...draft.ingredients, { foodId: picked.food.id, grams: picked.grams }])}
+        onPick={(picked) =>
+          picked.kind === 'food' && setIngredients([...draft.ingredients, { foodId: picked.food.id, grams: picked.grams, forFoodId: picking?.forFoodId ?? null }])
+        }
       />
 
       <Drawer swipeDirection={desktop ? 'right' : 'down'} open={swapIndex !== null} onOpenChange={(open) => !open && setSwapIndex(null)}>
@@ -267,7 +292,7 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
                 type="button"
                 className="flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left active:bg-muted"
                 onClick={() => {
-                  if (swapIndex !== null) setIngredient(swapIndex, { foodId: food.id, grams })
+                  if (swapIndex !== null) setIngredients(swapInVariant(draft.ingredients, swapIndex, food.id, grams))
                   setSwapIndex(null)
                 }}
               >
@@ -285,5 +310,29 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
         </DrawerContent>
       </Drawer>
     </>
+  )
+}
+
+type SeasoningRowProps = { ingredient: VariantIngredient; food: Food | undefined; canEdit: boolean; onChange: (grams: number) => void; onRemove: () => void }
+
+function SeasoningRow({ ingredient, food, canEdit, onChange, onRemove }: SeasoningRowProps) {
+  const { t } = useTranslation()
+  const label = foodLabel(food) ?? t('fallback.deletedFood')
+  return (
+    <li className="flex items-center gap-2 py-1">
+      <div className="min-w-0 flex-1">
+        <div className="line-clamp-2 text-sm">{label}</div>
+        {food && <div className="text-xs text-muted-foreground tabular-nums">{kcal(forGrams(food, ingredient.grams).kcal)} kcal</div>}
+      </div>
+      {!canEdit && <span className="text-sm font-medium tabular-nums">{Math.round(ingredient.grams)} g</span>}
+      {canEdit && (
+        <>
+          <NumberStepper value={ingredient.grams} onChange={onChange} step={seasoningStep(food)} min={1} unit="g" size="sm" className="w-32" label={t('recipes.variant.gramsOf', { food: label })} />
+          <Button variant="ghost" size="icon-sm" aria-label={`${t('recipes.variant.remove')} ${label}`} onClick={onRemove}>
+            <X className="size-4" />
+          </Button>
+        </>
+      )}
+    </li>
   )
 }
