@@ -60,8 +60,8 @@ function RecipePage() {
         back
         actions={
           canEdit && (
-            <Button variant="ghost" size="icon" aria-label={t('recipes.detail.edit')} nativeButton={false} render={<Link to="/recipes/$recipeId/edit" params={{ recipeId }} search={{ variant: variantId }} />}>
-              <Pencil className="size-5" />
+            <Button variant="secondary" size="sm" nativeButton={false} render={<Link to="/recipes/$recipeId/edit" params={{ recipeId }} search={{ variant: variantId }} />}>
+              <Pencil className="size-3.5" /> {t('recipes.detail.edit')}
             </Button>
           )
         }

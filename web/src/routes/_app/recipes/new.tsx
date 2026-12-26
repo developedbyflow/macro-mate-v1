@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/app/page-header'
 import { ReadOnlyPage } from '@/components/app/read-only-page'
 import { RecipeForm } from '@/components/app/recipe-form'
 import { emptyRecipe, type RecipeDraft } from '@/lib/recipes'
-import { createRecipe, type EditedVariant } from '@/db/recipes'
+import { createRecipe, type EditedVariants } from '@/db/recipes'
 import { useCanEditKitchen } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
 
@@ -18,8 +18,8 @@ function NewRecipePage() {
   const ownerId = useOwnerId()
   const canEdit = useCanEditKitchen()
 
-  async function save(draft: RecipeDraft, [{ name, servings, ingredients }]: EditedVariant[]) {
-    const id = await createRecipe(draft, { name, servings, ingredients }, ownerId)
+  async function save(draft: RecipeDraft, { variants }: EditedVariants) {
+    const id = await createRecipe(draft, variants, ownerId)
     await navigate({ to: '/recipes/$recipeId', params: { recipeId: id }, replace: true })
   }
 

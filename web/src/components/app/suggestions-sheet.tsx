@@ -105,7 +105,7 @@ function SuggestionRow({ suggestion: { dish, nutrients, missing }, onAdd }: { su
     <li className="flex items-center gap-3 rounded-xl border bg-card p-3">
       <div className="min-w-0 flex-1 space-y-1">
         {dish.kind === 'variant' ? (
-          <Link to="/recipes/$recipeId/variants/$variantId" params={{ recipeId: dish.recipe.id, variantId: dish.variant.id }} className="block">
+          <Link to="/recipes/$recipeId" params={{ recipeId: dish.recipe.id }} search={{ variant: dish.variant.id }} className="block">
             {text}
           </Link>
         ) : (

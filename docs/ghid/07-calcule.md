@@ -27,7 +27,7 @@ Funcția întreagă e `variantTotals` din `nutrition.ts`.
 
 ## Varianta la un număr de calorii
 
-Ai o rețetă testată la 350 kcal și vrei una de 400. În pagina variantei apeși **„Variantă nouă, cu alte calorii sau grame”** și scrii 400 la **„Calorii pe porție”**. Gramele se calculează singure, deci nu mai încerci cantități până iese.
+Ai o rețetă testată la 350 kcal și vrei una de 400. Pe pagina rețetei apeși **„+ Variantă”** și scrii 400 la **„Calorii pe porție”**. Gramele se calculează singure, deci nu mai încerci cantități până iese.
 
 Toate ingredientele cresc sau scad la fel, ca rețeta să rămână aceeași: 400 / 350,2 = **1,142**.
 

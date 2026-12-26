@@ -36,7 +36,6 @@ import { Route as AppFoodsFoodIdEditRouteImport } from './routes/_app/foods/$foo
 import { Route as AppPlansMealsMealIdRouteImport } from './routes/_app/plans/meals/$mealId'
 import { Route as AppRecipesRecipeIdIndexRouteImport } from './routes/_app/recipes/$recipeId/index'
 import { Route as AppRecipesRecipeIdEditRouteImport } from './routes/_app/recipes/$recipeId/edit'
-import { Route as AppRecipesRecipeIdVariantsVariantIdRouteImport } from './routes/_app/recipes/$recipeId/variants/$variantId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -172,12 +171,6 @@ const AppRecipesRecipeIdEditRoute = AppRecipesRecipeIdEditRouteImport.update({
   path: '/recipes/$recipeId/edit',
   getParentRoute: () => AppRoute,
 } as any)
-const AppRecipesRecipeIdVariantsVariantIdRoute =
-  AppRecipesRecipeIdVariantsVariantIdRouteImport.update({
-    id: '/recipes/$recipeId/variants/$variantId',
-    path: '/recipes/$recipeId/variants/$variantId',
-    getParentRoute: () => AppRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -206,7 +199,6 @@ export interface FileRoutesByFullPath {
   '/recipes/$recipeId/edit': typeof AppRecipesRecipeIdEditRoute
   '/foods/$foodId/': typeof AppFoodsFoodIdIndexRoute
   '/recipes/$recipeId/': typeof AppRecipesRecipeIdIndexRoute
-  '/recipes/$recipeId/variants/$variantId': typeof AppRecipesRecipeIdVariantsVariantIdRoute
 }
 export interface FileRoutesByTo {
   '/confirm-account': typeof ConfirmAccountRoute
@@ -235,7 +227,6 @@ export interface FileRoutesByTo {
   '/recipes/$recipeId/edit': typeof AppRecipesRecipeIdEditRoute
   '/foods/$foodId': typeof AppFoodsFoodIdIndexRoute
   '/recipes/$recipeId': typeof AppRecipesRecipeIdIndexRoute
-  '/recipes/$recipeId/variants/$variantId': typeof AppRecipesRecipeIdVariantsVariantIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -266,7 +257,6 @@ export interface FileRoutesById {
   '/_app/recipes/$recipeId/edit': typeof AppRecipesRecipeIdEditRoute
   '/_app/foods/$foodId/': typeof AppFoodsFoodIdIndexRoute
   '/_app/recipes/$recipeId/': typeof AppRecipesRecipeIdIndexRoute
-  '/_app/recipes/$recipeId/variants/$variantId': typeof AppRecipesRecipeIdVariantsVariantIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -297,7 +287,6 @@ export interface FileRouteTypes {
     | '/recipes/$recipeId/edit'
     | '/foods/$foodId/'
     | '/recipes/$recipeId/'
-    | '/recipes/$recipeId/variants/$variantId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/confirm-account'
@@ -326,7 +315,6 @@ export interface FileRouteTypes {
     | '/recipes/$recipeId/edit'
     | '/foods/$foodId'
     | '/recipes/$recipeId'
-    | '/recipes/$recipeId/variants/$variantId'
   id:
     | '__root__'
     | '/_app'
@@ -356,7 +344,6 @@ export interface FileRouteTypes {
     | '/_app/recipes/$recipeId/edit'
     | '/_app/foods/$foodId/'
     | '/_app/recipes/$recipeId/'
-    | '/_app/recipes/$recipeId/variants/$variantId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -561,13 +548,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRecipesRecipeIdEditRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/recipes/$recipeId/variants/$variantId': {
-      id: '/_app/recipes/$recipeId/variants/$variantId'
-      path: '/recipes/$recipeId/variants/$variantId'
-      fullPath: '/recipes/$recipeId/variants/$variantId'
-      preLoaderRoute: typeof AppRecipesRecipeIdVariantsVariantIdRouteImport
-      parentRoute: typeof AppRoute
-    }
   }
 }
 
@@ -591,7 +571,6 @@ interface AppRouteChildren {
   AppRecipesRecipeIdEditRoute: typeof AppRecipesRecipeIdEditRoute
   AppFoodsFoodIdIndexRoute: typeof AppFoodsFoodIdIndexRoute
   AppRecipesRecipeIdIndexRoute: typeof AppRecipesRecipeIdIndexRoute
-  AppRecipesRecipeIdVariantsVariantIdRoute: typeof AppRecipesRecipeIdVariantsVariantIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -614,8 +593,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppRecipesRecipeIdEditRoute: AppRecipesRecipeIdEditRoute,
   AppFoodsFoodIdIndexRoute: AppFoodsFoodIdIndexRoute,
   AppRecipesRecipeIdIndexRoute: AppRecipesRecipeIdIndexRoute,
-  AppRecipesRecipeIdVariantsVariantIdRoute:
-    AppRecipesRecipeIdVariantsVariantIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

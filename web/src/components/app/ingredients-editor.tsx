@@ -19,13 +19,12 @@ import { NumberStepper } from './number-stepper'
 type Props = {
   ingredients: VariantIngredient[]
   onChange: (ingredients: VariantIngredient[]) => void
-  canEdit?: boolean
   /** On the button that adds a food with its grams. */
   confirmLabel: string
 }
 
 /** The ingredients of a variant with their grams, each with what goes on it. */
-export function IngredientsEditor({ ingredients, onChange, canEdit = true, confirmLabel }: Props) {
+export function IngredientsEditor({ ingredients, onChange, confirmLabel }: Props) {
   const { t } = useTranslation()
   const foods = useFoodsById()
   const allFoods = useFoods()
@@ -57,19 +56,14 @@ export function IngredientsEditor({ ingredients, onChange, canEdit = true, confi
                   <div className="line-clamp-2 text-sm font-medium">{foodLabel(food) ?? t('fallback.deletedFood')}</div>
                   {food && <div className="text-xs text-muted-foreground tabular-nums">{kcal(forGrams(food, ingredient.grams).kcal)} kcal</div>}
                 </div>
-                {!canEdit && <span className="text-sm font-medium tabular-nums">{Math.round(ingredient.grams)} g</span>}
-                {canEdit && (
-                  <>
-                    <Button variant="ghost" size="icon-sm" aria-label={t('recipes.variant.swap')} disabled={!food} onClick={() => setSwapIndex(index)}>
-                      <ArrowLeftRight className="size-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon-sm" aria-label={t('recipes.variant.remove')} onClick={() => onChange(removeFromVariant(ingredients, index))}>
-                      <X className="size-4" />
-                    </Button>
-                  </>
-                )}
+                <Button variant="ghost" size="icon-sm" aria-label={t('recipes.variant.swap')} disabled={!food} onClick={() => setSwapIndex(index)}>
+                  <ArrowLeftRight className="size-4" />
+                </Button>
+                <Button variant="ghost" size="icon-sm" aria-label={t('recipes.variant.remove')} onClick={() => onChange(removeFromVariant(ingredients, index))}>
+                  <X className="size-4" />
+                </Button>
               </div>
-              {canEdit && <NumberStepper
+              <NumberStepper
                 value={ingredient.grams}
                 onChange={(grams) => setIngredient(index, { ...ingredient, grams })}
                 step={10}
@@ -78,7 +72,7 @@ export function IngredientsEditor({ ingredients, onChange, canEdit = true, confi
                 size="sm"
                 className="w-full"
                 label={t('recipes.variant.gramsOf', { food: foodLabel(food) ?? '' })}
-              />}
+              />
               {seasonings.length > 0 && (
                 <ul className="border-l-2 border-carbs/50 pl-3">
                   {seasonings.map((i) => (
@@ -86,24 +80,23 @@ export function IngredientsEditor({ ingredients, onChange, canEdit = true, confi
                       key={i}
                       ingredient={ingredients[i]}
                       food={foods.get(ingredients[i].foodId)}
-                      canEdit={canEdit}
                       onChange={(grams) => setIngredient(i, { ...ingredients[i], grams })}
                       onRemove={() => onChange(removeFromVariant(ingredients, i))}
                     />
                   ))}
                 </ul>
               )}
-              {canEdit && food && ingredient.forFoodId == null && !seasoningCategories.has(food.category) && (
+              {food && ingredient.forFoodId == null && !seasoningCategories.has(food.category) && (
                 <AddSeasoning food={foodLabel(food) ?? ''} onClick={() => setPicking({ open: true, forFoodId: food.id })} />
               )}
             </li>
           )
         })}
-        {canEdit && <li>
+        <li>
           <button type="button" onClick={() => setPicking({ open: true })} className="flex w-full items-center gap-2 px-4 py-3 text-sm font-medium text-primary">
             <Plus className="size-4" /> {t('recipes.addIngredient')}
           </button>
-        </li>}
+        </li>
       </ul>
 
       <ItemPicker
@@ -152,9 +145,9 @@ export function IngredientsEditor({ ingredients, onChange, canEdit = true, confi
   )
 }
 
-type SeasoningRowProps = { ingredient: VariantIngredient; food: Food | undefined; canEdit: boolean; onChange: (grams: number) => void; onRemove: () => void }
+type SeasoningRowProps = { ingredient: VariantIngredient; food: Food | undefined; onChange: (grams: number) => void; onRemove: () => void }
 
-function SeasoningRow({ ingredient, food, canEdit, onChange, onRemove }: SeasoningRowProps) {
+function SeasoningRow({ ingredient, food, onChange, onRemove }: SeasoningRowProps) {
   const { t } = useTranslation()
   const label = foodLabel(food) ?? t('fallback.deletedFood')
   return (
@@ -163,15 +156,10 @@ function SeasoningRow({ ingredient, food, canEdit, onChange, onRemove }: Seasoni
         <div className="line-clamp-2 text-sm">{label}</div>
         {food && <div className="text-xs text-muted-foreground tabular-nums">{kcal(forGrams(food, ingredient.grams).kcal)} kcal</div>}
       </div>
-      {!canEdit && <span className="text-sm font-medium tabular-nums">{Math.round(ingredient.grams)} g</span>}
-      {canEdit && (
-        <>
-          <NumberStepper value={ingredient.grams} onChange={onChange} min={1} unit="g" size="sm" className="w-32" label={t('recipes.variant.gramsOf', { food: label })} />
-          <Button variant="ghost" size="icon-sm" aria-label={`${t('recipes.variant.remove')} ${label}`} onClick={onRemove}>
-            <X className="size-4" />
-          </Button>
-        </>
-      )}
+      <NumberStepper value={ingredient.grams} onChange={onChange} min={1} unit="g" size="sm" className="w-32" label={t('recipes.variant.gramsOf', { food: label })} />
+      <Button variant="ghost" size="icon-sm" aria-label={`${t('recipes.variant.remove')} ${label}`} onClick={onRemove}>
+        <X className="size-4" />
+      </Button>
     </li>
   )
 }

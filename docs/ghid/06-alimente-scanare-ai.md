@@ -203,6 +203,7 @@ DeepSeek face opt lucruri în aplicație:
 | traduce numele porțiilor lui | `POST /api/ai/foods/translate-portions` | câteva secunde |
 | sugerează categoria unui aliment | `POST /api/ai/foods/suggest-category` | câteva secunde |
 | sugerează etichetele unei rețete | `POST /api/ai/recipes/suggest-tags` | câteva secunde |
+| ajustează gramele unei variante după numele ei | `POST /api/ai/recipes/adjust-grams` | câteva secunde |
 | generează o rețetă dintr-o poftă | `POST /api/ai/recipes/generate` | 10–20 s |
 | recunoaște mâncarea dintr-o poză | `POST /api/ai/meals/scan` | 10–20 s |
 

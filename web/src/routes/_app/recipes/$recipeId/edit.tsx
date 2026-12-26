@@ -4,17 +4,19 @@ import { toast } from 'sonner'
 import { PageHeader } from '@/components/app/page-header'
 import { ReadOnlyPage } from '@/components/app/read-only-page'
 import { RecipeForm } from '@/components/app/recipe-form'
-import { saveRecipe, type EditedVariant } from '@/db/recipes'
+import { saveRecipe, type EditedVariants } from '@/db/recipes'
 import { useCanEditKitchen, useFoodsById, useLoadedRecipeVariants, useRecipe } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
-import { variantDraft } from '@/hooks/use-variant-draft'
+import { copyOf, variantDraft } from '@/hooks/use-variant-draft'
 import { byKcal } from '@/lib/nutrition'
 import { startingIngredients } from '@/lib/recipe-ingredients'
 import type { RecipeDraft } from '@/lib/recipes'
 
 export const Route = createFileRoute('/_app/recipes/$recipeId/edit')({
-  validateSearch: (search: Record<string, unknown>): { variant?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { variant?: string; add?: boolean } => ({
     variant: typeof search.variant === 'string' ? search.variant : undefined,
+    /** Starts with one more variant, like the one in `variant`. */
+    add: search.add === true ? true : undefined,
   }),
   component: EditRecipePage,
 })
@@ -22,7 +24,7 @@ export const Route = createFileRoute('/_app/recipes/$recipeId/edit')({
 function EditRecipePage() {
   const { t } = useTranslation()
   const { recipeId } = Route.useParams()
-  const { variant: variantId } = Route.useSearch()
+  const { variant: variantId, add } = Route.useSearch()
   const navigate = useNavigate()
   const { history } = useRouter()
   const ownerId = useOwnerId()
@@ -31,17 +33,20 @@ function EditRecipePage() {
   const foods = useFoodsById()
   const canEdit = useCanEditKitchen()
 
-  async function save(draft: RecipeDraft, edited: EditedVariant[]) {
+  async function save(draft: RecipeDraft, edited: EditedVariants) {
     if (!recipe) return
     await saveRecipe(recipe, draft, edited, ownerId)
     toast.success(t('recipes.edit.saved'))
-    // Back to where it was opened from: the recipe's page or the list.
-    if (history.canGoBack()) history.back()
+    const shown = edited.variants.find((v) => v.id === edited.shownId)
+    // A new variant is shown on the recipe's page. Otherwise back to where it was opened from: that page or the list.
+    if (shown?.isNew) await navigate({ to: '/recipes/$recipeId', params: { recipeId }, search: { variant: shown.id }, replace: true })
+    else if (history.canGoBack()) history.back()
     else await navigate({ to: '/recipes/$recipeId', params: { recipeId }, replace: true })
   }
 
   if (!canEdit) return <ReadOnlyPage title={t('recipes.edit.title')} />
-  const sorted = byKcal(variants ?? [], foods)
+  const saved = byKcal(variants ?? [], foods).map((v) => ({ id: v.id, draft: variantDraft(v, foods) }))
+  const like = saved.find((v) => v.id === variantId) ?? saved[0]
   return (
     <>
       <PageHeader title={t('recipes.edit.title')} back />
@@ -50,11 +55,13 @@ function EditRecipePage() {
           <RecipeForm
             initial={recipe}
             variants={
-              sorted.length > 0
-                ? sorted.map((v) => ({ id: v.id, draft: variantDraft(v, foods) }))
-                : [{ draft: { name: '', servings: 1, ingredients: startingIngredients(recipe, foods) } }]
+              !like
+                ? [{ draft: { name: '', servings: 1, ingredients: startingIngredients(recipe, foods) } }]
+                : add
+                  ? [...saved, { draft: copyOf(like.draft) }]
+                  : saved
             }
-            variantId={variantId}
+            start={add ? saved.length : Math.max(0, saved.findIndex((v) => v.id === variantId))}
             submitLabel={t('common.save')}
             onSubmit={save}
           />

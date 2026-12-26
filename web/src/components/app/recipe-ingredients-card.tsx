@@ -1,15 +1,14 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Pencil, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Recipe, RecipeVariant } from '@/api/types'
-import { Button } from '@/components/ui/button'
 import { useCanEditKitchen, useFoodsById } from '@/hooks/use-data'
 import { foodLabel } from '@/lib/food-state'
-import { grams, servings } from '@/lib/format'
+import { grams, mg, servings } from '@/lib/format'
 import { byKcal, variantGrades, variantTotals } from '@/lib/nutrition'
 import { ingredientGroups, variantGroups } from '@/lib/recipe-ingredients'
 import { GradeBadges } from './badges'
-import { Chip } from './filters'
+import { addVariantStyle, Chip } from './filters'
 import { MacroLine } from './nutrients'
 
 type Line = { foodId: string; grams?: number }
@@ -37,14 +36,7 @@ export function RecipeIngredientsCard({ recipe, variants, variantId }: { recipe:
 
   return (
     <section className="space-y-3 rounded-2xl border bg-card p-4">
-      <div className="flex min-h-8 items-center justify-between gap-3">
-        <h2 className="font-semibold">{t('recipes.ingredients')}</h2>
-        {variant && (
-          <Button size="sm" variant="secondary" nativeButton={false} render={<Link to="/recipes/$recipeId/variants/$variantId" params={{ recipeId: recipe.id, variantId: variant.id }} />}>
-            {canEdit && <Pencil className="size-3.5" />} {canEdit ? t('recipes.detail.editVariant') : t('recipes.detail.allValues')}
-          </Button>
-        )}
-      </div>
+      <h2 className="font-semibold">{t('recipes.ingredients')}</h2>
 
       {(variants.length > 0 || canEdit) && (
         <div role="group" aria-label={t('recipes.detail.variants')} className="flex flex-wrap items-center gap-1.5">
@@ -59,10 +51,10 @@ export function RecipeIngredientsCard({ recipe, variants, variantId }: { recipe:
           ))}
           {canEdit && (
             <Link
-              to="/recipes/$recipeId/variants/$variantId"
-              params={{ recipeId: recipe.id, variantId: 'new' }}
-              search={variant && { from: variant.id }}
-              className="flex h-7 items-center gap-1 rounded-full border border-dashed px-3 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+              to="/recipes/$recipeId/edit"
+              params={{ recipeId: recipe.id }}
+              search={variant && { variant: variant.id, add: true }}
+              className={addVariantStyle}
             >
               <Plus className="size-3" /> {t('recipes.detail.addVariant')}
             </Link>
@@ -80,6 +72,9 @@ export function RecipeIngredientsCard({ recipe, variants, variantId }: { recipe:
           </div>
           <p className="text-xs text-muted-foreground">
             {t('recipes.detail.perServing')} · {servings(variant.servings)} · {t('recipes.detail.gramsPerServing', { grams: Math.round(totals.gramsPerServing) })}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {t('nutrients.fiber')} {grams(totals.perServing.fiberG)} · {t('nutrients.sodium')} {mg(totals.perServing.sodiumMg)}
           </p>
           {variant.servings > 1 && <p className="text-xs text-muted-foreground">{t('recipes.detail.gramsForAll', { servings: servings(variant.servings) })}</p>}
         </div>

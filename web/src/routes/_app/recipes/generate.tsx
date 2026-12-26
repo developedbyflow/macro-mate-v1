@@ -75,7 +75,7 @@ function GeneratePage() {
     const { perServing } = variantTotals({ servings, ingredients } as RecipeVariant, foods)
     const recipeId = await createRecipe(
       { ...emptyRecipe(), name, instructions, prepTimeMin, difficulty, tags },
-      { name: variantName(perServing.kcal), servings, ingredients },
+      [{ name: variantName(perServing.kcal), servings, ingredients }],
       ownerId,
     )
     toast.success(t('recipes.generate.saved'))

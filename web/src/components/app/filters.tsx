@@ -3,6 +3,10 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 /** A choice that is on or off, in a row of them above a list or in a form. */
+/** Next to the chips of the variants. */
+export const addVariantStyle =
+  'flex h-7 items-center gap-1 rounded-full border border-dashed px-3 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
+
 export function Chip({ active, disabled, onClick, children }: { active: boolean; disabled?: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button

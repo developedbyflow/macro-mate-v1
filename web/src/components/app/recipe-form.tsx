@@ -1,14 +1,16 @@
 import { useState, type FormEvent } from 'react'
+import { Plus, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { EditedVariant } from '@/db/recipes'
+import type { EditedVariants } from '@/db/recipes'
 import { difficulties, type RecipeDraft } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useFoodsById } from '@/hooks/use-data'
-import { useVariantDrafts, type VariantDraft } from '@/hooks/use-variant-draft'
+import { copyOf, useVariantDrafts, type VariantDraft } from '@/hooks/use-variant-draft'
 import { cn } from '@/lib/utils'
-import { Chip } from './filters'
+import { ConfirmDelete } from './confirm-delete'
+import { addVariantStyle, Chip } from './filters'
 import { IngredientsEditor } from './ingredients-editor'
 import { MacroLine } from './nutrients'
 import { NativeSelect } from './native-select'
@@ -25,24 +27,23 @@ type Props = {
   initial: RecipeDraft
   /** At least one. One without an id is the first variant, not saved yet. */
   variants: { id?: string; draft: VariantDraft }[]
-  /** The one to show first. */
-  variantId?: string
+  /** The place of the one to show first. */
+  start?: number
   submitLabel: string
-  onSubmit: (draft: RecipeDraft, variants: EditedVariant[]) => Promise<void>
+  onSubmit: (draft: RecipeDraft, variants: EditedVariants) => Promise<void>
 }
 
-export function RecipeForm({ initial, variants, variantId, submitLabel, onSubmit }: Props) {
+export function RecipeForm({ initial, variants: written, start = 0, submitLabel, onSubmit }: Props) {
   const { t } = useTranslation()
   const [draft, setDraft] = useState(initial)
   const [steps, setSteps] = useState(() => {
     const written = stepsOf(initial)
     return written.length > 0 ? written.map(stepRow) : [stepRow()]
   })
-  const [ids] = useState(() => variants.map((v) => v.id))
-  const drafts = useVariantDrafts(variants.map((v) => v.draft))
-  const [picked, setPicked] = useState(() => Math.max(0, variantId ? ids.indexOf(variantId) : 0))
-  const variant = drafts[picked]
-  const isFirst = ids[picked] == null
+  const { variants, removedIds, add, remove } = useVariantDrafts(written)
+  const [pickedId, setPickedId] = useState(() => variants[start].id)
+  const variant = variants.find((v) => v.id === pickedId) ?? variants[0]
+  const isFirst = variants.length === 1 && variant.isNew && removedIds.length === 0
   const foods = useFoodsById()
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -51,7 +52,7 @@ export function RecipeForm({ initial, variants, variantId, submitLabel, onSubmit
     setDraft((d) => ({ ...d, [key]: value }))
   }
 
-  const ingredientIds = [...new Set(drafts.flatMap((v) => v.draft.ingredients.map((x) => x.foodId)))]
+  const ingredientIds = [...new Set(variants.flatMap((v) => v.draft.ingredients.map((x) => x.foodId)))]
   const read = readDiet(ingredientIds.map((id) => foods.get(id)))
 
   async function submit(e: FormEvent) {
@@ -60,10 +61,10 @@ export function RecipeForm({ initial, variants, variantId, submitLabel, onSubmit
       setError(t('recipes.form.nameRequired'))
       return
     }
-    const empty = drafts.findIndex((v, i) => ids[i] != null && v.draft.ingredients.length === 0)
-    if (empty >= 0) {
-      setPicked(empty)
-      setError(t('recipes.form.variantEmpty', { name: drafts[empty].draft.name || t('recipes.variant.title') }))
+    const empty = variants.find((v) => !v.isNew && v.draft.ingredients.length === 0)
+    if (empty) {
+      setPickedId(empty.id)
+      setError(t('recipes.form.variantEmpty', { name: empty.draft.name || t('recipes.variant.title') }))
       return
     }
     const wordless = steps.findIndex((step) => step.photoId && !step.text.trim())
@@ -79,7 +80,7 @@ export function RecipeForm({ initial, variants, variantId, submitLabel, onSubmit
     setError(null)
     setSaving(true)
     try {
-      await onSubmit({ ...draft, ...stepsToSave(steps), videoUrl, name: draft.name.trim() }, drafts.map((v, i) => ({ id: ids[i], changed: v.changed, ...v.toSave })))
+      await onSubmit({ ...draft, ...stepsToSave(steps), videoUrl, name: draft.name.trim() }, { variants: variants.map((v) => v.toSave), removedIds, shownId: variant.id })
     } finally {
       setSaving(false)
     }
@@ -121,18 +122,23 @@ export function RecipeForm({ initial, variants, variantId, submitLabel, onSubmit
         <section className="space-y-3">
           <h2 className="font-semibold">{t(isFirst ? 'recipes.form.firstVariant' : 'recipes.ingredients')}</h2>
           {isFirst && <p className="text-sm text-muted-foreground">{t('recipes.form.firstVariantHint')}</p>}
-          {drafts.length > 1 && (
-            <div role="group" aria-label={t('recipes.detail.variants')} className="flex flex-wrap gap-1.5">
-              {drafts.map((v, i) => (
-                <Chip key={ids[i]} active={i === picked} onClick={() => setPicked(i)}>
+          {(variants.length > 1 || variant.draft.ingredients.length > 0) && (
+            <div role="group" aria-label={t('recipes.detail.variants')} className="flex flex-wrap items-center gap-1.5">
+              {variants.map((v) => (
+                <Chip key={v.id} active={v === variant} onClick={() => setPickedId(v.id)}>
                   <span className="max-w-56 truncate">{v.draft.name || v.suggestedName}</span>
                 </Chip>
               ))}
+              {variant.draft.ingredients.length > 0 && (
+                <button type="button" onClick={() => setPickedId(add(copyOf(variant.draft)))} className={addVariantStyle}>
+                  <Plus className="size-3" /> {t('recipes.detail.addVariant')}
+                </button>
+              )}
             </div>
           )}
-          <VariantNameAndServings variant={variant} />
+          <VariantNameAndServings key={`name-${variant.id}`} variant={variant} />
           <IngredientsEditor
-            key={picked}
+            key={variant.id}
             ingredients={variant.draft.ingredients}
             onChange={variant.setIngredients}
             confirmLabel={t(isFirst ? 'recipes.form.addToRecipe' : 'recipes.variant.addToVariant')}
@@ -146,6 +152,23 @@ export function RecipeForm({ initial, variants, variantId, submitLabel, onSubmit
               <VariantKcal variant={variant} />
             </div>
           )}
+          {variants.length > 1 &&
+            (variant.isNew ? (
+              <Button variant="ghost" size="sm" className="text-destructive" onClick={() => remove(variant)}>
+                <Trash2 className="size-4" /> {t('recipes.variant.delete')}
+              </Button>
+            ) : (
+              <ConfirmDelete
+                title={t('recipes.variant.deleteTitle')}
+                description={t('recipes.variant.deleteDescription')}
+                onConfirm={() => remove(variant)}
+                trigger={
+                  <Button variant="ghost" size="sm" className="text-destructive">
+                    <Trash2 className="size-4" /> {t('recipes.variant.delete')}
+                  </Button>
+                }
+              />
+            ))}
         </section>
       </div>
 

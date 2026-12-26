@@ -4,34 +4,32 @@ import type { RecipeDraft } from '@/lib/recipes'
 import { db } from './database'
 import { deleteRow, newId, saveRow } from './mutations'
 
-type Variant = Pick<RecipeVariant, 'id' | 'recipeId' | 'name' | 'servings' | 'ingredients'>
-type FirstVariant = Omit<Variant, 'id' | 'recipeId'>
-/** From the form of the recipe. One without an id is new. */
-export type EditedVariant = FirstVariant & { id?: string; changed: boolean }
-
-/** The amounts are in the variants, so a recipe with ingredients starts with one. */
-export async function createRecipe(draft: RecipeDraft, first: FirstVariant, ownerId: string) {
-  const id = newId()
-  await saveRow('recipes', { id, ...draft, ...ingredientsOf([first]) }, ownerId)
-  if (first.ingredients.length > 0) await saveRow('recipeVariants', { id: newId(), recipeId: id, ...first }, ownerId)
-  return id
+type NewVariant = Pick<RecipeVariant, 'name' | 'servings' | 'ingredients'>
+/** From the form of the recipe. */
+export type EditedVariant = NewVariant & { id: string; isNew: boolean; changed: boolean }
+export type EditedVariants = {
+  variants: EditedVariant[]
+  removedIds: string[]
+  /** The one seen when it was saved. */
+  shownId: string
 }
 
-export async function saveRecipe(recipe: Recipe, draft: RecipeDraft, variants: EditedVariant[], ownerId: string) {
+/** The amounts are in the variants, so one without ingredients isn't kept. */
+export async function createRecipe(draft: RecipeDraft, variants: (NewVariant & { id?: string })[], ownerId: string) {
+  const recipeId = newId()
+  const written = variants.filter((v) => v.ingredients.length > 0)
+  await saveRow('recipes', { id: recipeId, ...draft, ...ingredientsOf(written) }, ownerId)
+  for (const { id, name, servings, ingredients } of written) await saveRow('recipeVariants', { id: id ?? newId(), recipeId, name, servings, ingredients }, ownerId)
+  return recipeId
+}
+
+export async function saveRecipe(recipe: Recipe, draft: RecipeDraft, { variants, removedIds }: EditedVariants, ownerId: string) {
   await saveRow('recipes', { ...recipe, ...draft }, ownerId)
-  for (const { id, changed, ...variant } of variants) {
-    if (id ? changed : variant.ingredients.length > 0) await saveVariant({ id: id ?? newId(), recipeId: recipe.id, ...variant }, ownerId)
+  for (const { id, isNew, changed, name, servings, ingredients } of variants) {
+    if (isNew ? ingredients.length > 0 : changed) await saveRow('recipeVariants', { id, recipeId: recipe.id, name, servings, ingredients }, ownerId)
   }
-}
-
-export async function saveVariant(variant: Variant, ownerId: string) {
-  await saveRow('recipeVariants', variant, ownerId)
-  await updateIngredients(variant.recipeId, ownerId)
-}
-
-export async function deleteVariant({ id, recipeId }: Pick<Variant, 'id' | 'recipeId'>, ownerId: string) {
-  await deleteRow('recipeVariants', id)
-  await updateIngredients(recipeId, ownerId)
+  for (const id of removedIds) await deleteRow('recipeVariants', id)
+  await updateIngredients(recipe.id, ownerId)
 }
 
 /** The recipe lists what its variants have. Without variants it keeps its list, to start a new one from. */
