@@ -68,41 +68,44 @@ function RecipePage() {
       />
       <main className="mx-auto max-w-2xl space-y-5 px-4 pt-4 pb-8 lg:mx-0 lg:grid lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0 lg:px-8">
         <div className="space-y-5">
-          {recipe.photoId ? <Photo id={recipe.photoId} className="aspect-[16/9] w-full rounded-2xl" /> : null}
+          <div className="flex items-start gap-4">
+            {recipe.photoId && <Photo id={recipe.photoId} zoomable className="size-32 shrink-0 rounded-2xl sm:size-40" />}
+            <div className="min-w-0 flex-1 space-y-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                {recipe.prepTimeMin != null && (
+                  <span className="flex items-center gap-1">
+                    <Clock className="size-4" /> {t('recipes.prepTime', { value: recipe.prepTimeMin })}
+                  </span>
+                )}
+                <span className="flex items-center gap-1">
+                  <ChefHat className="size-4" /> {difficultyLabel(recipe.difficulty)}
+                </span>
+                <span>{t('recipes.detail.by', { name: users.get(recipe.createdBy) ?? '—' })}</span>
+              </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            {recipe.prepTimeMin != null && (
-              <span className="flex items-center gap-1">
-                <Clock className="size-4" /> {t('recipes.prepTime', { value: recipe.prepTimeMin })}
-              </span>
-            )}
-            <span className="flex items-center gap-1">
-              <ChefHat className="size-4" /> {difficultyLabel(recipe.difficulty)}
-            </span>
-            <span>{t('recipes.detail.by', { name: users.get(recipe.createdBy) ?? '—' })}</span>
-          </div>
-
-          {(tags.length > 0 || diet) && (
-            <ul className="flex flex-wrap gap-1.5" aria-label={t('recipes.tags.title')}>
-              {tags.map((tag) => {
-                const group = groupOf(tag)
-                return (
-                  <li key={tag}>
-                    <Link to="/recipes" search={group === 'other' ? { tags: [tag] } : { [group]: tag }} className={tagLink}>
-                      {tagLabel(tag)}
-                    </Link>
-                  </li>
-                )
-              })}
-              {diet && (
-                <li>
-                  <Link to="/recipes" search={{ diet }} className={tagLink}>
-                    <Leaf className="size-3" /> {t(`recipes.diet.names.${diet}`)}
-                  </Link>
-                </li>
+              {(tags.length > 0 || diet) && (
+                <ul className="flex flex-wrap gap-1.5" aria-label={t('recipes.tags.title')}>
+                  {tags.map((tag) => {
+                    const group = groupOf(tag)
+                    return (
+                      <li key={tag}>
+                        <Link to="/recipes" search={group === 'other' ? { tags: [tag] } : { [group]: tag }} className={tagLink}>
+                          {tagLabel(tag)}
+                        </Link>
+                      </li>
+                    )
+                  })}
+                  {diet && (
+                    <li>
+                      <Link to="/recipes" search={{ diet }} className={tagLink}>
+                        <Leaf className="size-3" /> {t(`recipes.diet.names.${diet}`)}
+                      </Link>
+                    </li>
+                  )}
+                </ul>
               )}
-            </ul>
-          )}
+            </div>
+          </div>
 
           <div className="grid grid-cols-2 gap-2">
             <ToggleTile
