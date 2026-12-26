@@ -4,6 +4,7 @@ import type { DayPlan, Food, JournalEntry, MealPlan, MeResponse, Recipe, RecipeV
 import { db } from '@/db/database'
 import type { Exclusions } from '@/lib/nutrition'
 import { foodName } from '@/lib/food-name'
+import { tagsOfKitchen } from '@/lib/recipe-tags'
 import { locale } from '@/i18n'
 
 function alive<T extends { deletedAt: string | null }>(rows: T[]) {
@@ -65,6 +66,11 @@ export function useFoodsById() {
 
 export function useRecipes(): Recipe[] {
   return useLiveQuery(async () => alive(await db.recipes.toArray()).sort((a, b) => a.name.localeCompare(b.name, 'ro'))) ?? empty
+}
+
+/** The tags the kitchen made, besides the meals. */
+export function useRecipeTags(): string[] {
+  return useLiveQuery(async () => tagsOfKitchen(alive(await db.recipeTags.toArray()), alive(await db.recipes.toArray()))) ?? empty
 }
 
 export function useRecipe(id: string) {

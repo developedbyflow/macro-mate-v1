@@ -1,6 +1,7 @@
 package com.macromate;
 
 import com.macromate.auth.AccountService;
+import java.util.Locale;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -11,6 +12,7 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistrar;
@@ -83,7 +85,13 @@ public abstract class ApiTest {
 
     protected String newAccount(String name) {
         var email = newEmail(name);
-        accounts.create(email, name, PASSWORD);
+        // Made outside a request, which would bring its own language.
+        LocaleContextHolder.setLocale(Locale.of("ro"));
+        try {
+            accounts.create(email, name, PASSWORD);
+        } finally {
+            LocaleContextHolder.resetLocaleContext();
+        }
         return email;
     }
 

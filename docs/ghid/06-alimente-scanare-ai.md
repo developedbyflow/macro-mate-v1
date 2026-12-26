@@ -150,10 +150,15 @@ După salvare revii de unde ai plecat. Lista își păstrează căutarea și fil
 
 ## Etichetele rețetelor
 
-- **Ce sunt**: cuvinte puse pe o rețetă, ca „cină”, „mediteraneană” sau „rapid”. Alegi din cele gata făcute sau scrii una a ta.
-- **Ce câștigi**: găsești repede ce cauți. „cină” + „mediteraneană” arată doar cinele mediteraneene.
+- **Ce sunt**: cuvinte puse pe o rețetă, ca „cină” sau „rapid”.
+- **Ce câștigi**: găsești repede ce cauți. „cină” + „rapid” arată doar cinele rapide.
 
-Etichetele gata făcute se salvează ca un cod (`dinner`), iar aplicația le traduce. Dacă scrii tu „cina”, se pune tot codul (`tagFrom`, din `web/src/lib/recipe-tags.ts`). Cele scrise de tine rămân cum le-ai scris.
+Sunt două feluri:
+
+- **Mesele** (mic dejun, prânz, cină, gustare) sunt aceleași pentru toți. Se salvează ca un cod (`dinner`), iar aplicația le traduce. Dacă scrii tu „cina”, se pune tot codul (`tagFrom`, din `web/src/lib/recipe-tags.ts`).
+- **Celelalte** sunt lista bucătăriei, în tabelul `recipe_tags`. O văd toți membrii, iar alte bucătării au lista lor. Nu se traduc. O bucătărie nouă începe cu „rapid”, „la pachet” și „desert” (`addStartingTags`, din `auth/AccountService.java`).
+
+Cu „Editează” adaugi, redenumești sau ștergi una. Rețeta ține numele etichetei, nu id-ul ei, așa că telefonul schimbă și rețetele care o au (`web/src/db/recipe-tags.ts`). Exemplu: redenumești „la pachet” în „pentru birou” și toate rețetele cu „la pachet” au acum „pentru birou”. Merge și fără internet.
 
 **Dieta** (vegetariană, vegană, carnivoră) nu e o etichetă pusă de mână: aplicația o află din categoriile ingredientelor, la rețetă și la toate variantele ei (`dietOf`, în același fișier). Dacă adaugi pui, „vegetariană” dispare singură. Când nu poate fi sigură, de exemplu la o mâncare gata făcută, nu scrie nimic. Un sos cu carne nu se vede din categorie, așa că poți alege tu dieta în formular.
 
@@ -233,7 +238,7 @@ Dacă DeepSeek nu răspunde în 15 secunde sau nu e internet, alimentul se salve
 - Consumă puțin, ca traducerea: o instrucțiune scurtă (`FOOD_CATEGORY`), fără „gândire”.
 - Fără nume, fără internet sau fără cheia DeepSeek, butonul e oprit.
 
-**„Sugerează”, lângă „Etichete”.** Merge la fel, la rețete: AI-ul primește numele, ingredientele și timpul și alege doar din etichetele gata făcute (`ai/RecipeTagger.java`). Le adaugă la ce ai pus deja, nu șterge nimic. Bucătăria aleasă de tine rămâne singura; altfel pune una, iar când nu se potrivește niciuna, „internațională”. Rețetele făcute cu „Generează” vin direct cu etichete.
+**„Sugerează”, lângă „Etichete”.** Merge la fel, la rețete: AI-ul primește numele, ingredientele și timpul și alege doar din mese și din etichetele bucătăriei tale (`ai/RecipeTagger.java`). Ce inventează se aruncă. Le adaugă la ce ai pus deja, nu șterge nimic. Rețetele făcute cu „Generează” vin direct cu etichete.
 - Dacă AI-ul răspunde cu ceva din afara listei, aplicația îți spune să alegi tu. Codul e în `ai/FoodCategorizer.java`.
 
 Notele de proteină și de volum nu vin de la AI: le calculează aplicația din valori, în `proteinGrade` și `volumeGrade` din `web/src/lib/nutrition.ts`.

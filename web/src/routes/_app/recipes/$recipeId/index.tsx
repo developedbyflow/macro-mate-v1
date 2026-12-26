@@ -9,7 +9,7 @@ import { PageHeader } from '@/components/app/page-header'
 import { Photo } from '@/components/app/photo'
 import { RecipeSteps } from '@/components/app/recipe-steps'
 import { RecipeVideo } from '@/components/app/recipe-video'
-import { dietOf, groupOf, tagLabel, tagsOf } from '@/lib/recipe-tags'
+import { dietOf, isMeal, tagLabel, tagsOf } from '@/lib/recipe-tags'
 import { difficultyLabel } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { deleteRecipe } from '@/db/mutations'
@@ -84,16 +84,13 @@ function RecipePage() {
 
             {(tags.length > 0 || diet) && (
               <ul className="flex flex-wrap gap-1.5" aria-label={t('recipes.tags.title')}>
-                {tags.map((tag) => {
-                  const group = groupOf(tag)
-                  return (
-                    <li key={tag}>
-                      <Link to="/recipes" search={group === 'other' ? { tags: [tag] } : { [group]: tag }} className={tagLink}>
-                        {tagLabel(tag)}
-                      </Link>
-                    </li>
-                  )
-                })}
+                {tags.map((tag) => (
+                  <li key={tag}>
+                    <Link to="/recipes" search={isMeal(tag) ? { meal: tag } : { tags: [tag] }} className={tagLink}>
+                      {tagLabel(tag)}
+                    </Link>
+                  </li>
+                ))}
                 {diet && (
                   <li>
                     <Link to="/recipes" search={{ diet }} className={tagLink}>

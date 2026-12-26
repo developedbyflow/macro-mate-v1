@@ -119,6 +119,7 @@ Reguli pentru toate tabelele sincronizate:
 | `recipes` | bucătăria | nume, preparare, timp, dificultate, poză, ingredientele main (`uuid[]`, fără cantități), etichetele (`tags`, `text[]`), dieta (`diet`: `auto` sau ce a ales cineva), pozele pașilor (`step_photos`, `jsonb`: rândul pasului + poza), linkul de clip (`video_url`) |
 | `recipe_variants` | bucătăria | rețeta, nume, porții, ingredientele cu grame (`jsonb`) |
 | `meal_plans` | bucătăria | nume, mesele (`jsonb`: etichetă + elemente, fiecare element e rețetă cu porții sau aliment cu grame) |
+| `recipe_tags` | bucătăria | etichetele bucătăriei: numele. Rețeta ține numele, nu id-ul |
 | `saved_meals` | bucătăria | nume, elementele (`jsonb`, ca într-o masă din plan) |
 | `shopping_lists` | bucătăria | nume, planurile cu zile (`jsonb`), ce s-a bifat (`text[]`) |
 | `day_plans` | al fiecăruia | ziua și planul ales pentru ea |
@@ -156,8 +157,10 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Un aliment nou se adaugă scanând codul, cu o poză la etichetă sau manual (§6).
 3. **Rețete**
    - Listă cu poză, timp, dificultate și note. Pe card sunt steluța de favorite (pentru toți), editarea și ștergerea (pentru editori); pe telefon, ultimele două sunt sub ⋯. Căutarea și „Doar favorite” stau în adresă, deci se păstrează la întoarcere.
-   - Filtre în listă: masa, bucătăria, dieta și celelalte etichete. Se combină și apar doar cele folosite de vreo rețetă. Stau și ele în adresă.
-   - Etichete pe rețetă: masa, bucătăria (ex. mediteraneană, sau „internațională” când nu ține de una anume), altele (rapid, la pachet, desert) și etichete scrise de tine. „Sugerează” cere de la DeepSeek etichetele potrivite.
+   - Filtre în listă: masa, dieta și celelalte etichete. Se combină și apar doar cele folosite de vreo rețetă. Stau și ele în adresă.
+   - Etichete pe rețetă: masa (mic dejun, prânz, cină, gustare), aceeași pentru toți și tradusă, și „Altele”, lista bucătăriei, netradusă. O bucătărie nouă începe cu „rapid”, „la pachet” și „desert”.
+   - „Editează”, lângă „Altele”: adaugi, redenumești (se schimbă în toate rețetele) sau ștergi o etichetă (întreabă întâi și spune de pe câte rețete dispare). Un nume care există deja e refuzat.
+   - „Sugerează” cere de la DeepSeek etichetele potrivite, doar din mese și din lista bucătăriei.
    - Dieta (vegetariană, vegană, carnivoră) se află din ingrediente (§7). O poți alege și tu.
    - Modul de preparare are un pas pe rând, numerotat singur: Enter începe pasul următor, iar ștergerea unui pas renumerotează restul. Se salvează fără numere. Un pas rămas gol arată ca un câmp de completat și nu se salvează.
    - Fiecare pas poate avea o poză. Rețeta poate avea un link de clip. Cele de pe YouTube, Google Drive, TikTok și Instagram se văd direct în rețetă; celelalte se deschid în pagina lor. Pe Drive, fișierul trebuie să fie „Oricine are linkul”.

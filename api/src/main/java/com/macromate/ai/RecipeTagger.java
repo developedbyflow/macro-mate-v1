@@ -3,7 +3,9 @@ package com.macromate.ai;
 import static com.macromate.ai.PromptText.trimmed;
 
 import com.macromate.common.ApiException;
+import com.macromate.data.RecipeTagRepository;
 import com.macromate.data.RecipeTags;
+import com.macromate.data.UserRepository;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -19,6 +21,8 @@ class RecipeTagger {
     private static final int MAX_INGREDIENTS = 40;
 
     private final DeepSeek ai;
+    private final UserRepository users;
+    private final RecipeTagRepository kitchenTags;
 
     private record Answer(List<String> tags) {}
 
@@ -35,7 +39,8 @@ class RecipeTagger {
         var question = name
                 + (ingredients.isEmpty() ? "" : "\nIngredients: " + ingredients)
                 + (recipe.prepTimeMin() == null ? "" : "\nMinutes: " + recipe.prepTimeMin());
-        var tags = known(ai.askSimple(userId, AiPrompts.recipeTags(), question, Answer.class).tags());
+        var ofKitchen = kitchenTags.findNamesIn(users.getLoggedIn(userId).getKitchenId());
+        var tags = known(ai.askSimple(userId, AiPrompts.recipeTags(ofKitchen), question, Answer.class).tags(), ofKitchen);
         if (tags.isEmpty()) {
             throw DeepSeek.failed("AiNoTags");
         }
@@ -43,7 +48,7 @@ class RecipeTagger {
     }
 
     /** The AI sometimes makes up a tag. */
-    static List<String> known(List<String> tags) {
-        return PromptText.each(tags).map(String::strip).filter(RecipeTags.CODES::containsKey).distinct().toList();
+    static List<String> known(List<String> tags, List<String> ofKitchen) {
+        return PromptText.each(tags).map(String::strip).filter(tag -> RecipeTags.MEALS.containsKey(tag) || ofKitchen.contains(tag)).distinct().toList();
     }
 }

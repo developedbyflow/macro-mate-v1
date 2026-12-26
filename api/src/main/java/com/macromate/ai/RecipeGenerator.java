@@ -9,6 +9,7 @@ import com.macromate.common.Messages;
 import com.macromate.data.Food;
 import com.macromate.data.FoodCategories;
 import com.macromate.data.FoodRepository;
+import com.macromate.data.RecipeTagRepository;
 import com.macromate.data.UserProfile;
 import com.macromate.data.UserProfileRepository;
 import com.macromate.data.UserRepository;
@@ -32,6 +33,7 @@ class RecipeGenerator {
     private final UserRepository users;
     private final UserProfileRepository profiles;
     private final FoodRepository foods;
+    private final RecipeTagRepository tags;
     private final Messages messages;
 
     private record Answer(
@@ -58,7 +60,8 @@ class RecipeGenerator {
         }
 
         var question = "Craving: " + request.prompt().strip() + "\nBudget: " + budget(request) + "\n\nFoods:\n" + list(usable, kitchenId, profile);
-        var answer = ai.ask(userId, AiPrompts.recipeGenerate(), question, null, Answer.class);
+        var ofKitchen = tags.findNamesIn(kitchenId);
+        var answer = ai.ask(userId, AiPrompts.recipeGenerate(ofKitchen), question, null, Answer.class);
 
         var gramsByFood = PromptText.each(answer.ingredients())
                 .filter(i -> i.food() != null && i.food() >= 0 && i.food() < usable.size() && i.grams() != null && i.grams() > 0)
@@ -73,7 +76,7 @@ class RecipeGenerator {
                 whole(answer.prepTimeMin(), 20, 1440),
                 DIFFICULTIES.contains(trimmed(answer.difficulty())) ? answer.difficulty().strip() : "easy",
                 whole(answer.servings(), 1, 20),
-                RecipeTagger.known(answer.tags()),
+                RecipeTagger.known(answer.tags(), ofKitchen),
                 gramsByFood.entrySet().stream().map(e -> new RecipeDraft.Ingredient(usable.get(e.getKey()).getId(), Math.rint(e.getValue()))).toList(),
                 PromptText.each(answer.missing())
                         .filter(m -> StringUtils.hasText(m.name()))

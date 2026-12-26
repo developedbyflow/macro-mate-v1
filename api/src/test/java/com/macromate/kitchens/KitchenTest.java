@@ -97,10 +97,12 @@ class KitchenTest extends ApiTest {
         var anaRecipe = addRecipe(ana, "Omletă");
         var danRecipe = addRecipe(dan, "Ciorbă");
         dan.push(upsert("pantryItems", PantryIds.of(uuid(dan.pull(0).get("kitchenId")), food), Map.of("foodId", food)));
+        dan.push(upsert("recipeTags", UUID.randomUUID(), Map.of("name", "de post")));
         var anasCursor = ana.pull(0).get("cursor").asLong();
 
         ok(accept(dan, invite(ana), true));
 
+        assertThat(all(ana.pull(0).get("recipeTags"), "name")).containsExactlyInAnyOrder("rapid", "la pachet", "desert", "de post");
         var changed = ana.pull(anasCursor);
         assertThat(all(changed.get("recipes"), "id")).containsExactly(danRecipe.toString());
         assertThat(all(changed.get("pantryItems"), "foodId")).containsExactly(food.toString());
@@ -187,6 +189,8 @@ class KitchenTest extends ApiTest {
         assertThat(uuid(mine.at("/pantryItems/0/id"))).isEqualTo(PantryIds.of(uuid(mine.get("kitchenId")), uuid(foodCopy.get("id"))));
         assertThat(mine.at("/dayPlans/0/mealPlanId")).isEqualTo(planCopy.get("id"));
         assertThat(mine.at("/journalEntries/0/variantId")).isEqualTo(variantCopy.get("id"));
+        assertThat(all(mine.get("recipeTags"), "name")).containsExactlyInAnyOrder("rapid", "la pachet", "desert");
+        assertThat(all(mine.get("recipeTags"), "id")).doesNotContainAnyElementsOf(all(anasView.get("recipeTags"), "id"));
         var profile = mine.at("/userProfiles/0");
         assertThat(profile.at("/likedFoodIds/0")).isEqualTo(foodCopy.get("id"));
         assertThat(uuid(profile.at("/likedFoodIds/1"))).isEqualTo(general);
@@ -195,7 +199,7 @@ class KitchenTest extends ApiTest {
         assertThat(profile.at("/excludedRecipeIds/0")).isEqualTo(recipeCopy.get("id"));
 
         var anasViewAfter = ana.pull(0);
-        for (var table : List.of("foods", "recipes", "recipeVariants", "mealPlans", "savedMeals", "shoppingLists", "pantryItems")) {
+        for (var table : List.of("foods", "recipes", "recipeVariants", "mealPlans", "savedMeals", "shoppingLists", "pantryItems", "recipeTags")) {
             assertThat(list(anasViewAfter.get(table))).as(table).containsExactlyInAnyOrderElementsOf(list(anasView.get(table)));
         }
     }

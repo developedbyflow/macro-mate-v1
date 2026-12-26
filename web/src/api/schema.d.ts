@@ -1169,6 +1169,23 @@ export interface components {
             /** Format: uuid */
             photoId: string;
         };
+        RecipeTagRow: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            createdBy: string;
+            /** Format: uuid */
+            kitchenId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            deletedAt: string | null;
+            /** Format: int64 */
+            version: number;
+        };
         RecipeVariantRow: {
             /** Format: uuid */
             id: string;
@@ -1250,6 +1267,7 @@ export interface components {
             foods: components["schemas"]["FoodRow"][];
             recipes: components["schemas"]["RecipeRow"][];
             recipeVariants: components["schemas"]["RecipeVariantRow"][];
+            recipeTags: components["schemas"]["RecipeTagRow"][];
             mealPlans: components["schemas"]["MealPlanRow"][];
             savedMeals: components["schemas"]["SavedMealRow"][];
             shoppingLists: components["schemas"]["ShoppingListRow"][];

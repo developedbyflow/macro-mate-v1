@@ -307,6 +307,23 @@ class SyncTest extends ApiTest {
     }
 
     @Test
+    void aKitchenStartsWithThreeTagsAndChangesThem() {
+        var ana = newUser("Ana");
+        assertThat(ana.pull(0).get("recipeTags").valueStream().map(tag -> tag.get("name").asString())).containsExactlyInAnyOrder("rapid", "la pachet", "desert");
+
+        UUID added = UUID.randomUUID(), nameless = UUID.randomUUID(), tooLong = UUID.randomUUID();
+        var rejected = ana.push(
+                upsert("recipeTags", added, Map.of("name", "de post")),
+                upsert("recipeTags", nameless, Map.of("name", " ")),
+                upsert("recipeTags", tooLong, Map.of("name", "a".repeat(41))));
+        assertThat(rejected).isEqualTo(Map.of(nameless, "name-required", tooLong, "invalid-tag"));
+
+        assertThat(ana.push(upsert("recipeTags", added, Map.of("name", "pentru post")))).isEmpty();
+        assertThat(find(ana.pull(0).get("recipeTags"), added).get("name").asString()).isEqualTo("pentru post");
+        assertThat(newUser("Dan").push(upsert("recipeTags", added, Map.of("name", "furată")))).containsEntry(added, "not-owner");
+    }
+
+    @Test
     void tooManyChangesAreRefused() {
         var changes = IntStream.rangeClosed(0, 2000).mapToObj(_ -> delete("recipes", UUID.randomUUID())).toList();
         var response = newUser("Ana").post("/api/sync", Map.of("changes", changes));

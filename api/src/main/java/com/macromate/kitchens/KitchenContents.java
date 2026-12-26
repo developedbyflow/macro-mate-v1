@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
@@ -39,6 +40,16 @@ class KitchenContents {
                     .setParameter("now", stamp.now())
                     .setParameter("from", from)
                     .executeUpdate();
+        }
+        // Every kitchen starts with the same tags, so only the others move.
+        var known = rows(RecipeTag.class, to).stream().map(tag -> tag.getName().toLowerCase()).collect(Collectors.toSet());
+        for (var tag : rows(RecipeTag.class, from)) {
+            if (known.add(tag.getName().toLowerCase())) {
+                tag.setKitchenId(to);
+            } else {
+                tag.setDeletedAt(stamp.now());
+            }
+            mark(tag, stamp);
         }
         // A pantry row's id comes from its kitchen and food, so it can't move: a new one there, the old one deleted.
         for (var item : rows(PantryItem.class, from)) {
@@ -78,6 +89,10 @@ class KitchenContents {
                         .map(i -> new StoredIngredient(foods.of(i.foodId()), i.grams()))
                         .toList());
             });
+        }
+
+        for (var tag : rows(RecipeTag.class, from)) {
+            copyRow(tag, UUID.randomUUID(), stamp, copy -> copy.setKitchenId(to));
         }
 
         var plans = new Ids();
@@ -131,7 +146,7 @@ class KitchenContents {
 
     /** The rows and the kitchen itself, for good. */
     void delete(UUID kitchenId) {
-        for (var type : List.of(PantryItem.class, ShoppingList.class, SavedMeal.class, MealPlan.class, RecipeVariant.class, Recipe.class, Food.class, KitchenInvite.class)) {
+        for (var type : List.of(PantryItem.class, ShoppingList.class, SavedMeal.class, MealPlan.class, RecipeTag.class, RecipeVariant.class, Recipe.class, Food.class, KitchenInvite.class)) {
             entities.createQuery("delete from %s e where e.kitchenId = :kitchenId".formatted(type.getSimpleName()))
                     .setParameter("kitchenId", kitchenId)
                     .executeUpdate();

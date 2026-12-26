@@ -1,9 +1,13 @@
 package com.macromate.auth;
 
 import com.macromate.common.ApiException;
+import com.macromate.common.Messages;
 import com.macromate.data.Kitchen;
+import com.macromate.data.RecipeTag;
+import com.macromate.data.RecipeTags;
 import com.macromate.data.User;
 import com.macromate.data.UserRepository;
+import com.macromate.sync.SyncWriter;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.util.UUID;
@@ -22,6 +26,8 @@ public class AccountService {
     private final UserRepository users;
     private final PasswordEncoder passwords;
     private final EntityManager entities;
+    private final SyncWriter writer;
+    private final Messages messages;
 
     /** A confirmed account, alone in a kitchen of its own. */
     @Transactional
@@ -33,7 +39,26 @@ public class AccountService {
 
         var user = createIn(kitchen.getId(), email, displayName, password);
         kitchen.setOwnerId(user.getId());
+        addStartingTags(user);
         return user;
+    }
+
+    /** In the language of the person, who can then change them. */
+    private void addStartingTags(User user) {
+        writer.write(stamp -> {
+            for (var code : RecipeTags.STARTING) {
+                var tag = new RecipeTag();
+                tag.setId(UUID.randomUUID());
+                tag.setName(messages.get("RecipeTag." + code));
+                tag.setKitchenId(user.getKitchenId());
+                tag.setCreatedBy(user.getId());
+                tag.setCreatedAt(stamp.now());
+                tag.setUpdatedAt(stamp.now());
+                tag.setVersion(stamp.version());
+                entities.persist(tag);
+            }
+            return null;
+        });
     }
 
     /** A confirmed account in a kitchen that exists already. */

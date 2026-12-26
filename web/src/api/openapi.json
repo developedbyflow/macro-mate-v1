@@ -2319,6 +2319,42 @@
         },
         "required" : [ "photoId", "step" ]
       },
+      "RecipeTagRow" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "createdBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kitchenId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "createdAt", "createdBy", "deletedAt", "id", "kitchenId", "name", "updatedAt", "version" ]
+      },
       "RecipeVariantRow" : {
         "properties" : {
           "id" : {
@@ -2522,6 +2558,12 @@
               "$ref" : "#/components/schemas/RecipeVariantRow"
             }
           },
+          "recipeTags" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RecipeTagRow"
+            }
+          },
           "mealPlans" : {
             "type" : "array",
             "items" : {
@@ -2571,7 +2613,7 @@
             }
           }
         },
-        "required" : [ "canEditKitchen", "cursor", "dayPlans", "foods", "journalEntries", "kitchenId", "mealPlans", "pantryItems", "recipeVariants", "recipes", "savedMeals", "shoppingLists", "userProfiles", "users", "weightEntries" ]
+        "required" : [ "canEditKitchen", "cursor", "dayPlans", "foods", "journalEntries", "kitchenId", "mealPlans", "pantryItems", "recipeTags", "recipeVariants", "recipes", "savedMeals", "shoppingLists", "userProfiles", "users", "weightEntries" ]
       },
       "SyncPullResponseMember" : {
         "properties" : {

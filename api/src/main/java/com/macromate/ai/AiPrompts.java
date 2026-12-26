@@ -2,8 +2,10 @@ package com.macromate.ai;
 
 import com.macromate.data.FoodCategories;
 import com.macromate.data.RecipeTags;
+import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.context.i18n.LocaleContextHolder;
 
 /** What we ask the AI to do. In English, which it follows best; the answer comes in the language of the request. */
@@ -76,7 +78,7 @@ final class AiPrompts {
             Choose the tags of this recipe for a meal-planning app used in Romania. You receive its name and sometimes its ingredients and how many minutes it takes. {tagRules} Answer in JSON only: {"tags": string[]}""";
 
     private static final String TAG_RULES = """
-            Use only codes from this list: {tags}. Give every meal the dish is usually eaten at, exactly one cuisine ("international" unless the dish clearly belongs to another one), and the others only when they surely fit.""";
+            Use only tags from this list, written exactly as here: {tags}. Give every meal the dish is usually eaten at, and the others only when they surely fit.""";
 
     private AiPrompts() {}
 
@@ -108,18 +110,17 @@ final class AiPrompts {
         return inTheirLanguage(MEAL_SCAN);
     }
 
-    static String recipeGenerate() {
-        return inTheirLanguage(withTags(RECIPE_GENERATE));
+    static String recipeGenerate(List<String> kitchenTags) {
+        return inTheirLanguage(withTags(RECIPE_GENERATE, kitchenTags));
     }
 
-    static String recipeTags() {
-        return withTags(RECIPE_TAGS);
+    static String recipeTags(List<String> kitchenTags) {
+        return withTags(RECIPE_TAGS, kitchenTags);
     }
 
-    private static String withTags(String prompt) {
-        var tags = RecipeTags.CODES.entrySet().stream()
-                .map(tag -> tag.getKey() + " (" + tag.getValue() + ")")
-                .collect(Collectors.joining(", "));
+    private static String withTags(String prompt, List<String> kitchenTags) {
+        var meals = RecipeTags.MEALS.entrySet().stream().map(meal -> "\"" + meal.getKey() + "\" (" + meal.getValue() + ")");
+        var tags = Stream.concat(meals, kitchenTags.stream().map(tag -> "\"" + tag + "\"")).collect(Collectors.joining(", "));
         return prompt.replace("{tagRules}", TAG_RULES).replace("{tags}", tags);
     }
 

@@ -38,7 +38,7 @@ Pe server, clasele sunt în `api/src/main/java/com/macromate/data/`: `Kitchen.ja
 | `users.archive_kitchen_id` | arhiva contului, dacă are una (explicată mai jos) |
 | `kitchen_invites` | `token`, bucătăria, cine a invitat, `expires_at` (după 7 zile), `used_at` |
 | `pantry_items` | cămara: un rând pentru fiecare aliment din cămara unei bucătării |
-| `kitchen_id` pe `recipes`, `recipe_variants`, `meal_plans`, `saved_meals`, `shopping_lists` | a cărei bucătării e rândul |
+| `kitchen_id` pe `recipes`, `recipe_variants`, `recipe_tags`, `meal_plans`, `saved_meals`, `shopping_lists` | a cărei bucătării e rândul |
 | `foods.kitchen_id` | gol: alimentul e în baza generală; altfel, bucătăria alimentului |
 
 În Java, tabelele de bucătărie moștenesc o clasă comună:
@@ -165,7 +165,7 @@ Dacă are cont, dar nu e logată, pagina are un link spre login. Login-ul prime�
 
 | Alegerea | Ce se întâmplă cu ce avea ea |
 |---|---|
-| **Da, aduc tot** | alimentele, rețetele, variantele, planurile, mesele salvate și listele ei primesc `kitchen_id` = bucătăria ta. Cămara ei se adaugă la a ta; un aliment din ambele cămări rămâne o dată |
+| **Da, aduc tot** | alimentele, rețetele, variantele, planurile, mesele salvate și listele ei primesc `kitchen_id` = bucătăria ta. Cămara ei se adaugă la a ta; un aliment din ambele cămări rămâne o dată, la fel o etichetă pe care o aveați amândoi |
 | **Nu** | bucătăria ei veche devine **arhiva** ei (`archive_kitchen_id`), neatinsă, cu alimentele ei cu tot. Dacă avea deja o arhivă, lucrurile se adaugă în ea |
 
 Înainte de mutare, API-ul verifică două lucruri:

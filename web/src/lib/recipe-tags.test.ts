@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import i18n from '@/i18n'
-import { dietOf, dietOfFoods, ownTags, suitsDiet, tagFrom, tagLabel, tagsOf } from './recipe-tags'
+import { dietOf, dietOfFoods, replaceTag, suitsDiet, tagFrom, tagLabel, tagsOf, tagsOfKitchen } from './recipe-tags'
 import { food, variant } from './test-data'
 
 const tofu = food({ name: 'Tofu', category: 'legumes', kcal: 120 })
@@ -63,15 +63,23 @@ describe('tags', () => {
     expect(tagFrom('  ', [])).toBeNull()
   })
 
-  it('keeps them in one order, your own last', () => {
-    expect(tagsOf({ tags: ['de post', 'quick', 'dinner', 'breakfast'] })).toEqual(['breakfast', 'dinner', 'quick', 'de post'])
+  it('keeps the meals first, in the order of the day', () => {
+    expect(tagsOf({ tags: ['rapid', 'de post', 'dinner', 'breakfast'] })).toEqual(['breakfast', 'dinner', 'de post', 'rapid'])
     expect(tagsOf({ tags: null })).toEqual([])
-    expect(ownTags([{ tags: ['quick', 'de post'] }, { tags: ['de post', 'aer fryer'] }])).toEqual(['aer fryer', 'de post'])
   })
 
-  it('translates only the ones the app offers', async () => {
+  it('lists those of the kitchen once, without the meals', () => {
+    expect(tagsOfKitchen([{ name: 'rapid' }, { name: 'rapid' }], [{ tags: ['dinner', 'Rapid', 'air fryer'] }, { tags: null }])).toEqual(['air fryer', 'rapid'])
+  })
+
+  it('renames or removes one', () => {
+    expect(replaceTag(['dinner', 'La pachet'], 'la pachet', 'pentru birou')).toEqual(['dinner', 'pentru birou'])
+    expect(replaceTag(['dinner', 'la pachet'], 'la pachet')).toEqual(['dinner'])
+  })
+
+  it('translates only the meals', async () => {
     await i18n.changeLanguage('en')
-    expect(tagLabel('to_go')).toBe('to go')
-    expect(tagLabel('de post')).toBe('de post')
+    expect(tagLabel('dinner')).toBe('dinner')
+    expect(tagLabel('la pachet')).toBe('la pachet')
   })
 })

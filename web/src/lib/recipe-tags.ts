@@ -1,57 +1,52 @@
-import type { Food, Recipe, RecipeVariant } from '@/api/types'
+import type { Food, Recipe, RecipeTag, RecipeVariant } from '@/api/types'
 import i18n from '@/i18n'
 import { en } from '@/i18n/en'
 import { ro } from '@/i18n/ro'
 import type { CategoryCode } from './categories'
 import { normalize } from './search'
 
-/** The tags the app offers. The server has the same codes in RecipeTags.java, for the AI. */
-export const tagGroups = {
-  meal: ['breakfast', 'lunch', 'dinner', 'snack'],
-  cuisine: ['mediterranean', 'romanian', 'italian', 'asian', 'mexican', 'international'],
-  other: ['quick', 'to_go', 'dessert'],
-} as const
-
-export type TagGroup = keyof typeof tagGroups
+/** The same for everyone, saved as codes. The server has them in RecipeTags.java, for the AI. */
+export const meals = ['breakfast', 'lunch', 'dinner', 'snack'] as const
 
 export const maxTags = 20
 export const maxTagLength = 40
 
-type TagCode = (typeof tagGroups)[TagGroup][number]
+type MealTag = (typeof meals)[number]
 
-const tagCodes: readonly TagCode[] = Object.values(tagGroups).flat()
-
-function isTagCode(tag: string): tag is TagCode {
-  return (tagCodes as readonly string[]).includes(tag)
+export function isMeal(tag: string): tag is MealTag {
+  return (meals as readonly string[]).includes(tag)
 }
 
 export function tagLabel(tag: string) {
-  return isTagCode(tag) ? i18n.t(`recipes.tags.names.${tag}`) : tag
+  return isMeal(tag) ? i18n.t(`recipes.tags.meals.${tag}`) : tag
 }
 
-export function groupOf(tag: string): TagGroup {
-  if ((tagGroups.meal as readonly string[]).includes(tag)) return 'meal'
-  if ((tagGroups.cuisine as readonly string[]).includes(tag)) return 'cuisine'
-  return 'other'
+export function isSameTag(a: string, b: string) {
+  return normalize(a) === normalize(b)
 }
 
-/** What to save for a typed tag: "Cina" is our dinner, and "fara lactoza" is the "Fără lactoză" you already have. */
-export function tagFrom(text: string, own: string[]) {
-  const typed = normalize(text)
-  if (!typed) return null
-  const code = tagCodes.find((c) => normalize(ro.recipes.tags.names[c]) === typed || normalize(en.recipes.tags.names[c]) === typed)
-  return code ?? own.find((tag) => normalize(tag) === typed) ?? text.trim().slice(0, maxTagLength).trim()
+/** What to save for a typed tag: "Cina" is our dinner, and "Rapid" is the "rapid" the kitchen already has. */
+export function tagFrom(text: string, ofKitchen: string[]) {
+  if (!normalize(text)) return null
+  const meal = meals.find((m) => isSameTag(ro.recipes.tags.meals[m], text) || isSameTag(en.recipes.tags.meals[m], text))
+  return meal ?? ofKitchen.find((tag) => isSameTag(tag, text)) ?? text.trim().slice(0, maxTagLength).trim()
 }
 
-/** A recipe saved on the phone before the tags has none. In the order the app shows them, your own last. */
+/** A recipe saved on the phone before the tags has none. The meals first, in the order of the day. */
 export function tagsOf(recipe: Pick<Recipe, 'tags'>) {
-  const rank = (tag: string) => (isTagCode(tag) ? tagCodes.indexOf(tag) : tagCodes.length)
+  const rank = (tag: string) => (isMeal(tag) ? meals.indexOf(tag) : meals.length)
   return [...(recipe.tags ?? [])].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
 }
 
-/** The tags people wrote themselves, each once. */
-export function ownTags(recipes: Pick<Recipe, 'tags'>[]) {
-  return [...new Set(recipes.flatMap((r) => r.tags ?? []))].filter((tag) => !isTagCode(tag)).sort((a, b) => a.localeCompare(b))
+/** The kitchen's own tags, each once: from its list, and from recipes whose tag isn't in the list. */
+export function tagsOfKitchen(list: Pick<RecipeTag, 'name'>[], recipes: Pick<Recipe, 'tags'>[]) {
+  const all = [...list.map((tag) => tag.name), ...recipes.flatMap((r) => r.tags ?? []).filter((tag) => !isMeal(tag))]
+  return [...new Map(all.reverse().map((tag) => [normalize(tag), tag])).values()].sort((a, b) => a.localeCompare(b))
+}
+
+/** {@code to} instead of {@code from}, or nothing instead of it when {@code to} is left out. */
+export function replaceTag(tags: string[], from: string, to?: string) {
+  return [...new Set(tags.flatMap((tag) => (!isSameTag(tag, from) ? [tag] : to ? [to] : [])))]
 }
 
 export const diets = ['vegetarian', 'vegan', 'carnivore'] as const

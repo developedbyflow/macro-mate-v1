@@ -112,6 +112,7 @@ classDiagram
 | `recipes` | bucătăria | rețeta principală: nume, preparare, timp, dificultate, lista de ingrediente fără cantități, etichetele, dieta, pozele pașilor și linkul de clip |
 | `recipe_variants` | bucătăria | o variantă: porții și ingrediente cu grame |
 | `meal_plans` | bucătăria | o zi: mesele și ce e în fiecare |
+| `recipe_tags` | bucătăria | etichetele pe care bucătăria le poate pune pe rețete; rețeta ține numele lor |
 | `saved_meals` | bucătăria | o masă făcută o dată: numele și ce e în ea |
 | `shopping_lists` | bucătăria | planurile cu zile, ce s-a bifat |
 | `pantry_items` | bucătăria | cămara: câte un rând pentru fiecare aliment din ea |

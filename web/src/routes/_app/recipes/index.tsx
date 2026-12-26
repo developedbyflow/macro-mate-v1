@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ChefHat, Clock, Globe, Leaf, Pencil, Plus, Sparkles, Star, Trash2, Utensils } from 'lucide-react'
+import { ChefHat, Clock, Leaf, Pencil, Plus, Sparkles, Star, Trash2, Utensils } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -11,7 +11,7 @@ import { PageHeader } from '@/components/app/page-header'
 import { Photo } from '@/components/app/photo'
 import { RowMenu } from '@/components/app/row-menu'
 import { SearchInput } from '@/components/app/search-input'
-import { dietOf, diets, groupOf, isDiet, suitsDiet, tagGroups, tagLabel, tagsOf, type Diet } from '@/lib/recipe-tags'
+import { dietOf, diets, isDiet, isMeal, meals, suitsDiet, tagLabel, tagsOf, type Diet } from '@/lib/recipe-tags'
 import { difficultyLabel } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { deleteRecipe } from '@/db/mutations'
@@ -23,9 +23,7 @@ import { toggleInProfile } from '@/lib/profile'
 import { search } from '@/lib/search'
 import { cn } from '@/lib/utils'
 
-type ListSearch = { q?: string; favorites?: 1; meal?: string; cuisine?: string; diet?: Diet; tags?: string[] }
-
-const oneOf = (codes: readonly string[], value: unknown) => codes.find((code) => code === value)
+type ListSearch = { q?: string; favorites?: 1; meal?: string; diet?: Diet; tags?: string[] }
 
 export const Route = createFileRoute('/_app/recipes/')({
   /** In the address, so the list is as it was when you come back from a recipe. */
@@ -33,8 +31,7 @@ export const Route = createFileRoute('/_app/recipes/')({
     // The router reads a search made only of digits as a number.
     q: typeof search.q === 'string' || typeof search.q === 'number' ? String(search.q) || undefined : undefined,
     favorites: search.favorites ? 1 : undefined,
-    meal: oneOf(tagGroups.meal, search.meal),
-    cuisine: oneOf(tagGroups.cuisine, search.cuisine),
+    meal: meals.find((meal) => meal === search.meal),
     diet: isDiet(search.diet) ? search.diet : undefined,
     tags: Array.isArray(search.tags) && search.tags.length > 0 ? search.tags.map(String) : undefined,
   }),
@@ -54,7 +51,7 @@ function RecipesPage() {
   const exclusions = useExclusions()
   const desktop = useDesktop()
   const navigate = Route.useNavigate()
-  const { q, favorites: onlyFavorites, meal, cuisine, diet, tags: chosenTags } = Route.useSearch()
+  const { q, favorites: onlyFavorites, meal, diet, tags: chosenTags } = Route.useSearch()
   // Typing doesn't wait for the address to change.
   const [query, setQuery] = useState(q ?? '')
   const [deleting, setDeleting] = useState<{ recipe: Recipe; open: boolean } | null>(null)
@@ -79,24 +76,23 @@ function RecipesPage() {
 
   /** Only what some recipe has, and what is chosen now, so it can always be taken off. */
   const options = useMemo(() => {
-    const used = new Set([...all.flatMap((r) => r.tags), ...(chosenTags ?? []), meal, cuisine])
+    const used = new Set([...all.flatMap((r) => r.tags), ...(chosenTags ?? []), meal])
     return {
-      meals: tagGroups.meal.filter((tag) => used.has(tag)),
-      cuisines: tagGroups.cuisine.filter((tag) => used.has(tag)),
+      meals: meals.filter((tag) => used.has(tag)),
       diets: diets.filter((d) => d === diet || all.some((r) => suitsDiet(r.diet, d))),
-      others: tagsOf({ tags: [...used].filter((tag) => tag != null && groupOf(tag) === 'other') as string[] }),
+      others: tagsOf({ tags: [...used].filter((tag) => tag != null && !isMeal(tag)) as string[] }),
     }
-  }, [all, chosenTags, meal, cuisine, diet])
+  }, [all, chosenTags, meal, diet])
 
   const rows = useMemo(() => {
-    const wanted = [meal, cuisine, ...(chosenTags ?? [])].filter((tag) => tag != null)
+    const wanted = [meal, ...(chosenTags ?? [])].filter((tag) => tag != null)
     const visible = all.filter((r) => (!onlyFavorites || favorites.has(r.recipe.id)) && wanted.every((tag) => r.tags.includes(tag)) && (!diet || suitsDiet(r.diet, diet)))
     return search(visible, query, (r) => r.recipe.name).map(({ recipe, own, tags, diet }) => {
       const perServing = own.map((v) => variantTotals(v, foods).perServing.kcal)
       const scores = own[0] ? variantGrades(own[0], foods) : null
       return { recipe, tags, diet, count: own.length, min: Math.min(...perServing), max: Math.max(...perServing), scores }
     })
-  }, [all, foods, favorites, onlyFavorites, meal, cuisine, diet, chosenTags, query])
+  }, [all, foods, favorites, onlyFavorites, meal, diet, chosenTags, query])
 
   function toggleTag(tag: string) {
     const next = chosenTags?.includes(tag) ? chosenTags.filter((x) => x !== tag) : [...(chosenTags ?? []), tag]
@@ -140,27 +136,17 @@ function RecipesPage() {
           </Button>
         )}
       </div>
-      {(options.meals.length > 0 || options.cuisines.length > 0 || options.diets.length > 0 || options.others.length > 0) && (
+      {(options.meals.length > 0 || options.diets.length > 0 || options.others.length > 0) && (
         <div className="mx-auto max-w-2xl pt-2 lg:mx-0 lg:max-w-none">
           <div className="scrollbar-none flex gap-1.5 overflow-x-auto px-4 lg:flex-wrap lg:px-8">
             {options.meals.length > 0 && (
               <FilterSelect
                 icon={Utensils}
-                label={t('recipes.tags.groups.meal')}
-                all={t('recipes.tags.all.meal')}
+                label={t('recipes.tags.meal')}
+                all={t('recipes.tags.anyMeal')}
                 options={options.meals.map((value) => ({ value, label: tagLabel(value) }))}
                 value={meal}
                 onChange={(meal) => change({ meal })}
-              />
-            )}
-            {options.cuisines.length > 0 && (
-              <FilterSelect
-                icon={Globe}
-                label={t('recipes.tags.groups.cuisine')}
-                all={t('recipes.tags.all.cuisine')}
-                options={options.cuisines.map((value) => ({ value, label: tagLabel(value) }))}
-                value={cuisine}
-                onChange={(cuisine) => change({ cuisine })}
               />
             )}
             {options.diets.length > 0 && (
