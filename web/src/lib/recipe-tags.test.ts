@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import i18n from '@/i18n'
-import { dietOf, dietOfFoods, replaceTag, suitsDiet, tagFrom, tagLabel, tagsOf, tagsOfKitchen } from './recipe-tags'
+import { dietOf, readDiet, replaceTag, suitsDiet, tagFrom, tagLabel, tagsOf, tagsOfKitchen } from './recipe-tags'
 import { food, variant } from './test-data'
 
 const tofu = food({ name: 'Tofu', category: 'legumes', kcal: 120 })
@@ -15,22 +15,22 @@ const pizza = food({ name: 'Pizza', category: 'ready_meals', kcal: 260 })
 
 describe('the diet read from the ingredients', () => {
   it('knows plants, eggs and meat', () => {
-    expect(dietOfFoods([tofu, spinach, oil])).toBe('vegan')
-    expect(dietOfFoods([egg, spinach, oil])).toBe('vegetarian')
-    expect(dietOfFoods([chicken, egg, butter])).toBe('carnivore')
-    expect(dietOfFoods([chicken, spinach])).toBeNull()
+    expect(readDiet([tofu, spinach, oil])).toBe('vegan')
+    expect(readDiet([egg, spinach, oil])).toBe('vegetarian')
+    expect(readDiet([chicken, egg, butter])).toBe('carnivore')
+    expect(readDiet([chicken, spinach])).toBe('mixed')
   })
 
   it('tells butter and lard apart from oils by their name', () => {
-    expect(dietOfFoods([spinach, butter])).toBe('vegetarian')
-    expect(dietOfFoods([spinach, lard])).toBeNull()
+    expect(readDiet([spinach, butter])).toBe('vegetarian')
+    expect(readDiet([spinach, lard])).toBe('mixed')
   })
 
   it('never says more than it can know', () => {
-    expect(dietOfFoods([spinach, honey])).toBe('vegetarian')
-    expect(dietOfFoods([spinach, pizza])).toBeNull()
-    expect(dietOfFoods([spinach, undefined])).toBeNull()
-    expect(dietOfFoods([])).toBeNull()
+    expect(readDiet([spinach, honey])).toBe('vegetarian')
+    expect(readDiet([spinach, pizza])).toBe('unknown')
+    expect(readDiet([spinach, undefined])).toBe('unknown')
+    expect(readDiet([])).toBe('empty')
   })
 
   it('looks at the variants too, unless someone chose the diet', () => {

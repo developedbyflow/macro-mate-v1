@@ -39,6 +39,12 @@ export const recipes = {
   diet: {
     label: 'Diet',
     auto: 'Automatic, from the ingredients',
+    autoIs: 'Automatic: {{diet}}',
+    autoNone: 'none',
+    why: {
+      mixed: 'It has both meat or fish and plants, so it is not vegetarian, vegan or carnivore.',
+      unknown: 'One of its ingredients can’t be judged, e.g. a ready meal. If you know the diet, choose it yourself.',
+    },
     none: 'None',
     all: 'Any diet',
     names: { vegetarian: 'vegetarian', vegan: 'vegan', carnivore: 'carnivore' },

@@ -92,12 +92,18 @@ function originOf(food: Food | undefined): Origin {
   return 'unknown'
 }
 
-/** What the ingredients say. Null when they fit no diet, or when one of them can't be judged. */
-export function dietOfFoods(foods: (Food | undefined)[]): Diet | null {
+/** What the ingredients say: a diet, or why there is none. */
+export function readDiet(foods: (Food | undefined)[]): Diet | 'empty' | 'unknown' | 'mixed' {
   const origins = new Set(foods.map(originOf))
-  if (origins.size === 0 || origins.has('unknown')) return null
-  if (origins.has('meat')) return origins.has('plant') || origins.has('sweet') ? null : 'carnivore'
+  if (origins.size === 0) return 'empty'
+  if (origins.has('unknown')) return 'unknown'
+  if (origins.has('meat')) return origins.has('plant') || origins.has('sweet') ? 'mixed' : 'carnivore'
   return origins.has('animal') || origins.has('sweet') ? 'vegetarian' : 'vegan'
+}
+
+function dietOfFoods(foods: (Food | undefined)[]): Diet | null {
+  const read = readDiet(foods)
+  return isDiet(read) ? read : null
 }
 
 /** What someone chose, or else what the ingredients of the recipe and of all its variants say. */

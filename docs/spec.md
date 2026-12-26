@@ -161,7 +161,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Etichete pe rețetă: masa (mic dejun, prânz, cină, gustare), aceeași pentru toți și tradusă, și „Altele”, lista bucătăriei, netradusă. O bucătărie nouă începe doar cu „desert”.
    - „Editează”, lângă „Altele”: adaugi, redenumești (se schimbă în toate rețetele) sau ștergi o etichetă (întreabă întâi și spune de pe câte rețete dispare). Un nume care există deja e refuzat.
    - „Sugerează” cere de la DeepSeek etichetele potrivite, doar din mese și din lista bucătăriei.
-   - Dieta (vegetariană, vegană, carnivoră) se află din ingrediente (§7). O poți alege și tu.
+   - Dieta (vegetariană, vegană, carnivoră) se află din ingrediente (§7). Câmpul arată ce a găsit, chiar în timp ce adaugi ingredientele („Automat: vegetariană”), iar la „Automat: niciuna” spune și de ce. O poți alege și tu.
    - Modul de preparare are un pas pe rând, numerotat singur: Enter începe pasul următor, iar ștergerea unui pas renumerotează restul. Se salvează fără numere. Un pas rămas gol arată ca un câmp de completat și nu se salvează.
    - Fiecare pas poate avea o poză. Rețeta poate avea un link de clip. Cele de pe YouTube, Google Drive, TikTok și Instagram se văd direct în rețetă; celelalte se deschid în pagina lor. Pe Drive, fișierul trebuie să fie „Oricine are linkul”.
    - Când gătești, atingi un pas și se taie. Bifele stau doar pe telefonul tău, până a doua zi. „Ia de la capăt” le scoate pe toate.

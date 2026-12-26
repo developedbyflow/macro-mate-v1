@@ -4,6 +4,7 @@ import { difficulties, type RecipeDraft } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useFoodsById } from '@/hooks/use-data'
 import { useVariantDraft, type VariantDraft } from '@/hooks/use-variant-draft'
 import { cn } from '@/lib/utils'
 import { IngredientsEditor } from './ingredients-editor'
@@ -14,7 +15,7 @@ import { PhotoInput } from './photo'
 import { RecipeTagsField } from './recipe-tags-field'
 import { StepsInput } from './steps-input'
 import { VariantKcal, VariantNameAndServings } from './variant-fields'
-import { diets } from '@/lib/recipe-tags'
+import { diets, isDiet, readDiet } from '@/lib/recipe-tags'
 import { stepRow, stepsOf, stepsToSave } from '@/lib/recipe-steps'
 import { isOnDrive, videoLink } from '@/lib/video'
 
@@ -34,12 +35,16 @@ export function RecipeForm({ initial, foodIds, submitLabel, onSubmit }: Props) {
     return written.length > 0 ? written.map(stepRow) : [stepRow()]
   })
   const variant = useVariantDraft({ name: '', servings: 1, ingredients: [] })
+  const foods = useFoodsById()
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
   function set<K extends keyof RecipeDraft>(key: K, value: RecipeDraft[K]) {
     setDraft((d) => ({ ...d, [key]: value }))
   }
+
+  const ingredientIds = foodIds ?? variant.draft.ingredients.map((x) => x.foodId)
+  const read = readDiet(ingredientIds.map((id) => foods.get(id)))
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -123,12 +128,12 @@ export function RecipeForm({ initial, foodIds, submitLabel, onSubmit }: Props) {
       </div>
 
       <div className="space-y-5">
-        <RecipeTagsField draft={draft} foodIds={foodIds ?? variant.draft.ingredients.map((x) => x.foodId)} onChange={(change) => setDraft((d) => ({ ...d, tags: change(d.tags ?? []) }))} />
+        <RecipeTagsField draft={draft} foodIds={ingredientIds} onChange={(change) => setDraft((d) => ({ ...d, tags: change(d.tags ?? []) }))} />
 
         <div className="space-y-1.5">
           <Label htmlFor="diet">{t('recipes.diet.label')}</Label>
           <NativeSelect id="diet" value={draft.diet ?? 'auto'} onChange={(e) => set('diet', e.target.value)}>
-            <option value="auto">{t('recipes.diet.auto')}</option>
+            <option value="auto">{read === 'empty' ? t('recipes.diet.auto') : t('recipes.diet.autoIs', { diet: t(isDiet(read) ? `recipes.diet.names.${read}` : 'recipes.diet.autoNone') })}</option>
             {diets.map((diet) => (
               <option key={diet} value={diet}>
                 {t(`recipes.diet.names.${diet}`)}
@@ -136,6 +141,7 @@ export function RecipeForm({ initial, foodIds, submitLabel, onSubmit }: Props) {
             ))}
             <option value="none">{t('recipes.diet.none')}</option>
           </NativeSelect>
+          {(draft.diet ?? 'auto') === 'auto' && (read === 'mixed' || read === 'unknown') && <p className="text-xs text-muted-foreground">{t(`recipes.diet.why.${read}`)}</p>}
         </div>
 
         <section className="space-y-2">

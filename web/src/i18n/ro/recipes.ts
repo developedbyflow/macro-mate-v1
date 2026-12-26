@@ -40,6 +40,12 @@ export const recipes = {
   diet: {
     label: 'Dieta',
     auto: 'Automat, din ingrediente',
+    autoIs: 'Automat: {{diet}}',
+    autoNone: 'niciuna',
+    why: {
+      mixed: 'Are și carne sau pește, și plante, deci nu e vegetariană, vegană sau carnivoră.',
+      unknown: 'Are un ingredient despre care nu se poate ști, de ex. o mâncare gata făcută. Dacă știi dieta, alege-o tu.',
+    },
     none: 'Niciuna',
     all: 'Orice dietă',
     names: { vegetarian: 'vegetariană', vegan: 'vegană', carnivore: 'carnivoră' },
