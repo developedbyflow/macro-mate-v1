@@ -5,7 +5,7 @@ import { FoodForm } from '@/components/app/food-form'
 import { draftFromFood, foodFromDraft, translateDraft, type FoodDraft } from '@/lib/food-draft'
 import { PageHeader } from '@/components/app/page-header'
 import { saveRow } from '@/db/mutations'
-import { useCanEditFood, useFood } from '@/hooks/use-data'
+import { useCanEditFood, useFood, useFoods } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
 import { foodName } from '@/lib/food-name'
 
@@ -19,6 +19,7 @@ function EditFoodPage() {
   const navigate = useNavigate()
   const ownerId = useOwnerId()
   const food = useFood(foodId)
+  const others = useFoods().filter((other) => other.id !== foodId)
   const canEdit = useCanEditFood(food)
 
   async function save(draft: FoodDraft) {
@@ -31,7 +32,7 @@ function EditFoodPage() {
   return (
     <>
       <PageHeader title={food ? t('foods.edit.title', { name: foodName(food) }) : t('foods.edit.action')} back />
-      <main className="mx-auto max-w-2xl px-4 pt-4 pb-8 lg:mx-0 lg:max-w-none lg:px-8">{food && (canEdit ? <FoodForm initial={draftFromFood(food)} submitLabel={t('common.save')} onSubmit={save} /> : <p className="py-8 text-center text-sm text-muted-foreground">{t(food.kitchenId == null ? 'foods.edit.notAllowed' : 'profile.kitchen.readerNote')}</p>)}</main>
+      <main className="mx-auto max-w-2xl px-4 pt-4 pb-8 lg:mx-0 lg:max-w-none lg:px-8">{food && (canEdit ? <FoodForm initial={draftFromFood(food)} submitLabel={t('common.save')} onSubmit={save} foods={others} /> : <p className="py-8 text-center text-sm text-muted-foreground">{t(food.kitchenId == null ? 'foods.edit.notAllowed' : 'profile.kitchen.readerNote')}</p>)}</main>
     </>
   )
 }

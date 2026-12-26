@@ -156,7 +156,7 @@ function NewFoodPage() {
             </span>
           </label>
         )}
-        {step.kind === 'form' && <FoodForm initial={step.draft} submitLabel={t('foods.new.saveFood')} onSubmit={save} existing={{ foods, onChoose: openExisting }} />}
+        {step.kind === 'form' && <FoodForm initial={step.draft} submitLabel={t('foods.new.saveFood')} onSubmit={save} foods={foods} onExisting={openExisting} />}
       </main>
 
       {step.kind === 'scanning' && <Scanner onDetected={(code) => void onDetected(code)} onClose={() => setStep({ kind: 'choose' })} />}

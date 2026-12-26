@@ -59,7 +59,7 @@ function AddToBasePage() {
         {food.data ? (
           <>
             <p className="mb-4 text-sm text-muted-foreground">{t('admin.demand.check')}</p>
-            <FoodForm initial={draftFromFood(food.data)} submitLabel={t('admin.demand.promote')} onSubmit={save} existing={{ foods: baseFoods(foods), onChoose: openExisting }} />
+            <FoodForm initial={draftFromFood(food.data)} submitLabel={t('admin.demand.promote')} onSubmit={save} foods={baseFoods(foods)} onExisting={openExisting} />
           </>
         ) : (
           <p className="py-8 text-center text-sm text-muted-foreground">
