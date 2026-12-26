@@ -120,8 +120,8 @@ function FoodsPage() {
           <ul>
             {visible.map((food) => (
               <li key={food.id}>
-                <Link to="/foods/$foodId" params={{ foodId: food.id }} className={cn('flex items-center gap-3 rounded-xl px-2 py-2.5 active:bg-muted', scope === 'all' && food.kitchenId != null && 'bg-primary/10')}>
-                  <Photo id={food.photoId} className="size-11 shrink-0 rounded-lg" fallback={<span className="text-sm font-semibold">{foodName(food).slice(0, 1)}</span>} />
+                <Link to="/foods/$foodId" params={{ foodId: food.id }} draggable={false} className={cn('flex items-center gap-3 rounded-xl px-2 py-2.5 active:bg-muted', scope === 'all' && food.kitchenId != null && 'bg-primary/10')}>
+                  <Photo id={food.photoId} zoomable className="size-11 shrink-0 rounded-lg" fallback={<span className="text-sm font-semibold">{foodName(food).slice(0, 1)}</span>} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 text-sm font-medium">
                       {pantry.has(food.id) && <Refrigerator className="size-3.5 shrink-0 text-primary" />}

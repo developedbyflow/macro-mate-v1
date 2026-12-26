@@ -150,7 +150,7 @@ export function FoodTable({ foods, pantry, markKitchen }: { foods: Food[]; pantr
                     onClick={(e) => e.stopPropagation()}
                     className="flex min-w-0 items-center gap-3 outline-none focus-visible:underline"
                   >
-                    <Photo id={food.photoId} className="size-9 shrink-0 rounded-lg" fallback={<span className="text-xs font-semibold">{foodName(food).slice(0, 1)}</span>} />
+                    <Photo id={food.photoId} zoomable className="size-9 shrink-0 rounded-lg" fallback={<span className="text-xs font-semibold">{foodName(food).slice(0, 1)}</span>} />
                     <span className="min-w-0">
                       <span className="flex items-center gap-1.5 font-medium">
                         <span className="truncate">{foodLabel(food)}</span>

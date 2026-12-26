@@ -27,6 +27,16 @@ Browserele au o funcție pentru coduri de bare, `BarcodeDetector`, dar Safari de
 
 Codul e în `web/src/components/app/scanner.tsx`. La fiecare 120 ms, scannerul ia o imagine din video și caută un cod în ea. Când găsește unul, telefonul vibrează scurt și oprește camera.
 
+## Codul de bare în formular
+
+Câmpul **„Cod de bare”** e sub marcă, și când adaugi, și când editezi un aliment. Îl scrii de mână sau apeși butonul de lângă el și îl scanezi. E opțional, dar cu el scanarea găsește produsul data viitoare.
+
+- **Cifră greșită**: ultima cifră a codului se calculează din celelalte. Dacă nu se potrivește, sau dacă lipsesc cifre, formularul îți spune și nu salvează codul. De exemplu, 5941884005192 e bun, iar 5941884005193 nu.
+- **Cod folosit deja**: dacă alt aliment are același cod, apare „Codul e deja la „Mix fructe tropicale”.”. E doar un avertisment, poți salva.
+- Un cod mai vechi, deja salvat, nu te oprește când schimbi altceva la aliment.
+
+Regulile sunt în `web/src/lib/barcode.ts`.
+
 ## Open Food Facts
 
 Open Food Facts e o bază publică și gratuită de produse, completată de oameni din toată lumea. Telefonul nu o întreabă direct, ci prin API:
@@ -90,6 +100,7 @@ Pe server e `foods.portions`, iar în aplicație regulile sunt în `web/src/lib/
 
 Poza e opțională. Pe pagina alimentului și în formular, lângă nume, apare într-un pătrat mic, la fel de mare la orice poză (cel mult 160 px). Poza se vede întreagă, pe fundal alb, oricât de lată sau de înaltă e.
 
+- **Mărirea**: cu mouse-ul pe poză, apare mare lângă ea. Pe telefon ții degetul pe poză o secundă, iar când îl ridici se închide. O atingere scurtă deschide alimentul, ca înainte. Merge în lista de alimente, pe pagina alimentului și în formular. Codul e în `web/src/hooks/use-photo-zoom.ts`.
 - **Micșorarea**: înainte de trimitere, telefonul aduce poza la cel mult 1280 px pe latura mare și o face JPEG cu calitate 80%. O poză de 4 MB ajunge la câteva sute de KB. Fundalul transparent devine alb. Codul e în `web/src/lib/photos.ts`.
 - **Stocarea**: fișierul stă pe server, în `/data/photos`, iar în baza de date rămâne doar id-ul lui (`foods.photo_id`). O vede doar cine e logat.
 - **Offline**: poza stă și în telefon. Dacă n-ai internet când o adaugi, pleacă la server când revine.

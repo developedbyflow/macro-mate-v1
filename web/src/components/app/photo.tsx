@@ -2,8 +2,10 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Camera, ImageOff, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 import { db } from '@/db/database'
+import { usePhotoZoom, type PhotoZoom } from '@/hooks/use-photo-zoom'
 import { storePhoto } from '@/lib/photos'
 import { cn } from '@/lib/utils'
 
@@ -21,9 +23,18 @@ function usePhotoUrl(id: string | null | undefined) {
   return objectUrl ?? `/api/photos/${id}`
 }
 
-export function Photo({ id, className, fallback }: { id: string | null | undefined; className?: string; fallback?: ReactNode }) {
+type PhotoProps = {
+  id: string | null | undefined
+  className?: string
+  fallback?: ReactNode
+  /** Larger while the mouse is over it or a finger is held on it. */
+  zoomable?: boolean
+}
+
+export function Photo({ id, className, fallback, zoomable }: PhotoProps) {
   const url = usePhotoUrl(id)
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const { zoom, handlers } = usePhotoZoom()
 
   if (!url || failedUrl === url) {
     return (
@@ -32,7 +43,41 @@ export function Photo({ id, className, fallback }: { id: string | null | undefin
       </div>
     )
   }
-  return <img src={url} alt="" className={cn('object-cover', className)} onError={() => setFailedUrl(url)} loading="lazy" />
+  return (
+    <>
+      <img
+        src={url}
+        alt=""
+        className={cn('object-cover', zoomable && 'select-none [-webkit-touch-callout:none]', className)}
+        onError={() => setFailedUrl(url)}
+        loading="lazy"
+        draggable={!zoomable}
+        {...(zoomable && handlers)}
+      />
+      {zoom && createPortal(<LargePhoto url={url} zoom={zoom} />, document.body)}
+    </>
+  )
+}
+
+const gap = 12
+
+/** Next to the photo, on the side with room. */
+function placeBeside(photo: DOMRect) {
+  const size = Math.min(320, window.innerWidth - 2 * gap, window.innerHeight - 2 * gap)
+  const right = photo.right + gap
+  const left = right + size + gap <= window.innerWidth ? right : Math.max(gap, photo.left - gap - size)
+  const top = Math.min(Math.max(gap, photo.top + photo.height / 2 - size / 2), window.innerHeight - gap - size)
+  return { left, top, width: size, height: size }
+}
+
+function LargePhoto({ url, zoom }: { url: string; zoom: PhotoZoom }) {
+  const image = 'animate-in rounded-2xl bg-white object-contain shadow-2xl duration-150 fade-in-0 zoom-in-90 motion-reduce:animate-none'
+  if (zoom.anchor) return <img src={url} alt="" className={cn('pointer-events-none fixed z-[70] border', image)} style={placeBeside(zoom.anchor)} />
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-6">
+      <img src={url} alt="" className={cn('aspect-square w-full max-w-md', image)} />
+    </div>
+  )
 }
 
 export function PhotoInput({ value, onChange, label }: { value: string | null; onChange: (id: string | null) => void; label?: string }) {
@@ -56,7 +101,7 @@ export function PhotoInput({ value, onChange, label }: { value: string | null; o
     <div className="size-28 shrink-0 lg:size-36">
       {value ? (
         <div className="relative size-full overflow-hidden rounded-xl">
-          <Photo id={value} className="size-full bg-white object-contain" />
+          <Photo id={value} zoomable className="size-full bg-white object-contain" />
           <button
             type="button"
             className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-black/60 text-white"
