@@ -213,7 +213,7 @@ export function FoodTable({ foods, pantry, markKitchen, onDelete }: Props) {
                         </Link>
                         <button
                           type="button"
-                          aria-label={t('foods.list.deleteNamed', { name: foodName(food) })}
+                          aria-label={t('common.deleteNamed', { name: foodName(food) })}
                           title={t('common.delete')}
                           onClick={() => onDelete(food)}
                           className={cn(rowButton, 'hover:bg-destructive/10 hover:text-destructive')}

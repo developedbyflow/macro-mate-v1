@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { BadgeCheck, Ban, Flag, Heart, Pencil, Refrigerator, Trash2, Users, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, Ban, Flag, Heart, Pencil, Refrigerator, Trash2, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -10,6 +10,7 @@ import { NumberStepper } from '@/components/app/number-stepper'
 import { NutrientTable } from '@/components/app/nutrients'
 import { PageHeader } from '@/components/app/page-header'
 import { Photo } from '@/components/app/photo'
+import { ToggleTile } from '@/components/app/toggle-tile'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
@@ -118,7 +119,7 @@ function FoodPage() {
           {food.description && <p className="rounded-2xl border bg-card p-4 text-sm whitespace-pre-line">{food.description}</p>}
 
           <div className="grid auto-cols-fr grid-flow-col gap-2">
-            {(canEditKitchen || inPantry) && <Toggle
+            {(canEditKitchen || inPantry) && <ToggleTile
               active={inPantry}
               disabled={!canEditKitchen}
               onClick={() => void togglePantry(food.id, inPantry, ownerId)}
@@ -126,8 +127,8 @@ function FoodPage() {
               label={inPantry ? t('foods.pantry.inPantry') : t('foods.pantry.add')}
               activeClass="text-primary border-primary/50 bg-primary/10"
             />}
-            <Toggle active={liked} onClick={() => void toggleInProfile(profile, 'likedFoodIds', food.id)} icon={Heart} label={t('foods.detail.like')} activeClass="text-fat [&_svg]:fill-fat" />
-            <Toggle
+            <ToggleTile active={liked} onClick={() => void toggleInProfile(profile, 'likedFoodIds', food.id)} icon={Heart} label={t('foods.detail.like')} activeClass="text-fat [&_svg]:fill-fat" />
+            <ToggleTile
               active={excluded}
               onClick={() => {
                 void toggleInProfile(profile, 'excludedFoodIds', food.id)
@@ -240,35 +241,6 @@ function ReportDialog({ foodId, name, open, onOpenChange }: { foodId: string; na
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
-}
-
-function Toggle({
-  active,
-  disabled,
-  onClick,
-  icon: Icon,
-  label,
-  activeClass,
-}: {
-  active: boolean
-  disabled?: boolean
-  onClick: () => void
-  icon: LucideIcon
-  label: string
-  activeClass: string
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn('flex flex-col items-center gap-1 rounded-xl border bg-card py-3 text-xs font-medium text-muted-foreground transition-colors active:bg-muted', active && activeClass)}
-    >
-      <Icon className="size-5" />
-      {label}
-    </button>
   )
 }
 

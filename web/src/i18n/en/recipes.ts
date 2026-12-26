@@ -34,6 +34,7 @@ export const recipes = {
   },
   edit: {
     title: 'Edit recipe',
+    saved: 'Saved.',
   },
   generate: {
     title: 'Generate recipe',
@@ -66,6 +67,7 @@ export const recipes = {
     deleted: 'This recipe was deleted.',
     addFavorite: 'Add to favorites',
     removeFavorite: 'Remove from favorites',
+    favorite: 'In favorites',
     edit: 'Edit',
     by: 'by {{name}}',
     variants: 'Variants',

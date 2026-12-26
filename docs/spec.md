@@ -155,8 +155,8 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Fișa alimentului arată valorile (la 100 g, pe o bucată sau la orice gramaj), notele, motivul notelor și de unde e: „✓ Verificat” (din baza generală, unde adaugă doar adminul; cât timp are valori estimate de AI scrie „Din baza generală, cu valori estimate”) sau „Din bucătăria ta · adăugat de …”, plus „înregistrat în România”, dacă are țară. Un aliment din baza generală nu se poate edita decât de admin; ceilalți au „Raportează o greșeală”.
    - Un aliment nou se adaugă scanând codul, cu o poză la etichetă sau manual (§6).
 3. **Rețete**
-   - Listă cu poză, timp, dificultate și note.
-   - Pagina rețetei: main (ingrediente și preparare), sub ea variantele.
+   - Listă cu poză, timp, dificultate și note. Pe card sunt steluța de favorite (pentru toți), editarea și ștergerea (pentru editori); pe telefon, ultimele două sunt sub ⋯. Căutarea și „Doar favorite” stau în adresă, deci se păstrează la întoarcere.
+   - Pagina rețetei: main (ingrediente și preparare), sub ea variantele. Butoanele „Adaugă la favorite” și „Exclude pentru mine” sunt sub poză.
    - Pagina variantei: gramaje, valori pe o porție și note. La fiecare ingredient e butonul „schimbă”, cu 2 alternative.
    - Varianta nouă: scrii caloriile pe porție și gramele se calculează singure, cu aceleași proporții.
    - Butonul **„Generează rețetă”** (§8).

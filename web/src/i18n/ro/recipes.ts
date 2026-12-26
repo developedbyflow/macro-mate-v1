@@ -34,6 +34,7 @@ export const recipes = {
   },
   edit: {
     title: 'Editează rețeta',
+    saved: 'Salvat.',
   },
   generate: {
     title: 'Generează rețetă',
@@ -66,6 +67,7 @@ export const recipes = {
     deleted: 'Rețeta a fost ștearsă.',
     addFavorite: 'Adaugă la favorite',
     removeFavorite: 'Scoate de la favorite',
+    favorite: 'La favorite',
     edit: 'Editează',
     by: 'de {{name}}',
     variants: 'Variante',

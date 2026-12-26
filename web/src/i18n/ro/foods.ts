@@ -22,9 +22,6 @@ export const foods = {
     noResults: 'Nimic pentru filtrele alese.',
     country: 'Țara',
     countryAll: 'Țara: toate',
-    options: 'Opțiuni pentru {{name}}',
-    deleteNamed: 'Șterge {{name}}',
-    deleted: '{{name}}: șters.',
   },
   table: {
     pantry: 'Cămară',

@@ -1,5 +1,6 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import { PageHeader } from '@/components/app/page-header'
 import { ReadOnlyPage } from '@/components/app/read-only-page'
 import { RecipeForm } from '@/components/app/recipe-form'
@@ -16,13 +17,17 @@ function EditRecipePage() {
   const { t } = useTranslation()
   const { recipeId } = Route.useParams()
   const navigate = useNavigate()
+  const { history } = useRouter()
   const ownerId = useOwnerId()
   const recipe = useRecipe(recipeId)
   const canEdit = useCanEditKitchen()
 
   async function save(draft: RecipeDraft) {
     await saveRow('recipes', { id: recipeId, ...draft }, ownerId)
-    await navigate({ to: '/recipes/$recipeId', params: { recipeId }, replace: true })
+    toast.success(t('recipes.edit.saved'))
+    // Back to where it was opened from: the recipe's page or the list.
+    if (history.canGoBack()) history.back()
+    else await navigate({ to: '/recipes/$recipeId', params: { recipeId }, replace: true })
   }
 
   if (!canEdit) return <ReadOnlyPage title={t('recipes.edit.title')} />

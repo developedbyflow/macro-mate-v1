@@ -58,3 +58,10 @@ export async function deleteRow(table: TableName, id: string) {
 export async function deleteRows(changes: { table: TableName; id: string }[]) {
   for (const change of changes) await deleteRow(change.table, change.id)
 }
+
+/** Its variants go with it. */
+export async function deleteRecipe(id: string) {
+  const variants = await db.recipeVariants.where('recipeId').equals(id).toArray()
+  for (const variant of variants.filter((v) => v.deletedAt == null)) await deleteRow('recipeVariants', variant.id)
+  await deleteRow('recipes', id)
+}

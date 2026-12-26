@@ -146,6 +146,8 @@ Butoanele apar doar la alimentele pe care ai voie să le modifici: un utilizator
 
 După salvare revii de unde ai plecat. Lista își păstrează căutarea și filtrele, pentru că stau în adresă: `/foods?scope=all&category=sweets`.
 
+**La rețete e la fel**: pe fiecare card, peste poză, sunt steluța de favorite, creionul și coșul (pe telefon, steluța și trei puncte). Steluța o au toți, pentru că favoritele sunt ale fiecăruia. Editarea și ștergerea le au doar editorii bucătăriei. Ștergerea ia și variantele rețetei (`deleteRecipe`, din `web/src/db/mutations.ts`).
+
 ## DeepSeek
 
 **DeepSeek** e serviciul de AI. Aplicația folosește modelul `deepseek-flash`, adică DeepSeek-V4.1-Flash: primește text și imagini. Modelul e setat în `application.yml`, fișierul de setări al API-ului, la `deepseek.model`. Codul care îl cheamă e `ai/DeepSeek.java`. Căile către fișierele Java din capitolul ăsta pornesc din `api/src/main/java/com/macromate/`.

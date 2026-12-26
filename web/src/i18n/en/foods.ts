@@ -22,9 +22,6 @@ export const foods = {
     noResults: 'Nothing matches these filters.',
     country: 'Country',
     countryAll: 'Country: all',
-    options: 'Options for {{name}}',
-    deleteNamed: 'Delete {{name}}',
-    deleted: '{{name}}: deleted.',
   },
   table: {
     pantry: 'Pantry',

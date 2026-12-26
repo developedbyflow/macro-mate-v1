@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ChevronDown, Droplet, Dumbbell, House, MapPin, MoreHorizontal, Pencil, Plus, Refrigerator, Salad, Trash2, type LucideIcon } from 'lucide-react'
+import { ChevronDown, Droplet, Dumbbell, House, MapPin, Plus, Refrigerator, Salad, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -10,9 +10,9 @@ import { FoodTable } from '@/components/app/food-table'
 import { KitchenLabel } from '@/components/app/kitchen-label'
 import { PageHeader } from '@/components/app/page-header'
 import { Photo } from '@/components/app/photo'
+import { RowMenu } from '@/components/app/row-menu'
 import { SearchInput } from '@/components/app/search-input'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { deleteRow } from '@/db/mutations'
 import { useCanAddFood, useCanEditFoods, useExclusions, useFoods, usePantryFoodIds } from '@/hooks/use-data'
 import { useDesktop } from '@/hooks/use-desktop'
@@ -173,7 +173,7 @@ function FoodsPage() {
                     <GradeBadges grades={foodGrades(food)} />
                   </div>
                 </Link>
-                {hasActions && <div className="w-8 shrink-0">{canEditFood(food) && <FoodMenu food={food} onDelete={askDelete} />}</div>}
+                {hasActions && <div className="w-8 shrink-0">{canEditFood(food) && <RowMenu name={foodName(food)} editLink={<Link to="/foods/$foodId/edit" params={{ foodId: food.id }} />} onDelete={() => askDelete(food)} className="h-11 w-8" />}</div>}
               </li>
             ))}
           </ul>
@@ -192,31 +192,11 @@ function FoodsPage() {
           description={t('foods.detail.deleteDescription')}
           onConfirm={async () => {
             await deleteRow('foods', deleting.food.id)
-            toast.success(t('foods.list.deleted', { name: foodName(deleting.food) }))
+            toast.success(t('common.deleted', { name: foodName(deleting.food) }))
           }}
         />
       )}
     </>
-  )
-}
-
-/** On a phone there is no room for two buttons on each row. */
-function FoodMenu({ food, onDelete }: { food: Food; onDelete: (food: Food) => void }) {
-  const { t } = useTranslation()
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="h-11 w-8 text-muted-foreground" aria-label={t('foods.list.options', { name: foodName(food) })} />}>
-        <MoreHorizontal className="size-4" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem className="py-2.5 pr-4" render={<Link to="/foods/$foodId/edit" params={{ foodId: food.id }} />}>
-          <Pencil className="size-4" /> {t('foods.edit.action')}
-        </DropdownMenuItem>
-        <DropdownMenuItem className="py-2.5 pr-4" variant="destructive" onClick={() => onDelete(food)}>
-          <Trash2 className="size-4" /> {t('common.delete')}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
   )
 }
 
