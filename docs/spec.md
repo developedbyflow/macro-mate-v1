@@ -23,7 +23,7 @@ flowchart LR
 
 - **Aliment**: valori la 100 g și trei note A–C: glicemic (de la DeepSeek), proteină și volum (calculate din valori).
 - **Rețetă**: numele, poza, etichetele și modul de preparare. Ingredientele cu grame sunt în variantele ei.
-- **Variantă**: aceeași rețetă cu gramaje (ex. „600 kcal”, „700 kcal”). Valorile se arată pe o porție.
+- **Variantă**: aceeași rețetă, cu gramele și ingredientele ei (ex. „600 kcal”, „High protein”, „Low carb”). Valorile se arată pe o porție.
 - **Masă**: variante de rețete și alimente simple. Ex.: „Breakfast” = omletă, 1 porție + 1 banană.
 - **Meal plan**: o zi cu 1–5 mese, fiecare cu eticheta ei.
 - **Masă salvată**: o masă făcută o dată, pusă apoi în orice plan sau în jurnal. Se copiază acolo, deci o schimbare nu atinge planurile vechi.
