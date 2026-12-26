@@ -62,7 +62,8 @@ export const recipes = {
     minutes: 'minutes',
     difficulty: 'Difficulty',
     ingredientsInVariant: 'You change the ingredients and their grams with “Edit variant”, on the recipe page.',
-    servingsHint: 'Servings it makes',
+    firstVariant: 'Ingredients for the first variant',
+    firstVariantHint: 'A variant is the recipe with its grams, e.g. “500 kcal”. You add the others after you save.',
     addToRecipe: 'Add to recipe',
     step: 'Step {{number}}',
     stepPlaceholder: 'e.g. Beat the eggs',
@@ -144,6 +145,8 @@ export const recipes = {
   variant: {
     title: 'Variant',
     newTitle: 'New variant',
+    name: 'Name of the variant',
+    namePlaceholder: 'e.g. 500 kcal',
     servings: 'Servings',
     perServing: 'Per serving',
     kcalPerServing: 'Calories per serving',

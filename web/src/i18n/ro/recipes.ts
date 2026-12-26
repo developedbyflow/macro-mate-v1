@@ -63,7 +63,8 @@ export const recipes = {
     minutes: 'minute',
     difficulty: 'Dificultate',
     ingredientsInVariant: 'Ingredientele și gramele le schimbi din „Editează varianta”, pe pagina rețetei.',
-    servingsHint: 'Câte porții ies',
+    firstVariant: 'Ingrediente pentru prima variantă',
+    firstVariantHint: 'O variantă e rețeta cu gramele ei, de ex. „500 kcal”. Pe celelalte le adaugi după ce salvezi.',
     addToRecipe: 'Pune în rețetă',
     step: 'Pasul {{number}}',
     stepPlaceholder: 'ex. Bate ouăle',
@@ -145,6 +146,8 @@ export const recipes = {
   variant: {
     title: 'Variantă',
     newTitle: 'Variantă nouă',
+    name: 'Numele variantei',
+    namePlaceholder: 'ex. 500 kcal',
     servings: 'Porții',
     perServing: 'Pe o porție',
     wholeRecipe: 'Toată rețeta: {{kcal}} kcal · {{grams}} g',
