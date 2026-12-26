@@ -20,7 +20,7 @@ export function RecipeVideo({ link }: { link: string }) {
     )
   }
   return (
-    <section className="space-y-2">
+    <section className="space-y-3 rounded-2xl border bg-card p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-semibold">{t('recipes.detail.video')}</h2>
         <a href={link} target="_blank" rel="noreferrer" className="-my-1 flex items-center gap-1 rounded-md py-1 text-xs font-medium text-primary">
@@ -38,7 +38,7 @@ export function RecipeVideo({ link }: { link: string }) {
           allowFullScreen
           // YouTube plays only when it knows which site shows it.
           referrerPolicy="strict-origin-when-cross-origin"
-          className={cn('w-full rounded-2xl border-0 bg-black', player.tall ? 'mx-auto aspect-[9/16] max-w-80' : 'aspect-video')}
+          className={cn('w-full rounded-xl border-0 bg-black', player.tall ? 'mx-auto aspect-[9/16] max-w-80' : 'aspect-video')}
         />
       ) : (
         <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">{t('recipes.detail.videoOffline')}</p>

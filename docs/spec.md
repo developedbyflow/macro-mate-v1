@@ -162,7 +162,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Modul de preparare are un pas pe rând, numerotat singur: Enter începe pasul următor, iar ștergerea unui pas renumerotează restul. Se salvează fără numere.
    - Fiecare pas poate avea o poză. Rețeta poate avea un link de clip. Cele de pe YouTube, Google Drive, TikTok și Instagram se văd direct în rețetă; celelalte se deschid în pagina lor. Pe Drive, fișierul trebuie să fie „Oricine are linkul”.
    - Când gătești, atingi un pas și se taie. Bifele stau doar pe telefonul tău, până a doua zi. „Ia de la capăt” le scoate pe toate.
-   - Pagina rețetei: main (ingrediente și preparare), sub ea variantele. Poza e mică, lângă timp și etichete, și se mărește când ții mouse-ul sau degetul pe ea. Butoanele „Adaugă la favorite” și „Exclude pentru mine” sunt sub ea.
+   - Pagina rețetei: sus poza mică, lângă ea timpul, etichetele și butoanele „Adaugă la favorite” și „Exclude pentru mine” (pe telefon, butoanele sunt sub poză). Dedesubt, ingredientele și variantele, iar în dreapta clipul și prepararea. Pe telefon, toate vin una sub alta. Poza nu se mărește.
    - Pagina variantei: gramaje, valori pe o porție și note. La fiecare ingredient e butonul „schimbă”, cu 2 alternative.
    - Varianta nouă: scrii caloriile pe porție și gramele se calculează singure, cu aceleași proporții.
    - Butonul **„Generează rețetă”** (§8).

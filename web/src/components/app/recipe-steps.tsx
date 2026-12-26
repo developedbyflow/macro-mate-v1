@@ -15,7 +15,7 @@ export function RecipeSteps({ recipe }: { recipe: Recipe }) {
   const started = steps.some((step, index) => done.includes(stepId(index, step.text)))
 
   return (
-    <section className="space-y-2">
+    <section className="space-y-3 rounded-2xl border bg-card p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-semibold">{t('recipes.instructions')}</h2>
         {started ? (
