@@ -159,7 +159,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Filtre în listă: masa, bucătăria, dieta și celelalte etichete. Se combină și apar doar cele folosite de vreo rețetă. Stau și ele în adresă.
    - Etichete pe rețetă: masa, bucătăria (ex. mediteraneană, sau „internațională” când nu ține de una anume), altele (rapid, la pachet, desert) și etichete scrise de tine. „Sugerează” cere de la DeepSeek etichetele potrivite.
    - Dieta (vegetariană, vegană, carnivoră) se află din ingrediente (§7). O poți alege și tu.
-   - Modul de preparare are un pas pe rând, numerotat singur: Enter începe pasul următor, iar ștergerea unui pas renumerotează restul. Se salvează fără numere.
+   - Modul de preparare are un pas pe rând, numerotat singur: Enter începe pasul următor, iar ștergerea unui pas renumerotează restul. Se salvează fără numere. Un pas rămas gol arată ca un câmp de completat și nu se salvează.
    - Fiecare pas poate avea o poză. Rețeta poate avea un link de clip. Cele de pe YouTube, Google Drive, TikTok și Instagram se văd direct în rețetă; celelalte se deschid în pagina lor. Pe Drive, fișierul trebuie să fie „Oricine are linkul”.
    - Când gătești, atingi un pas și se taie. Bifele stau doar pe telefonul tău, până a doua zi. „Ia de la capăt” le scoate pe toate.
    - Pagina rețetei: sus poza mică, lângă ea timpul, etichetele și butoanele „Adaugă la favorite” și „Exclude pentru mine” (pe telefon, butoanele sunt sub poză). Dedesubt, ingredientele și variantele, iar în dreapta clipul și prepararea. Pe telefon, toate vin una sub alta. Poza nu se mărește.

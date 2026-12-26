@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Textarea } from '@/components/ui/textarea'
 import { joinWithPrevious, splitStep, stepRow, type StepRow } from '@/lib/recipe-steps'
+import { cn } from '@/lib/utils'
 import { PhotoInput } from './photo'
 import { StepNumber } from './step-number'
 
@@ -56,15 +57,15 @@ export function StepsInput({ rows, onChange }: { rows: StepRow[]; onChange: (cha
       <ol ref={list} className="divide-y">
         {rows.map((row, index) => (
           <li key={row.key} className="flex items-start gap-2 p-2">
-            <StepNumber number={index + 1} className="mt-1.5" />
+            <StepNumber number={index + 1} className={cn('mt-1.5', !row.text && 'bg-muted text-muted-foreground')} />
             <Textarea
               rows={1}
               value={row.text}
               aria-label={t('recipes.form.step', { number: index + 1 })}
-              placeholder={index === 0 ? t('recipes.form.stepPlaceholder') : undefined}
+              placeholder={index === 0 ? t('recipes.form.stepPlaceholder') : t('recipes.form.nextStepPlaceholder', { number: index + 1 })}
               onChange={(e) => write(index, e.target.value, e.target.selectionStart)}
               onKeyDown={(e) => onKeyDown(e, index)}
-              className="min-h-9 flex-1 resize-none border-transparent px-2 py-1.5 dark:bg-transparent"
+              className="min-h-9 flex-1 resize-none border-transparent px-2 py-1.5 placeholder-shown:border-input dark:bg-transparent"
             />
             <PhotoInput
               small

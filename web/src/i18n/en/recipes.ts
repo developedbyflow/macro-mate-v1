@@ -59,6 +59,7 @@ export const recipes = {
     removeIngredient: 'Remove ingredient',
     step: 'Step {{number}}',
     stepPlaceholder: 'e.g. Beat the eggs',
+    nextStepPlaceholder: 'Write step {{number}}',
     stepPhoto: 'Photo for step {{number}}',
     addStep: 'Add step',
     stepTextRequired: 'Step {{number}} has a photo but no text. Write what to do or remove the photo.',

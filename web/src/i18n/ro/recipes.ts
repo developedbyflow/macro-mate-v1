@@ -59,6 +59,7 @@ export const recipes = {
     removeIngredient: 'Scoate ingredientul',
     step: 'Pasul {{number}}',
     stepPlaceholder: 'ex. Bate ouăle',
+    nextStepPlaceholder: 'Scrie pasul {{number}}',
     stepPhoto: 'Poză la pasul {{number}}',
     addStep: 'Adaugă pas',
     stepTextRequired: 'Pasul {{number}} are poză, dar nu are text. Scrie ce se face sau scoate poza.',
