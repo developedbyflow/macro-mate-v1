@@ -180,6 +180,8 @@ export const foods = {
     notInDatabase: 'This product isn’t in the database yet.',
     addIt: 'Add it',
     seasonings: 'Seasonings',
+    done: 'Done',
+    doneCount: 'Done · {{count}} on the list',
     recent: 'Recent',
     all: 'All',
     backToList: 'Back to list',

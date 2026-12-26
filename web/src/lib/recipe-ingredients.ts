@@ -75,6 +75,12 @@ export function variantGroups(ingredients: VariantIngredient[]): { index: number
   )
 }
 
+/** One that is already in that place gets the new grams. */
+export function putInVariant(ingredients: VariantIngredient[], foodId: string, grams: number, forFoodId: string | null = null): VariantIngredient[] {
+  const at = ingredients.findIndex((x) => x.foodId === foodId && (x.forFoodId ?? null) === forFoodId)
+  return at < 0 ? [...ingredients, { foodId, grams, forFoodId }] : ingredients.map((x, i) => (i === at ? { ...x, grams } : x))
+}
+
 /** With its seasonings, when it has any. */
 export function removeFromVariant(ingredients: VariantIngredient[], index: number): VariantIngredient[] {
   const gone = new Set([index, ...(variantGroups(ingredients).find((g) => g.index === index)?.seasonings ?? [])])

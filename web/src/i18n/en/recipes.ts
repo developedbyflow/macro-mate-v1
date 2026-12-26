@@ -8,6 +8,7 @@ export const recipes = {
   addSeasoning: 'spice or sauce',
   addSeasoningFor: 'Spice or sauce for {{food}}',
   alreadySeasoning: '“{{food}}” is already on “{{main}}”.',
+  hasSeasonings: '“{{food}}” has seasonings under it. Take it off the list, with X.',
   instructions: 'Instructions',
   tags: {
     title: 'Tags',

@@ -181,6 +181,8 @@ export const foods = {
     notInDatabase: 'Produsul nu e încă în bază.',
     addIt: 'Adaugă-l',
     seasonings: 'Condimente',
+    done: 'Gata',
+    doneCount: 'Gata · {{count}} în listă',
     recent: 'Recente',
     all: 'Toate',
     backToList: 'Înapoi la listă',

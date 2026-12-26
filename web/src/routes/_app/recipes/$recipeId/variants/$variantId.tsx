@@ -24,7 +24,7 @@ import { kcal, servings } from '@/lib/format'
 import { alternativesFor, foodGrades, forGrams, scaleToKcal, variantGrades, variantTotals } from '@/lib/nutrition'
 import { foodLabel } from '@/lib/food-state'
 import { mainPortion } from '@/lib/portions'
-import { removeFromVariant, seasoningCategories, seasoningStep, startingIngredients, swapInVariant, variantGroups } from '@/lib/recipe-ingredients'
+import { putInVariant, removeFromVariant, seasoningCategories, seasoningStep, startingIngredients, swapInVariant, variantGroups } from '@/lib/recipe-ingredients'
 
 export const Route = createFileRoute('/_app/recipes/$recipeId/variants/$variantId')({
   validateSearch: (search: Record<string, unknown>): { from?: string } => ({
@@ -69,8 +69,8 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
   const [dirty, setDirty] = useState(variantId === null)
   // The calories asked for, and the grams they are computed from, so that trying several values doesn't add up the rounding.
   const [target, setTarget] = useState<{ kcal: number; from: Draft } | null>(null)
-  /** Open, for an ingredient or for what goes on one. */
-  const [picking, setPicking] = useState<{ forFoodId?: string } | null>(null)
+  /** For an ingredient, or for what goes on one. */
+  const [picking, setPicking] = useState<{ open: boolean; forFoodId?: string }>({ open: false })
   const pantry = usePantryFoodIds()
   const [swapIndex, setSwapIndex] = useState<number | null>(null)
   const desktop = useDesktop()
@@ -216,13 +216,13 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
                       </ul>
                     )}
                     {canEdit && food && ingredient.forFoodId == null && !seasoningCategories.has(food.category) && (
-                      <AddSeasoning food={foodLabel(food) ?? ''} onClick={() => setPicking({ forFoodId: food.id })} />
+                      <AddSeasoning food={foodLabel(food) ?? ''} onClick={() => setPicking({ open: true, forFoodId: food.id })} />
                     )}
                   </li>
                 )
               })}
               {canEdit && <li>
-                <button type="button" onClick={() => setPicking({})} className="flex w-full items-center gap-2 px-4 py-3 text-sm font-medium text-primary">
+                <button type="button" onClick={() => setPicking({ open: true })} className="flex w-full items-center gap-2 px-4 py-3 text-sm font-medium text-primary">
                   <Plus className="size-4" /> {t('recipes.addIngredient')}
                 </button>
               </li>}
@@ -267,16 +267,15 @@ function VariantEditor({ recipeId, recipeName, variantId, initial }: { recipeId:
       )}
 
       <ItemPicker
-        key={picking?.forFoodId ?? ''}
-        open={picking !== null}
-        onOpenChange={(open) => !open && setPicking(null)}
-        title={picking?.forFoodId ? t('recipes.addSeasoningFor', { food: foodLabel(foods.get(picking.forFoodId)) ?? '' }) : t('recipes.ingredient')}
+        key={picking.forFoodId ?? ''}
+        open={picking.open}
+        onOpenChange={(open) => setPicking((p) => ({ ...p, open }))}
+        title={picking.forFoodId ? t('recipes.addSeasoningFor', { food: foodLabel(foods.get(picking.forFoodId)) ?? '' }) : t('recipes.ingredient')}
         allowRecipes={false}
-        seasoning={picking?.forFoodId != null}
+        seasoning={picking.forFoodId != null}
+        added={new Map(draft.ingredients.filter((x) => (x.forFoodId ?? null) === (picking.forFoodId ?? null)).map((x) => [x.foodId, x.grams]))}
         confirmLabel={t('recipes.variant.addToVariant')}
-        onPick={(picked) =>
-          picked.kind === 'food' && setIngredients([...draft.ingredients, { foodId: picked.food.id, grams: picked.grams, forFoodId: picking?.forFoodId ?? null }])
-        }
+        onPick={(picked) => picked.kind === 'food' && setIngredients(putInVariant(draft.ingredients, picked.food.id, picked.grams, picking.forFoodId))}
       />
 
       <Drawer swipeDirection={desktop ? 'right' : 'down'} open={swapIndex !== null} onOpenChange={(open) => !open && setSwapIndex(null)}>

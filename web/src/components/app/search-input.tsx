@@ -1,5 +1,5 @@
 import { Search, X } from 'lucide-react'
-import { useRef } from 'react'
+import { useRef, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
@@ -9,11 +9,13 @@ type Props = {
   onChange: (value: string) => void
   placeholder: string
   className?: string
+  ref?: RefObject<HTMLInputElement | null>
 }
 
-export function SearchInput({ value, onChange, placeholder, className }: Props) {
+export function SearchInput({ value, onChange, placeholder, className, ref }: Props) {
   const { t } = useTranslation()
-  const input = useRef<HTMLInputElement>(null)
+  const own = useRef<HTMLInputElement>(null)
+  const input = ref ?? own
 
   return (
     <div className={cn('relative', className)}>

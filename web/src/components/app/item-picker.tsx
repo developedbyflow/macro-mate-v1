@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
-import { ChevronLeft, Refrigerator, ScanBarcode } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { Check, ChevronLeft, Refrigerator, ScanBarcode } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import type { Food, Recipe, RecipeVariant, SavedMeal } from '@/api/types'
@@ -42,11 +42,13 @@ type Props = {
   startScanning?: boolean
   /** Opens on the spices, oils and sauces, and starts from a small quantity. */
   seasoning?: boolean
+  /** The foods already there, with their grams. When given, it stays open for the next one, until "Done". */
+  added?: ReadonlyMap<string, number | undefined>
 }
 
 type Tab = 'seasonings' | 'all' | 'recent' | 'pantry' | 'recipes' | 'meals'
 
-export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = true, confirmLabel, askQuantity = true, startScanning = false, seasoning = false }: Props) {
+export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = true, confirmLabel, askQuantity = true, startScanning = false, seasoning = false, added }: Props) {
   const { t } = useTranslation()
   const desktop = useDesktop()
   const navigate = useNavigate()
@@ -59,6 +61,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
   const canAdd = useCanAddFood()
 
   const [query, setQuery] = useState('')
+  const searchInput = useRef<HTMLInputElement>(null)
   const [tab, setTab] = useState<Tab>(seasoning ? 'seasonings' : 'recent')
   const [selected, setSelected] = useState<PickedItem | null>(null)
   const [scanning, setScanning] = useState(false)
@@ -99,13 +102,15 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
   const showMeals = allowRecipes && (effectiveTab === 'meals' || query.trim().length > 0)
   const showRecipes = allowRecipes && (effectiveTab === 'recipes' || query.trim().length > 0)
 
-  const startingGrams = (food: Food) => (seasoning ? seasoningGrams(food) : (mainPortion(food)?.grams ?? 100))
+  const startingGrams = (food: Food) => added?.get(food.id) ?? (seasoning ? seasoningGrams(food) : (mainPortion(food)?.grams ?? 100))
 
   function onDetected(code: string) {
     setScanning(false)
     const food = foods.find((f) => f.barcode === code)
-    if (food) choose({ kind: 'food', food, grams: startingGrams(food) })
-    else
+    if (food) {
+      // Without a quantity, picking it again takes it off.
+      if (askQuantity || !added?.has(food.id)) choose({ kind: 'food', food, grams: startingGrams(food) })
+    } else
       toast(t('foods.picker.notInDatabase'), {
         action: canAdd && { label: t('foods.picker.addIt'), onClick: () => void navigate({ to: '/foods/new', search: { barcode: code } }) },
       })
@@ -114,6 +119,12 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
   function confirm(item: PickedItem | null = selected) {
     if (!item) return
     onPick(item)
+    if (added) {
+      setSelected(null)
+      // The next search is typed over this one.
+      if (query.trim()) requestAnimationFrame(() => searchInput.current?.select())
+      return
+    }
     onOpenChange(false)
     reset()
   }
@@ -163,7 +174,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
           ) : (
             <>
               <div className="flex gap-2 px-4 pb-2">
-                <SearchInput value={query} onChange={setQuery} placeholder={allowRecipes ? t('foods.picker.search') : t('foods.list.search')} className="flex-1" />
+                <SearchInput ref={searchInput} value={query} onChange={setQuery} placeholder={allowRecipes ? t('foods.picker.search') : t('foods.list.search')} className="flex-1" />
                 <Button variant="outline" size="icon-lg" className="size-10" aria-label={t('foods.scanBarcode')} onClick={() => setScanning(true)}>
                   <ScanBarcode className="size-5" />
                 </Button>
@@ -237,6 +248,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
                       <button
                         key={food.id}
                         type="button"
+                        aria-pressed={added && added.has(food.id)}
                         className={cn('flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left active:bg-muted', food.kitchenId != null && 'bg-primary/10')}
                         onClick={() => choose({ kind: 'food', food, grams: startingGrams(food) })}
                       >
@@ -253,6 +265,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
                           </div>
                         </div>
                         <GradeBadges grades={foodGrades(food)} />
+                        {added && <Check className={cn('size-5 shrink-0 text-primary', !added.has(food.id) && 'invisible')} />}
                       </button>
                     ))}
                     {foodRows.length === 0 && (
@@ -265,6 +278,15 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
                   filteredRecipes.length === 0 && <p className="px-4 py-10 text-center text-sm text-muted-foreground">{t('foods.picker.noRecipes')}</p>
                 )}
               </div>
+              {added && (
+                <div className="pb-safe border-t">
+                  <div className="p-3">
+                    <Button size="lg" className="h-12 w-full text-base" onClick={() => onOpenChange(false)}>
+                      {added.size > 0 ? t('foods.picker.doneCount', { count: added.size }) : t('foods.picker.done')}
+                    </Button>
+                  </div>
+                </div>
+              )}
             </>
           )}
         </DrawerContent>

@@ -8,6 +8,7 @@ export const recipes = {
   addSeasoning: 'condiment sau sos',
   addSeasoningFor: 'Condiment sau sos pentru {{food}}',
   alreadySeasoning: '„{{food}}” e deja pus la „{{main}}”.',
+  hasSeasonings: '„{{food}}” are condimente sub el. Îl scoți din listă, cu X.',
   instructions: 'Mod de preparare',
   tags: {
     title: 'Etichete',

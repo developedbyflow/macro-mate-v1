@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Food } from '@/api/types'
-import { addSeasoning, groupsToSave, ingredientGroups, removeFromVariant, removeSeasoning, seasoningGrams, startingIngredients, swapInVariant, variantGroups } from './recipe-ingredients'
+import { addSeasoning, groupsToSave, ingredientGroups, putInVariant, removeFromVariant, removeSeasoning, seasoningGrams, startingIngredients, swapInVariant, variantGroups } from './recipe-ingredients'
 
 const dish = {
   ingredientFoodIds: ['turkey', 'oil', 'salt', 'rice', 'cabbage'],
@@ -74,6 +74,13 @@ describe('the ingredients of a variant', () => {
       { index: 5, seasonings: [] },
     ])
     expect(variantGroups([{ foodId: 'oil', grams: 10, forFoodId: 'turkey' }])).toEqual([{ index: 0, seasonings: [] }])
+  })
+
+  it('adds a food, or changes its grams in that place', () => {
+    expect(putInVariant(list, 'lemon', 20)).toEqual([...list, { foodId: 'lemon', grams: 20, forFoodId: null }])
+    const salted = putInVariant(list, 'salt', 2, 'rice')
+    expect(salted.filter((x) => x.foodId === 'salt').map((x) => x.grams)).toEqual([1, 2])
+    expect(putInVariant(list, 'salt', 2)).toHaveLength(list.length + 1)
   })
 
   it('removes an ingredient with its seasonings, but keeps them when it is swapped', () => {

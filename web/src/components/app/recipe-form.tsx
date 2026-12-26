@@ -28,8 +28,8 @@ export function RecipeForm({ initial, submitLabel, onSubmit }: { initial: Recipe
     const written = stepsOf(initial)
     return written.length > 0 ? written.map(stepRow) : [stepRow()]
   })
-  /** Open, for an ingredient or for what goes on one. */
-  const [picking, setPicking] = useState<{ forFoodId?: string } | null>(null)
+  /** For an ingredient, or for what goes on one. */
+  const [picking, setPicking] = useState<{ open: boolean; forFoodId?: string }>({ open: false })
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const foods = useFoodsById()
@@ -43,11 +43,21 @@ export function RecipeForm({ initial, submitLabel, onSubmit }: { initial: Recipe
   const labelOf = (id: string) => foodLabel(foods.get(id)) ?? t('fallback.deletedFood')
   const isSeasoning = (id: string) => seasoningCategories.has(foods.get(id)?.category ?? '')
 
-  function add(foodId: string, forFoodId?: string) {
-    if (forFoodId) return setGroups(addSeasoning(groups, forFoodId, foodId))
-    if (!draft.ingredientFoodIds.includes(foodId)) return setGroups([...groups, { foodId, seasonings: [] }])
+  const pickedIds = picking.forFoodId ? (groups.find((g) => g.foodId === picking.forFoodId)?.seasonings ?? []) : groups.map((g) => g.foodId)
+
+  /** Picked once it is added, picked again it is taken off. */
+  function toggle(foodId: string) {
+    const { forFoodId } = picking
+    if (forFoodId) return setGroups(pickedIds.includes(foodId) ? removeSeasoning(groups, forFoodId, foodId) : addSeasoning(groups, forFoodId, foodId))
+    const own = groups.find((g) => g.foodId === foodId)
+    if (own) {
+      if (own.seasonings.length === 0) setGroups(groups.filter((g) => g !== own))
+      else toast(t('recipes.hasSeasonings', { food: labelOf(foodId) }))
+      return
+    }
     const main = groups.find((g) => g.seasonings.includes(foodId))
     if (main) toast(t('recipes.alreadySeasoning', { food: labelOf(foodId), main: labelOf(main.foodId) }))
+    else setGroups([...groups, { foodId, seasonings: [] }])
   }
 
   async function submit(e: FormEvent) {
@@ -144,14 +154,14 @@ export function RecipeForm({ initial, submitLabel, onSubmit }: { initial: Recipe
                       </li>
                     ))}
                     <li>
-                      <AddSeasoning food={labelOf(foodId)} onClick={() => setPicking({ forFoodId: foodId })} />
+                      <AddSeasoning food={labelOf(foodId)} onClick={() => setPicking({ open: true, forFoodId: foodId })} />
                     </li>
                   </ul>
                 )}
               </li>
             ))}
             <li>
-              <button type="button" onClick={() => setPicking({})} className="flex w-full items-center gap-2 px-4 py-2.5 text-sm font-medium text-primary">
+              <button type="button" onClick={() => setPicking({ open: true })} className="flex w-full items-center gap-2 px-4 py-2.5 text-sm font-medium text-primary">
                 <Plus className="size-4" /> {t('recipes.addIngredient')}
               </button>
             </li>
@@ -194,14 +204,15 @@ export function RecipeForm({ initial, submitLabel, onSubmit }: { initial: Recipe
       </div>
 
       <ItemPicker
-        key={picking?.forFoodId ?? ''}
-        open={picking !== null}
-        onOpenChange={(open) => !open && setPicking(null)}
-        title={picking?.forFoodId ? t('recipes.addSeasoningFor', { food: labelOf(picking.forFoodId) }) : t('recipes.ingredient')}
+        key={picking.forFoodId ?? ''}
+        open={picking.open}
+        onOpenChange={(open) => setPicking((p) => ({ ...p, open }))}
+        title={picking.forFoodId ? t('recipes.addSeasoningFor', { food: labelOf(picking.forFoodId) }) : t('recipes.ingredient')}
         allowRecipes={false}
         askQuantity={false}
-        seasoning={picking?.forFoodId != null}
-        onPick={(picked) => picked.kind === 'food' && add(picked.food.id, picking?.forFoodId)}
+        seasoning={picking.forFoodId != null}
+        added={new Map(pickedIds.map((id) => [id, undefined]))}
+        onPick={(picked) => picked.kind === 'food' && toggle(picked.food.id)}
       />
     </form>
   )
