@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { FoodForm } from '@/components/app/food-form'
@@ -17,6 +17,7 @@ function EditFoodPage() {
   const { t } = useTranslation()
   const { foodId } = Route.useParams()
   const navigate = useNavigate()
+  const { history } = useRouter()
   const ownerId = useOwnerId()
   const food = useFood(foodId)
   const others = useFoods().filter((other) => other.id !== foodId)
@@ -26,7 +27,9 @@ function EditFoodPage() {
     const inBase = food?.kitchenId == null
     await saveRow('foods', { id: foodId, ...foodFromDraft(inBase ? await translateDraft(draft) : draft) }, ownerId)
     toast.success(t('foods.edit.saved'))
-    await navigate({ to: '/foods/$foodId', params: { foodId }, replace: true })
+    // Back to where it was opened from: the food's page or the list.
+    if (history.canGoBack()) history.back()
+    else await navigate({ to: '/foods/$foodId', params: { foodId }, replace: true })
   }
 
   return (

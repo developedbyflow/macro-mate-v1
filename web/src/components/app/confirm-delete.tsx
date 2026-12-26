@@ -16,16 +16,21 @@ type Props = {
   title: string
   description: string
   onConfirm: () => Promise<void> | void
-  trigger: ReactElement
+  /** Left out when something else opens it, through `open`. */
+  trigger?: ReactElement
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   confirmLabel?: string
 }
 
-export function ConfirmDelete({ title, description, onConfirm, trigger, confirmLabel }: Props) {
+export function ConfirmDelete({ title, description, onConfirm, trigger, confirmLabel, ...controlled }: Props) {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
+  const [ownOpen, setOwnOpen] = useState(false)
+  const open = controlled.open ?? ownOpen
+  const setOpen = controlled.onOpenChange ?? setOwnOpen
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger render={trigger} />
+      {trigger && <AlertDialogTrigger render={trigger} />}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>

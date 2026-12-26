@@ -1,9 +1,9 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ArrowDown, ArrowUp, ArrowUpDown, Refrigerator } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Refrigerator, Trash2 } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Food } from '@/api/types'
-import { useCanEditKitchen } from '@/hooks/use-data'
+import { useCanEditFoods, useCanEditKitchen } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
 import { categoryLabel } from '@/lib/categories'
 import { kcal, num } from '@/lib/format'
@@ -51,10 +51,21 @@ function compareFoods({ key, dir }: Sort) {
   }
 }
 
-export function FoodTable({ foods, pantry, markKitchen }: { foods: Food[]; pantry: Set<string>; markKitchen: boolean }) {
+type Props = {
+  foods: Food[]
+  pantry: Set<string>
+  markKitchen: boolean
+  onDelete: (food: Food) => void
+}
+
+const rowButton = 'flex size-7 items-center justify-center rounded-md text-muted-foreground/40 transition-colors group-hover:text-muted-foreground focus-visible:text-foreground'
+
+export function FoodTable({ foods, pantry, markKitchen, onDelete }: Props) {
   const { t } = useTranslation()
   const ownerId = useOwnerId()
   const canEdit = useCanEditKitchen()
+  const canEditFood = useCanEditFoods()
+  const hasActions = foods.some(canEditFood)
   const navigate = useNavigate()
   const [sort, setSort] = useState<Sort | null>(null)
 
@@ -105,9 +116,14 @@ export function FoodTable({ foods, pantry, markKitchen }: { foods: Food[]; pantr
                 <div className="pr-[1.125rem] text-[11px] text-muted-foreground/70">{c.unit}</div>
               </th>
             ))}
-            <th className={cn(th, 'w-20 rounded-tr-2xl text-center xl:rounded-none')}>{header('glycemic', t('foods.glycemic'))}</th>
+            <th className={cn(th, 'w-20 text-center', !hasActions && 'rounded-tr-2xl xl:rounded-none')}>{header('glycemic', t('foods.glycemic'))}</th>
             <th className={cn(th, narrowHidden, 'w-20 text-center')}>{header('protein', t('grades.protein.label'))}</th>
-            <th className={cn(th, narrowHidden, 'w-20 rounded-tr-2xl text-center')}>{header('volume', t('grades.volume.label'))}</th>
+            <th className={cn(th, narrowHidden, 'w-20 text-center', !hasActions && 'rounded-tr-2xl')}>{header('volume', t('grades.volume.label'))}</th>
+            {hasActions && (
+              <th className={cn(th, 'w-20 rounded-tr-2xl')}>
+                <span className="sr-only">{t('foods.table.actions')}</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -182,7 +198,32 @@ export function FoodTable({ foods, pantry, markKitchen }: { foods: Food[]; pantr
                 <td className={cn(narrowHidden, 'px-3 py-2 text-center')}>
                   {grades.volume ? <VolumeBadge grade={grades.volume} /> : <span className="text-muted-foreground">—</span>}
                 </td>
-
+                {hasActions && (
+                  <td className="py-2 pr-3 pl-0">
+                    {canEditFood(food) && (
+                      <div className="flex justify-end" onClick={(e) => e.stopPropagation()}>
+                        <Link
+                          to="/foods/$foodId/edit"
+                          params={{ foodId: food.id }}
+                          aria-label={t('foods.edit.title', { name: foodName(food) })}
+                          title={t('foods.edit.action')}
+                          className={cn(rowButton, 'hover:bg-muted hover:text-foreground')}
+                        >
+                          <Pencil className="size-4" />
+                        </Link>
+                        <button
+                          type="button"
+                          aria-label={t('foods.list.deleteNamed', { name: foodName(food) })}
+                          title={t('common.delete')}
+                          onClick={() => onDelete(food)}
+                          className={cn(rowButton, 'hover:bg-destructive/10 hover:text-destructive')}
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                )}
               </tr>
             )
           })}

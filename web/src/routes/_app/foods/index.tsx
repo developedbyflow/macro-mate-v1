@@ -1,15 +1,20 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ChevronDown, Droplet, Dumbbell, House, MapPin, Plus, Refrigerator, Salad, Search, type LucideIcon } from 'lucide-react'
+import { ChevronDown, Droplet, Dumbbell, House, MapPin, MoreHorizontal, Pencil, Plus, Refrigerator, Salad, Search, Trash2, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import type { Food } from '@/api/types'
 import { GradeBadges } from '@/components/app/badges'
+import { ConfirmDelete } from '@/components/app/confirm-delete'
 import { FoodTable } from '@/components/app/food-table'
 import { KitchenLabel } from '@/components/app/kitchen-label'
 import { PageHeader } from '@/components/app/page-header'
 import { Photo } from '@/components/app/photo'
 import { Button } from '@/components/ui/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
-import { useCanAddFood, useExclusions, useFoods, usePantryFoodIds } from '@/hooks/use-data'
+import { deleteRow } from '@/db/mutations'
+import { useCanAddFood, useCanEditFoods, useExclusions, useFoods, usePantryFoodIds } from '@/hooks/use-data'
 import { useDesktop } from '@/hooks/use-desktop'
 import { categoryCodes, categoryLabel } from '@/lib/categories'
 import { countryOptions, matchesCountry } from '@/lib/countries'
@@ -20,12 +25,27 @@ import { cn } from '@/lib/utils'
 import { foodName, foodSearchText } from '@/lib/food-name'
 import { foodState } from '@/lib/food-state'
 
+const scopes = ['pantry', 'kitchen', 'all'] as const
+type Scope = (typeof scopes)[number]
+type Filter = { category?: string; glycemic?: string; protein?: string; volume?: string; country?: string }
+type ListSearch = Filter & { q?: string; scope?: Scope }
+
+const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined)
+
 export const Route = createFileRoute('/_app/foods/')({
+  /** In the address, so the list is as it was when you come back from a food. */
+  validateSearch: (search: Record<string, unknown>): ListSearch => ({
+    // The router reads a search made only of digits as a number.
+    q: text(typeof search.q === 'number' ? String(search.q) : search.q),
+    scope: scopes.find((scope) => scope === search.scope),
+    category: text(search.category),
+    glycemic: text(search.glycemic),
+    protein: text(search.protein),
+    volume: text(search.volume),
+    country: text(search.country),
+  }),
   component: FoodsPage,
 })
-
-type Scope = 'pantry' | 'kitchen' | 'all'
-type Filter = { category: string | null; glycemic: string | null; protein: string | null; volume: string | null; country: string | null }
 
 function FoodsPage() {
   const { t } = useTranslation()
@@ -33,11 +53,20 @@ function FoodsPage() {
   const foods = useFoods()
   const exclusions = useExclusions()
   const desktop = useDesktop()
-  const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState<Filter>({ category: null, glycemic: null, protein: null, volume: null, country: null })
+  const navigate = Route.useNavigate()
+  const { q, scope: chosenScope, category, glycemic, protein, volume, country } = Route.useSearch()
+  // Typing doesn't wait for the address to change.
+  const [query, setQuery] = useState(q ?? '')
+  const canEditFood = useCanEditFoods()
+  const [deleting, setDeleting] = useState<{ food: Food; open: boolean } | null>(null)
   const pantry = usePantryFoodIds()
-  const [chosenScope, setScope] = useState<Scope | null>(null)
   const scope = chosenScope ?? (pantry.size > 0 ? 'pantry' : 'all')
+
+  const askDelete = (food: Food) => setDeleting({ food, open: true })
+
+  function change(changes: ListSearch) {
+    void navigate({ search: (current) => ({ ...current, ...changes }), replace: true, resetScroll: false })
+  }
 
   const kitchenCount = useMemo(() => foods.filter((f) => f.kitchenId != null).length, [foods])
 
@@ -46,20 +75,22 @@ function FoodsPage() {
       const grades = foodGrades(f)
       return (
         !isExcluded(f, exclusions) &&
-        (!filter.category || f.category === filter.category) &&
+        (!category || f.category === category) &&
         (scope === 'all' || (scope === 'pantry' ? pantry.has(f.id) : f.kitchenId != null)) &&
-        matchesCountry(f, filter.country) &&
-        (!filter.glycemic || grades.glycemic === filter.glycemic) &&
-        (!filter.protein || grades.protein === filter.protein) &&
-        (!filter.volume || grades.volume === filter.volume)
+        matchesCountry(f, country ?? null) &&
+        (!glycemic || grades.glycemic === glycemic) &&
+        (!protein || grades.protein === protein) &&
+        (!volume || grades.volume === volume)
       )
     })
     return search(filtered, query, foodSearchText)
-  }, [foods, exclusions, filter, scope, pantry, query])
+  }, [foods, exclusions, category, glycemic, protein, volume, country, scope, pantry, query])
 
   const usedCategories = useMemo(() => categoryCodes.filter((c) => foods.some((f) => f.category === c && !isExcluded(f, exclusions))), [foods, exclusions])
 
   const countries = useMemo(() => countryOptions([...new Set(foods.flatMap((f) => f.country ?? []))]), [foods])
+
+  const hasActions = !desktop && visible.some(canEditFood)
 
   return (
     <>
@@ -78,35 +109,39 @@ function FoodsPage() {
         <div className="mx-auto max-w-2xl space-y-2 px-4 py-2 lg:mx-0 lg:max-w-none lg:px-8">
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('foods.list.search')} className="h-10 pl-9" />
+            <Input value={query} onChange={(e) => {
+                setQuery(e.target.value)
+                change({ q: e.target.value || undefined })
+              }}
+              placeholder={t('foods.list.search')} className="h-10 pl-9" />
           </div>
           <div className="scrollbar-none -mx-4 flex gap-1.5 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
             <div className="flex shrink-0 overflow-hidden rounded-full border text-xs font-medium">
-              <ScopeButton active={scope === 'pantry'} onClick={() => setScope('pantry')}>
+              <ScopeButton active={scope === 'pantry'} onClick={() => change({ scope: 'pantry' })}>
                 <Refrigerator className="size-3.5" /> {t('foods.pantry.count', { value: pantry.size })}
               </ScopeButton>
-              <ScopeButton active={scope === 'kitchen'} onClick={() => setScope('kitchen')}>
+              <ScopeButton active={scope === 'kitchen'} onClick={() => change({ scope: 'kitchen' })}>
                 <House className="size-3.5" /> {t('foods.list.kitchen', { value: kitchenCount })}
               </ScopeButton>
-              <ScopeButton active={scope === 'all'} onClick={() => setScope('all')}>
+              <ScopeButton active={scope === 'all'} onClick={() => change({ scope: 'all' })}>
                 {t('foods.list.all')}
               </ScopeButton>
             </div>
-            <GradeSelect icon={Droplet} label={t('foods.glycemic')} value={filter.glycemic} onChange={(glycemic) => setFilter((f) => ({ ...f, glycemic }))} />
-            <GradeSelect icon={Dumbbell} label={t('grades.protein.label')} value={filter.protein} onChange={(protein) => setFilter((f) => ({ ...f, protein }))} />
-            <GradeSelect icon={Salad} label={t('grades.volume.label')} value={filter.volume} onChange={(volume) => setFilter((f) => ({ ...f, volume }))} />
+            <GradeSelect icon={Droplet} label={t('foods.glycemic')} value={glycemic} onChange={(glycemic) => change({ glycemic })} />
+            <GradeSelect icon={Dumbbell} label={t('grades.protein.label')} value={protein} onChange={(protein) => change({ protein })} />
+            <GradeSelect icon={Salad} label={t('grades.volume.label')} value={volume} onChange={(volume) => change({ volume })} />
             {countries.length > 1 && (
               <FilterSelect
                 icon={MapPin}
                 label={t('foods.list.country')}
                 all={t('foods.list.countryAll')}
                 options={countries.map((c) => ({ value: c.code, label: c.name }))}
-                value={filter.country}
-                onChange={(country) => setFilter((f) => ({ ...f, country }))}
+                value={country}
+                onChange={(country) => change({ country })}
               />
             )}
             {usedCategories.map((c) => (
-              <Chip key={c} active={filter.category === c} onClick={() => setFilter((f) => ({ ...f, category: f.category === c ? null : c }))}>
+              <Chip key={c} active={category === c} onClick={() => change({ category: category === c ? undefined : c })}>
                 {categoryLabel(c)}
               </Chip>
             ))}
@@ -115,12 +150,12 @@ function FoodsPage() {
       </div>
       <main className="mx-auto max-w-2xl px-2 pt-1 lg:mx-0 lg:max-w-none lg:px-8 lg:pt-2 lg:pb-8">
         {desktop ? (
-          visible.length > 0 && <FoodTable foods={visible} pantry={pantry} markKitchen={scope === 'all'} />
+          visible.length > 0 && <FoodTable foods={visible} pantry={pantry} markKitchen={scope === 'all'} onDelete={askDelete} />
         ) : (
           <ul>
             {visible.map((food) => (
-              <li key={food.id}>
-                <Link to="/foods/$foodId" params={{ foodId: food.id }} draggable={false} className={cn('flex items-center gap-3 rounded-xl px-2 py-2.5 active:bg-muted', scope === 'all' && food.kitchenId != null && 'bg-primary/10')}>
+              <li key={food.id} className={cn('flex items-center rounded-xl', scope === 'all' && food.kitchenId != null && 'bg-primary/10')}>
+                <Link to="/foods/$foodId" params={{ foodId: food.id }} draggable={false} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2.5 active:bg-muted">
                   <Photo id={food.photoId} zoomable className="size-11 shrink-0 rounded-lg" fallback={<span className="text-sm font-semibold">{foodName(food).slice(0, 1)}</span>} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 text-sm font-medium">
@@ -138,6 +173,7 @@ function FoodsPage() {
                     <GradeBadges grades={foodGrades(food)} />
                   </div>
                 </Link>
+                {hasActions && <div className="w-8 shrink-0">{canEditFood(food) && <FoodMenu food={food} onDelete={askDelete} />}</div>}
               </li>
             ))}
           </ul>
@@ -148,7 +184,39 @@ function FoodsPage() {
           </div>
         )}
       </main>
+      {deleting && (
+        <ConfirmDelete
+          open={deleting.open}
+          onOpenChange={(open) => setDeleting({ ...deleting, open })}
+          title={t('foods.detail.deleteTitle', { name: foodName(deleting.food) })}
+          description={t('foods.detail.deleteDescription')}
+          onConfirm={async () => {
+            await deleteRow('foods', deleting.food.id)
+            toast.success(t('foods.list.deleted', { name: foodName(deleting.food) }))
+          }}
+        />
+      )}
     </>
+  )
+}
+
+/** On a phone there is no room for two buttons on each row. */
+function FoodMenu({ food, onDelete }: { food: Food; onDelete: (food: Food) => void }) {
+  const { t } = useTranslation()
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="h-11 w-8 text-muted-foreground" aria-label={t('foods.list.options', { name: foodName(food) })} />}>
+        <MoreHorizontal className="size-4" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem className="py-2.5 pr-4" render={<Link to="/foods/$foodId/edit" params={{ foodId: food.id }} />}>
+          <Pencil className="size-4" /> {t('foods.edit.action')}
+        </DropdownMenuItem>
+        <DropdownMenuItem className="py-2.5 pr-4" variant="destructive" onClick={() => onDelete(food)}>
+          <Trash2 className="size-4" /> {t('common.delete')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
@@ -180,7 +248,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   )
 }
 
-function GradeSelect({ label, ...props }: { icon: LucideIcon; label: string; value: string | null; onChange: (value: string | null) => void }) {
+function GradeSelect({ label, ...props }: { icon: LucideIcon; label: string; value?: string; onChange: (value?: string) => void }) {
   const { t } = useTranslation()
   return <FilterSelect label={label} all={t('foods.list.gradeAll', { label })} options={['A', 'B', 'C'].map((g) => ({ value: g, label: `${label} ${g}` }))} {...props} />
 }
@@ -190,8 +258,8 @@ type FilterSelectProps = {
   label: string
   all: string
   options: { value: string; label: string }[]
-  value: string | null
-  onChange: (value: string | null) => void
+  value?: string
+  onChange: (value?: string) => void
 }
 
 function FilterSelect({ icon: Icon, label, all, options, value, onChange }: FilterSelectProps) {
@@ -203,7 +271,7 @@ function FilterSelect({ icon: Icon, label, all, options, value, onChange }: Filt
       )}
     >
       <Icon className="size-3.5" />
-      <select aria-label={label} value={value ?? ''} onChange={(e) => onChange(e.target.value || null)} className="cursor-pointer appearance-none bg-transparent outline-none">
+      <select aria-label={label} value={value ?? ''} onChange={(e) => onChange(e.target.value || undefined)} className="cursor-pointer appearance-none bg-transparent outline-none">
         <option value="">{all}</option>
         {options.map((option) => (
           <option key={option.value} value={option.value}>

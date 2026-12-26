@@ -200,7 +200,8 @@ flowchart TD
 - Ce citește DeepSeek din poza etichetei e exact. Ce completează doar după nume e marcat „estimat”, în formular și pe pagina alimentului. Marcajul rămâne după salvare, și în baza generală, până schimbi valoarea sau apeși „Le-am verificat”.
 - Țara vine completată după ce scrii numele, din fusul orar al telefonului; se poate schimba. Fructele, legumele și ouăle fără marcă și fără cod de bare rămân fără țară.
 - „Cod de bare” se scrie sau se scanează în formular, la adăugare și la editare. O cifră greșită sau lipsă oprește salvarea; un cod aflat deja la alt aliment dă doar un avertisment.
-- Poza alimentului se mărește cu mouse-ul pe ea sau, pe telefon, când ții degetul pe ea o secundă: în listă, pe pagina alimentului și în formular.
+- Din lista de alimente se poate edita și șterge direct: creion și coș la capătul rândului pe calculator, trei puncte pe telefon. Apar doar la alimentele pe care utilizatorul are voie să le modifice. Căutarea și filtrele listei stau în adresă, deci se păstrează la întoarcere.
+- Poza alimentului se mărește cu mouse-ul pe ea sau, pe telefon, când ții degetul pe ea 0,3 secunde: în listă, pe pagina alimentului și în formular.
 - Numele alimentului are doar prima literă mare și nu are diacritice; marca rămâne cum e scrisă. În câmpurile cu zecimale, punctul devine virgulă (în engleză, virgula devine punct).
 - „Valorile sunt pentru produsul: negătit / gătit” apare la carne, pește, cereale și paste, leguminoase, cu „negătit” ales. Starea se vede lângă nume sau în fața valorilor, nu se scrie în nume.
 - „Există deja?” apare sub nume când un aliment existent seamănă cu cel scris: „Da, e acesta” îl deschide pe cel existent, „Nu, e altul” continuă.

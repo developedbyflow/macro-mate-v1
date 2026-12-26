@@ -31,12 +31,17 @@ export function useCanAddFood() {
   return useCanEditKitchen() || (me?.isAdmin ?? false)
 }
 
-export function useCanEditFood(food: Food | undefined) {
-  const me = useMe()
+/** For a list: which of its foods this user may change or delete. */
+export function useCanEditFoods() {
+  const isAdmin = useMe()?.isAdmin ?? false
   const kitchenId = useKitchenId()
   const canEditKitchen = useCanEditKitchen()
-  if (!food) return false
-  return food.kitchenId == null ? (me?.isAdmin ?? false) : canEditKitchen && food.kitchenId === kitchenId
+  return (food: Food) => (food.kitchenId == null ? isAdmin : canEditKitchen && food.kitchenId === kitchenId)
+}
+
+export function useCanEditFood(food: Food | undefined) {
+  const canEdit = useCanEditFoods()
+  return food != null && canEdit(food)
 }
 
 export function useFoods(): Food[] {

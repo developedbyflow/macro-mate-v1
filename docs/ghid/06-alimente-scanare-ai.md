@@ -100,7 +100,7 @@ Pe server e `foods.portions`, iar în aplicație regulile sunt în `web/src/lib/
 
 Poza e opțională. Pe pagina alimentului și în formular, lângă nume, apare într-un pătrat mic, la fel de mare la orice poză (cel mult 160 px). Poza se vede întreagă, pe fundal alb, oricât de lată sau de înaltă e.
 
-- **Mărirea**: cu mouse-ul pe poză, apare mare lângă ea. Pe telefon ții degetul pe poză o secundă, iar când îl ridici se închide. O atingere scurtă deschide alimentul, ca înainte. Merge în lista de alimente, pe pagina alimentului și în formular. Codul e în `web/src/hooks/use-photo-zoom.ts`.
+- **Mărirea**: cu mouse-ul pe poză, apare mare lângă ea. Pe telefon ții degetul pe poză o clipă (0,3 secunde), iar când îl ridici se închide. O atingere scurtă deschide alimentul, ca înainte. Merge în lista de alimente, pe pagina alimentului și în formular. Codul e în `web/src/hooks/use-photo-zoom.ts`.
 - **Micșorarea**: înainte de trimitere, telefonul aduce poza la cel mult 1280 px pe latura mare și o face JPEG cu calitate 80%. O poză de 4 MB ajunge la câteva sute de KB. Fundalul transparent devine alb. Codul e în `web/src/lib/photos.ts`.
 - **Stocarea**: fișierul stă pe server, în `/data/photos`, iar în baza de date rămâne doar id-ul lui (`foods.photo_id`). O vede doar cine e logat.
 - **Offline**: poza stă și în telefon. Dacă n-ai internet când o adaugi, pleacă la server când revine.
@@ -134,6 +134,17 @@ Scanarea recunoaște un produs doar dacă alimentul are codul de bare salvat. Da
 - **„Nu, e altul”** ascunde propunerea și continui.
 
 `similarFoods`, din `web/src/lib/similar-foods.ts`, numără cuvintele comune din nume și marcă, fără diacritice și cu o literă greșită acceptată. „Olympus iaurt grecesc 10%” seamănă cu „Iaurt grecesc · Olympus”. Nu seamănă două mărci diferite și nici două procente diferite: 2% și 10% sunt alimente diferite.
+
+## Editezi și ștergi din listă
+
+În lista de alimente nu mai trebuie să deschizi alimentul ca să-l editezi sau să-l ștergi:
+
+- **pe calculator**, la capătul rândului sunt un creion și un coș de gunoi;
+- **pe telefon**, la capătul rândului sunt trei puncte, cu „Editează” și „Șterge”.
+
+Butoanele apar doar la alimentele pe care ai voie să le modifici: un utilizator obișnuit le vede la cele din bucătăria lui, un admin și la cele din baza generală (`useCanEditFoods`, din `web/src/hooks/use-data.ts`). Ștergerea cere confirmare.
+
+După salvare revii de unde ai plecat. Lista își păstrează căutarea și filtrele, pentru că stau în adresă: `/foods?scope=all&category=sweets`.
 
 ## DeepSeek
 
