@@ -20,6 +20,7 @@ class AiController {
     private final PortionTranslator portions;
     private final FoodCategorizer foodCategories;
     private final RecipeGenerator recipes;
+    private final RecipeTagger recipeTags;
     private final MealScanner meals;
     private final CurrentUser me;
 
@@ -56,6 +57,12 @@ class AiController {
     @PostMapping("/recipes/generate")
     RecipeDraft generateRecipe(@RequestBody RecipeGenerateRequest request) {
         return recipes.generate(me.id(), request);
+    }
+
+    @RateLimited(Limit.AI)
+    @PostMapping("/recipes/suggest-tags")
+    RecipeTagsSuggestion suggestRecipeTags(@RequestBody RecipeTagsRequest request) {
+        return recipeTags.suggest(me.id(), request);
     }
 
     @RateLimited(Limit.AI)

@@ -22,4 +22,9 @@ public class Recipe extends KitchenEntity {
     private UUID photoId;
     @JdbcTypeCode(SqlTypes.ARRAY)
     private List<UUID> ingredientFoodIds = new ArrayList<>();
+    /** Codes from {@link RecipeTags}, or words of whoever wrote the recipe. */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    private List<String> tags = new ArrayList<>();
+    /** "auto": the app reads it from the ingredients. */
+    private String diet = "auto";
 }

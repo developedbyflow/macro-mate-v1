@@ -18,6 +18,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 class AiTest extends ApiTest {
     private static final String IMAGE = "data:image/jpeg;base64,AAAA";
@@ -220,7 +221,7 @@ class AiTest extends ApiTest {
 
         var index = indexOf("Tofu afumat");
         deepSeek.answers("""
-                {"name": " ", "instructions": "Taie.\\nPrăjește.", "prepTimeMin": 5000, "difficulty": "extreme", "servings": 0,
+                {"name": " ", "instructions": "Taie.\\nPrăjește.", "prepTimeMin": 5000, "difficulty": "extreme", "servings": 0, "tags": ["dinner", " quick ", "dinner", "pets", null],
                  "ingredients": [{"food": %1$d, "grams": 100.2}, {"food": %1$d, "grams": 50}, {"food": 99999, "grams": 10}, {"food": -1, "grams": 10}, {"grams": 10}, null],
                  "missing": [{"name": " miso "}, {"name": ""}]}""".formatted(index));
         var recipe = generate(ana.speaking("en"), "ceva cald").body();
@@ -229,6 +230,8 @@ class AiTest extends ApiTest {
         assertThat(recipe.get("prepTimeMin").asInt()).isEqualTo(1440);
         assertThat(recipe.get("difficulty").asString()).isEqualTo("easy");
         assertThat(recipe.get("servings").asInt()).isEqualTo(1);
+        assertThat(recipe.get("tags").valueStream().map(JsonNode::asString)).containsExactly("dinner", "quick");
+        assertThat(deepSeek.lastPrompt()).contains("mediterranean (cuisine)").doesNotContain("{tagRules}", "{tags}");
         assertThat(recipe.get("ingredients")).hasSize(1);
         assertThat(recipe.at("/ingredients/0/foodId").asString()).isEqualTo(tofu.toString());
         assertThat(recipe.at("/ingredients/0/grams").asDouble()).isEqualTo(150);
@@ -246,6 +249,23 @@ class AiTest extends ApiTest {
         assertThat(deepSeek.lastText()).contains("What the user still has today: 512.4 kcal, 40 g protein, 0 g carbohydrates, 12.5 g fat.");
         ana.post("/api/ai/recipes/generate", Map.of("prompt", "supă", "maxKcalPerServing", 400, "remaining", left));
         assertThat(deepSeek.lastText()).contains("Budget: At most 400 kcal per serving.\n");
+    }
+
+    @Test
+    void suggestsTheTagsOfARecipe() {
+        var ana = newUser("Ana");
+        deepSeek.answers("{\"tags\": [\"breakfast\", \"pets\", \" quick \"]}");
+        var suggested = ana.post("/api/ai/recipes/suggest-tags", Map.of("name", " Omletă ", "ingredients", List.of("Ou", " ", "Spanac"), "prepTimeMin", 10));
+
+        assertThat(suggested.body().get("tags").valueStream().map(JsonNode::asString)).containsExactly("breakfast", "quick");
+        assertThat(deepSeek.lastText()).isEqualTo("Omletă\nIngredients: Ou, Spanac\nMinutes: 10");
+        assertThat(deepSeek.lastPrompt()).contains("mediterranean (cuisine)", "JSON").doesNotContain("{tagRules}", "{tags}");
+
+        assertRefused(ana.post("/api/ai/recipes/suggest-tags", Map.of("name", " ")), 400, "Dă un nume de cel mult 200 de caractere.");
+        assertThat(used(ana)).isEqualTo(1);
+
+        deepSeek.answers("{}");
+        assertRefused(ana.post("/api/ai/recipes/suggest-tags", Map.of("name", "Omletă")), 502, "AI-ul nu a găsit etichete potrivite. Alege-le tu.");
     }
 
     // The photo of a meal

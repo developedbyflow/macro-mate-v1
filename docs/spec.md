@@ -116,7 +116,7 @@ Reguli pentru toate tabelele sincronizate:
 | Tabel | Al cui e | Ce ține |
 |---|---|---|
 | `foods` | baza generală (`kitchen_id` gol) sau bucătăria | nume, marcă, descriere, cod de bare, țara de unde a fost luat (`country`, gol la fructe, legume și ouă fără marcă), categorie, dacă valorile sunt pentru produsul gătit (`cooked`), valori la 100 g, porțiile (`jsonb`: nume în română și engleză, grame), notele, motivul notelor, câmpurile estimate (`text[]`), sursa (Open Food Facts, etichetă sau manual), poza, bucătăria |
-| `recipes` | bucătăria | nume, preparare, timp, dificultate, poză, ingredientele main (`uuid[]`, fără cantități) |
+| `recipes` | bucătăria | nume, preparare, timp, dificultate, poză, ingredientele main (`uuid[]`, fără cantități), etichetele (`tags`, `text[]`), dieta (`diet`: `auto` sau ce a ales cineva) |
 | `recipe_variants` | bucătăria | rețeta, nume, porții, ingredientele cu grame (`jsonb`) |
 | `meal_plans` | bucătăria | nume, mesele (`jsonb`: etichetă + elemente, fiecare element e rețetă cu porții sau aliment cu grame) |
 | `saved_meals` | bucătăria | nume, elementele (`jsonb`, ca într-o masă din plan) |
@@ -156,6 +156,9 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Un aliment nou se adaugă scanând codul, cu o poză la etichetă sau manual (§6).
 3. **Rețete**
    - Listă cu poză, timp, dificultate și note. Pe card sunt steluța de favorite (pentru toți), editarea și ștergerea (pentru editori); pe telefon, ultimele două sunt sub ⋯. Căutarea și „Doar favorite” stau în adresă, deci se păstrează la întoarcere.
+   - Filtre în listă: masa, bucătăria, dieta și celelalte etichete. Se combină și apar doar cele folosite de vreo rețetă. Stau și ele în adresă.
+   - Etichete pe rețetă: masa, bucătăria (ex. mediteraneană), altele (rapid, la pachet, desert) și etichete scrise de tine. „Sugerează” cere de la DeepSeek etichetele potrivite.
+   - Dieta (vegetariană, vegană, carnivoră) se află din ingrediente (§7). O poți alege și tu.
    - Pagina rețetei: main (ingrediente și preparare), sub ea variantele. Butoanele „Adaugă la favorite” și „Exclude pentru mine” sunt sub poză.
    - Pagina variantei: gramaje, valori pe o porție și note. La fiecare ingredient e butonul „schimbă”, cu 2 alternative.
    - Varianta nouă: scrii caloriile pe porție și gramele se calculează singure, cu aceleași proporții.
@@ -270,6 +273,12 @@ flowchart TD
 
 ---
 
+**Dieta unei rețete** (din categoriile ingredientelor, ale rețetei și ale tuturor variantelor ei)
+- Vegană: doar plante. Vegetariană: și ouă, lactate, brânzeturi, unt sau dulciuri. Carnivoră: are carne sau pește, iar restul vine tot de la animale.
+- Dulciurile nu sunt niciodată sigur vegane (miere, lapte). Untul și untura se recunosc după nume, pentru că stau în aceeași categorie cu uleiurile.
+- O mâncare gata făcută sau un aliment necunoscut: fără dietă. Un sos cu carne nu se vede din categorie, deci acolo alegi tu dieta.
+- Filtrul „vegetariană” arată și rețetele vegane.
+
 ## 8. Generează rețetă
 
 Scrii ce vrei, ex. „am poftă de un desert cu mere”. Poți adăuga o limită, ex. „sub 300 kcal”.
@@ -280,7 +289,7 @@ DeepSeek primește:
 - ce îți place;
 - limita ta sau, dacă nu ai dat una, cât mai ai azi din kcal și macro.
 
-DeepSeek întoarce o rețetă completă: nume, ingrediente din bază cu gramaje, pași, timp, dificultate și porții.
+DeepSeek întoarce o rețetă completă: nume, ingrediente din bază cu gramaje, pași, timp, dificultate, porții și etichete.
 Dacă îi trebuie un ingredient care nu e în bază, îl marchează „lipsește” și îl adaugi tu.
 
 Vezi rețeta cu valorile calculate de aplicație (nu cele spuse de AI), o modifici dacă vrei și o salvezi ca rețetă nouă, cu prima variantă.

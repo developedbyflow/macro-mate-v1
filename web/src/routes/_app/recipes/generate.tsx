@@ -12,6 +12,7 @@ import { MacroLine } from '@/components/app/nutrients'
 import { NumberStepper } from '@/components/app/number-stepper'
 import { PageHeader } from '@/components/app/page-header'
 import { ReadOnlyPage } from '@/components/app/read-only-page'
+import { tagLabel } from '@/lib/recipe-tags'
 import { difficultyLabel, recipeSteps } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -78,6 +79,8 @@ function GeneratePage() {
         difficulty: draft.difficulty,
         photoId: null,
         ingredientFoodIds: draft.ingredients.map((i) => i.foodId),
+        tags: draft.tags,
+        diet: 'auto',
       },
       ownerId,
     )
@@ -161,6 +164,7 @@ function DraftPreview({ draft, onSave, onRetry, retrying }: { draft: RecipeDraft
         <p className="text-xs text-muted-foreground">
           {t('recipes.prepTime', { value: draft.prepTimeMin })} · {difficultyLabel(draft.difficulty)} · {servings(draft.servings)}
         </p>
+        {draft.tags.length > 0 && <p className="text-xs text-muted-foreground">{draft.tags.map(tagLabel).join(' · ')}</p>}
       </div>
       <div className="flex items-center gap-2">
         <MacroLine n={totals.perServing} className="flex-1 text-sm" />

@@ -23,7 +23,7 @@ import tools.jackson.databind.json.JsonMapper;
 class DemoData {
     private static final int WEIGHT_DAYS = 21;
 
-    private record DemoRecipe(String name, String nameEn, int prepTimeMin, String instructions, String instructionsEn, List<Part> ingredients) {}
+    private record DemoRecipe(String name, String nameEn, int prepTimeMin, String instructions, String instructionsEn, List<String> tags, List<Part> ingredients) {}
 
     private record Part(String food, double grams) {}
 
@@ -148,6 +148,7 @@ class DemoData {
             recipe.setInstructions(text(seed.instructions(), seed.instructionsEn()));
             recipe.setPrepTimeMin(seed.prepTimeMin());
             recipe.setDifficulty("easy");
+            recipe.setTags(seed.tags());
             recipe.setIngredientFoodIds(ingredients.stream().map(StoredIngredient::foodId).toList());
             addToKitchen(recipe, UUID.randomUUID());
 

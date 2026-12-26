@@ -1,6 +1,7 @@
 package com.macromate.ai;
 
 import com.macromate.data.FoodCategories;
+import com.macromate.data.RecipeTags;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -66,9 +67,16 @@ final class AiPrompts {
             - Values and quantities of meat, fish, grains, pasta and legumes are for the raw or dry food, except the foods marked [cooked].
             - Quantities are in grams for the whole recipe; "servings" says how many servings it makes.
             - Write the name, the instructions and the names in "missing" in {language}. Instructions are steps separated by new lines, one step per line, without numbers or bullets.
+            - "tags" says what the recipe is good for. {tagRules}
 
             JSON shape:
-            {"name": string, "instructions": string, "prepTimeMin": number, "difficulty": "easy"|"medium"|"hard", "servings": number, "ingredients": [{"food": number, "grams": number}], "missing": [{"name": string, "grams": number}]}""";
+            {"name": string, "instructions": string, "prepTimeMin": number, "difficulty": "easy"|"medium"|"hard", "servings": number, "tags": string[], "ingredients": [{"food": number, "grams": number}], "missing": [{"name": string, "grams": number}]}""";
+
+    private static final String RECIPE_TAGS = """
+            Choose the tags of this recipe for a meal-planning app used in Romania. You receive its name and sometimes its ingredients and how many minutes it takes. {tagRules} Answer in JSON only: {"tags": string[]}""";
+
+    private static final String TAG_RULES = """
+            Use only codes from this list: {tags}. Give every meal the dish is usually eaten at, at most one cuisine and only when the dish clearly belongs to it, and the others only when they surely fit.""";
 
     private AiPrompts() {}
 
@@ -101,7 +109,18 @@ final class AiPrompts {
     }
 
     static String recipeGenerate() {
-        return inTheirLanguage(RECIPE_GENERATE);
+        return inTheirLanguage(withTags(RECIPE_GENERATE));
+    }
+
+    static String recipeTags() {
+        return withTags(RECIPE_TAGS);
+    }
+
+    private static String withTags(String prompt) {
+        var tags = RecipeTags.CODES.entrySet().stream()
+                .map(tag -> tag.getKey() + " (" + tag.getValue() + ")")
+                .collect(Collectors.joining(", "));
+        return prompt.replace("{tagRules}", TAG_RULES).replace("{tags}", tags);
     }
 
     private static String inTheirLanguage(String prompt) {

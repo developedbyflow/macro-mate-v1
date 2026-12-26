@@ -388,6 +388,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/recipes/suggest-tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["suggestRecipeTags"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/recipes/generate": {
         parameters: {
             query?: never;
@@ -806,6 +822,15 @@ export interface components {
             userId: string;
             token: string;
         };
+        RecipeTagsRequest: {
+            name: string;
+            ingredients: string[] | null;
+            /** Format: int32 */
+            prepTimeMin: number | null;
+        };
+        RecipeTagsSuggestion: {
+            tags: string[];
+        };
         RecipeGenerateRequest: {
             prompt: string;
             /** Format: double */
@@ -830,6 +855,7 @@ export interface components {
             difficulty: string;
             /** Format: int32 */
             servings: number;
+            tags: string[];
             ingredients: components["schemas"]["RecipeDraftIngredient"][];
             missing: components["schemas"]["RecipeDraftMissing"][];
         };
@@ -1120,6 +1146,8 @@ export interface components {
             /** Format: uuid */
             photoId: string | null;
             ingredientFoodIds: string[];
+            tags: string[] | null;
+            diet: string | null;
             /** Format: uuid */
             createdBy: string;
             /** Format: uuid */
@@ -1931,6 +1959,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    suggestRecipeTags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeTagsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecipeTagsSuggestion"];
                 };
             };
         };

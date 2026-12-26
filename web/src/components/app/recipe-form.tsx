@@ -9,8 +9,11 @@ import { Textarea } from '@/components/ui/textarea'
 import { useFoodsById } from '@/hooks/use-data'
 import { cn } from '@/lib/utils'
 import { ItemPicker } from './item-picker'
+import { NativeSelect } from './native-select'
 import { NumberStepper } from './number-stepper'
 import { PhotoInput } from './photo'
+import { RecipeTagsField } from './recipe-tags-field'
+import { diets } from '@/lib/recipe-tags'
 import { foodLabel } from '@/lib/food-state'
 
 export function RecipeForm({ initial, submitLabel, onSubmit }: { initial: RecipeDraft; submitLabel: string; onSubmit: (draft: RecipeDraft) => Promise<void> }) {
@@ -102,6 +105,21 @@ export function RecipeForm({ initial, submitLabel, onSubmit }: { initial: Recipe
       </div>
 
       <div className="space-y-5">
+        <RecipeTagsField draft={draft} onChange={(change) => setDraft((d) => ({ ...d, tags: change(d.tags ?? []) }))} />
+
+        <div className="space-y-1.5">
+          <Label htmlFor="diet">{t('recipes.diet.label')}</Label>
+          <NativeSelect id="diet" value={draft.diet ?? 'auto'} onChange={(e) => set('diet', e.target.value)}>
+            <option value="auto">{t('recipes.diet.auto')}</option>
+            {diets.map((diet) => (
+              <option key={diet} value={diet}>
+                {t(`recipes.diet.names.${diet}`)}
+              </option>
+            ))}
+            <option value="none">{t('recipes.diet.none')}</option>
+          </NativeSelect>
+        </div>
+
         <div className="space-y-1.5">
           <Label htmlFor="instructions">{t('recipes.instructions')}</Label>
           <Textarea

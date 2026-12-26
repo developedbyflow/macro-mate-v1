@@ -658,6 +658,34 @@
         }
       }
     },
+    "/api/ai/recipes/suggest-tags" : {
+      "post" : {
+        "tags" : [ "ai-controller" ],
+        "operationId" : "suggestRecipeTags",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecipeTagsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecipeTagsSuggestion"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ai/recipes/generate" : {
       "post" : {
         "tags" : [ "ai-controller" ],
@@ -1440,6 +1468,35 @@
         },
         "required" : [ "token", "userId" ]
       },
+      "RecipeTagsRequest" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "ingredients" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "prepTimeMin" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          }
+        },
+        "required" : [ "ingredients", "name", "prepTimeMin" ]
+      },
+      "RecipeTagsSuggestion" : {
+        "properties" : {
+          "tags" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "tags" ]
+      },
       "RecipeGenerateRequest" : {
         "properties" : {
           "prompt" : {
@@ -1499,6 +1556,12 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "tags" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "ingredients" : {
             "type" : "array",
             "items" : {
@@ -1512,7 +1575,7 @@
             }
           }
         },
-        "required" : [ "difficulty", "ingredients", "instructions", "missing", "name", "prepTimeMin", "servings" ]
+        "required" : [ "difficulty", "ingredients", "instructions", "missing", "name", "prepTimeMin", "servings", "tags" ]
       },
       "RecipeDraftIngredient" : {
         "properties" : {
@@ -2198,6 +2261,15 @@
               "format" : "uuid"
             }
           },
+          "tags" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "diet" : {
+            "type" : [ "string", "null" ]
+          },
           "createdBy" : {
             "type" : "string",
             "format" : "uuid"
@@ -2223,7 +2295,7 @@
             "format" : "int64"
           }
         },
-        "required" : [ "createdAt", "createdBy", "deletedAt", "difficulty", "id", "ingredientFoodIds", "instructions", "kitchenId", "name", "photoId", "prepTimeMin", "updatedAt", "version" ]
+        "required" : [ "createdAt", "createdBy", "deletedAt", "diet", "difficulty", "id", "ingredientFoodIds", "instructions", "kitchenId", "name", "photoId", "prepTimeMin", "tags", "updatedAt", "version" ]
       },
       "RecipeVariantRow" : {
         "properties" : {

@@ -1,6 +1,7 @@
 package com.macromate.sync.tables;
 
 import com.macromate.data.Recipe;
+import com.macromate.data.RecipeTags;
 import com.macromate.sync.rows.RecipeRow;
 import java.util.Set;
 import org.springframework.stereotype.Component;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class RecipeTable extends KitchenTable<Recipe, RecipeRow> {
     private static final Set<String> DIFFICULTIES = Set.of("easy", "medium", "hard");
+    private static final Set<String> DIETS = Set.of("auto", "none", "vegetarian", "vegan", "carnivore");
 
     RecipeTable() {
         super(Recipe.class, RecipeRow.class);
@@ -18,7 +20,13 @@ public class RecipeTable extends KitchenTable<Recipe, RecipeRow> {
         if (row.name().isBlank()) return "name-required";
         if (!DIFFICULTIES.contains(row.difficulty())) return "invalid-difficulty";
         if (row.prepTimeMin() != null && !inRange(row.prepTimeMin(), 0, 1440)) return "invalid-prep-time";
+        if (row.tags() != null && (row.tags().size() > RecipeTags.MAX_COUNT || !row.tags().stream().allMatch(RecipeTable::isValid))) return "invalid-tag";
+        if (row.diet() != null && !DIETS.contains(row.diet())) return "invalid-diet";
         return null;
+    }
+
+    private static boolean isValid(String tag) {
+        return tag != null && !tag.isBlank() && tag.length() <= RecipeTags.MAX_LENGTH;
     }
 
     @Override
@@ -29,6 +37,9 @@ public class RecipeTable extends KitchenTable<Recipe, RecipeRow> {
         e.setDifficulty(row.difficulty());
         e.setPhotoId(row.photoId());
         e.setIngredientFoodIds(row.ingredientFoodIds());
+        // An app from before these doesn't send them, and must not empty them.
+        if (row.tags() != null) e.setTags(row.tags());
+        if (row.diet() != null) e.setDiet(row.diet());
     }
 
     @Override
@@ -41,6 +52,8 @@ public class RecipeTable extends KitchenTable<Recipe, RecipeRow> {
                 e.getDifficulty(),
                 e.getPhotoId(),
                 e.getIngredientFoodIds(),
+                e.getTags(),
+                e.getDiet(),
                 e.getCreatedBy(),
                 e.getKitchenId(),
                 e.getCreatedAt(),

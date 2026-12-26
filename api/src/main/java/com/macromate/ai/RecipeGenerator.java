@@ -35,7 +35,7 @@ class RecipeGenerator {
     private final Messages messages;
 
     private record Answer(
-            String name, String instructions, Double prepTimeMin, String difficulty, Double servings,
+            String name, String instructions, Double prepTimeMin, String difficulty, Double servings, List<String> tags,
             List<Ingredient> ingredients, List<Missing> missing) {
         /** {@code food}: its index in the list we sent. */
         record Ingredient(Integer food, Double grams) {}
@@ -73,6 +73,7 @@ class RecipeGenerator {
                 whole(answer.prepTimeMin(), 20, 1440),
                 DIFFICULTIES.contains(trimmed(answer.difficulty())) ? answer.difficulty().strip() : "easy",
                 whole(answer.servings(), 1, 20),
+                RecipeTagger.known(answer.tags()),
                 gramsByFood.entrySet().stream().map(e -> new RecipeDraft.Ingredient(usable.get(e.getKey()).getId(), Math.rint(e.getValue()))).toList(),
                 PromptText.each(answer.missing())
                         .filter(m -> StringUtils.hasText(m.name()))

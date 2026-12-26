@@ -89,6 +89,32 @@ class SyncTest extends ApiTest {
     }
 
     @Test
+    void aRecipeKeepsItsTagsAndDiet() {
+        var ana = newUser("Ana");
+        var soup = UUID.randomUUID();
+        var blank = UUID.randomUUID();
+        var wrongDiet = UUID.randomUUID();
+        var rejected = ana.push(
+                upsert("recipes", soup, Map.of("name", "Supa", "tags", List.of("lunch", "de post"), "diet", "vegan")),
+                upsert("recipes", blank, Map.of("name", "Supa", "tags", List.of(" "))),
+                upsert("recipes", wrongDiet, Map.of("name", "Supa", "diet", "omnivore")));
+        assertThat(rejected).isEqualTo(Map.of(blank, "invalid-tag", wrongDiet, "invalid-diet"));
+
+        // A version of the app from before the tags leaves them out.
+        ana.push(upsert("recipes", soup, Map.of("name", "Supa de rosii")));
+        var recipe = find(ana.pull(0).get("recipes"), soup);
+        assertThat(recipe.get("name").asString()).isEqualTo("Supa de rosii");
+        assertThat(recipe.at("/tags/0").asString()).isEqualTo("lunch");
+        assertThat(recipe.at("/tags/1").asString()).isEqualTo("de post");
+        assertThat(recipe.get("diet").asString()).isEqualTo("vegan");
+
+        ana.push(upsert("recipes", soup, Map.of("name", "Supa de rosii", "tags", List.of(), "diet", "auto")));
+        recipe = find(ana.pull(0).get("recipes"), soup);
+        assertThat(recipe.get("tags")).isEmpty();
+        assertThat(recipe.get("diet").asString()).isEqualTo("auto");
+    }
+
+    @Test
     void aFoodKeepsItsDescription() {
         var ana = newUser("Ana");
         var shaorma = UUID.randomUUID();

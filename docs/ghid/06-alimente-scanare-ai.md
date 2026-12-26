@@ -148,11 +148,20 @@ După salvare revii de unde ai plecat. Lista își păstrează căutarea și fil
 
 **La rețete e la fel**: pe fiecare card, peste poză, sunt steluța de favorite, creionul și coșul (pe telefon, steluța și trei puncte). Steluța o au toți, pentru că favoritele sunt ale fiecăruia. Editarea și ștergerea le au doar editorii bucătăriei. Ștergerea ia și variantele rețetei (`deleteRecipe`, din `web/src/db/mutations.ts`).
 
+## Etichetele rețetelor
+
+- **Ce sunt**: cuvinte puse pe o rețetă, ca „cină”, „mediteraneană” sau „rapid”. Alegi din cele gata făcute sau scrii una a ta.
+- **Ce câștigi**: găsești repede ce cauți. „cină” + „mediteraneană” arată doar cinele mediteraneene.
+
+Etichetele gata făcute se salvează ca un cod (`dinner`), iar aplicația le traduce. Dacă scrii tu „cina”, se pune tot codul (`tagFrom`, din `web/src/lib/recipe-tags.ts`). Cele scrise de tine rămân cum le-ai scris.
+
+**Dieta** (vegetariană, vegană, carnivoră) nu e o etichetă pusă de mână: aplicația o află din categoriile ingredientelor, la rețetă și la toate variantele ei (`dietOf`, în același fișier). Dacă adaugi pui, „vegetariană” dispare singură. Când nu poate fi sigură, de exemplu la o mâncare gata făcută, nu scrie nimic. Un sos cu carne nu se vede din categorie, așa că poți alege tu dieta în formular.
+
 ## DeepSeek
 
 **DeepSeek** e serviciul de AI. Aplicația folosește modelul `deepseek-flash`, adică DeepSeek-V4.1-Flash: primește text și imagini. Modelul e setat în `application.yml`, fișierul de setări al API-ului, la `deepseek.model`. Codul care îl cheamă e `ai/DeepSeek.java`. Căile către fișierele Java din capitolul ăsta pornesc din `api/src/main/java/com/macromate/`.
 
-DeepSeek face șapte lucruri în aplicație:
+DeepSeek face opt lucruri în aplicație:
 
 | Ce | Endpoint | Cât durează, cam |
 |---|---|---|
@@ -161,6 +170,7 @@ DeepSeek face șapte lucruri în aplicație:
 | traduce numele unui aliment din baza generală | `POST /api/ai/foods/translate-name` | câteva secunde |
 | traduce numele porțiilor lui | `POST /api/ai/foods/translate-portions` | câteva secunde |
 | sugerează categoria unui aliment | `POST /api/ai/foods/suggest-category` | câteva secunde |
+| sugerează etichetele unei rețete | `POST /api/ai/recipes/suggest-tags` | câteva secunde |
 | generează o rețetă dintr-o poftă | `POST /api/ai/recipes/generate` | 10–20 s |
 | recunoaște mâncarea dintr-o poză | `POST /api/ai/meals/scan` | 10–20 s |
 
@@ -204,6 +214,8 @@ Dacă DeepSeek nu răspunde în 15 secunde sau nu e internet, alimentul se salve
 - Ține cont de nume, de marcă și de descriere.
 - Consumă puțin, ca traducerea: o instrucțiune scurtă (`FOOD_CATEGORY`), fără „gândire”.
 - Fără nume, fără internet sau fără cheia DeepSeek, butonul e oprit.
+
+**„Sugerează”, lângă „Etichete”.** Merge la fel, la rețete: AI-ul primește numele, ingredientele și timpul și alege doar din etichetele gata făcute (`ai/RecipeTagger.java`). Le adaugă la ce ai pus deja, nu șterge nimic. Rețetele făcute cu „Generează” vin direct cu etichete.
 - Dacă AI-ul răspunde cu ceva din afara listei, aplicația îți spune să alegi tu. Codul e în `ai/FoodCategorizer.java`.
 
 Notele de proteină și de volum nu vin de la AI: le calculează aplicația din valori, în `proteinGrade` și `volumeGrade` din `web/src/lib/nutrition.ts`.
@@ -312,7 +324,7 @@ Pe lângă ea e o **limită pe zi**, numărată în Postgres, în tabelul `ai_us
 - toată aplicația: 300 (`ai-total-per-day`);
 - un admin: fără limită.
 
-Contează completarea alimentului, traducerea numelui și a porțiilor, sugestia de categorie, rețeta generată și scanarea farfuriei. Ziua e ziua UTC. Cererea se numără chiar înainte de apelul la DeepSeek. Una respinsă de verificările noastre, de exemplu cu o poză prea mare, nu se numără. Una la care DeepSeek dă eroare se numără. Detaliile sunt în [capitolul 15](15-conturi-si-roluri.md).
+Contează completarea alimentului, traducerea numelui și a porțiilor, sugestia de categorie și de etichete, rețeta generată și scanarea farfuriei. Ziua e ziua UTC. Cererea se numără chiar înainte de apelul la DeepSeek. Una respinsă de verificările noastre, de exemplu cu o poză prea mare, nu se numără. Una la care DeepSeek dă eroare se numără. Detaliile sunt în [capitolul 15](15-conturi-si-roluri.md).
 
 ## Când AI-ul nu merge
 

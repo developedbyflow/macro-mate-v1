@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { Ban, ChefHat, ChevronRight, Clock, Pencil, Plus, Star, Trash2 } from 'lucide-react'
+import { Ban, ChefHat, ChevronRight, Clock, Leaf, Pencil, Plus, Star, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { GradeBadges } from '@/components/app/badges'
@@ -8,6 +8,7 @@ import { MacroLine } from '@/components/app/nutrients'
 import { PageHeader } from '@/components/app/page-header'
 import { Photo } from '@/components/app/photo'
 import { ToggleTile } from '@/components/app/toggle-tile'
+import { dietOf, groupOf, tagLabel, tagsOf } from '@/lib/recipe-tags'
 import { difficultyLabel, recipeSteps } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { deleteRecipe } from '@/db/mutations'
@@ -20,6 +21,9 @@ import { foodLabel } from '@/lib/food-state'
 export const Route = createFileRoute('/_app/recipes/$recipeId/')({
   component: RecipePage,
 })
+
+/** Opens the list with the recipes like this one. */
+const tagLink = 'flex items-center gap-1 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground hover:bg-muted active:bg-muted'
 
 function RecipePage() {
   const { t } = useTranslation()
@@ -45,6 +49,8 @@ function RecipePage() {
   const favorite = inProfile(profile, 'favoriteRecipeIds', recipe.id)
   const excluded = inProfile(profile, 'excludedRecipeIds', recipe.id)
   const steps = recipeSteps(recipe.instructions)
+  const tags = tagsOf(recipe)
+  const diet = dietOf(recipe, variants, foods)
 
   return (
     <>
@@ -74,6 +80,28 @@ function RecipePage() {
             </span>
             <span>{t('recipes.detail.by', { name: users.get(recipe.createdBy) ?? '—' })}</span>
           </div>
+
+          {(tags.length > 0 || diet) && (
+            <ul className="flex flex-wrap gap-1.5" aria-label={t('recipes.tags.title')}>
+              {tags.map((tag) => {
+                const group = groupOf(tag)
+                return (
+                  <li key={tag}>
+                    <Link to="/recipes" search={group === 'other' ? { tags: [tag] } : { [group]: tag }} className={tagLink}>
+                      {tagLabel(tag)}
+                    </Link>
+                  </li>
+                )
+              })}
+              {diet && (
+                <li>
+                  <Link to="/recipes" search={{ diet }} className={tagLink}>
+                    <Leaf className="size-3" /> {t(`recipes.diet.names.${diet}`)}
+                  </Link>
+                </li>
+              )}
+            </ul>
+          )}
 
           <div className="grid grid-cols-2 gap-2">
             <ToggleTile

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
+/** {@code tags} and {@code diet} are null only from a version of the app that doesn't know them, and then they stay as they are. */
 public record RecipeRow(
         UUID id,
         String name,
@@ -16,6 +17,8 @@ public record RecipeRow(
         String difficulty,
         @Nullable UUID photoId,
         List<UUID> ingredientFoodIds,
+        @Nullable List<String> tags,
+        @Nullable String diet,
         UUID createdBy,
         UUID kitchenId,
         Instant createdAt,

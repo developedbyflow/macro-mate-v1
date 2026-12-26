@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ChevronDown, Droplet, Dumbbell, House, MapPin, Plus, Refrigerator, Salad, type LucideIcon } from 'lucide-react'
+import { Droplet, Dumbbell, House, MapPin, Plus, Refrigerator, Salad, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import type { Food } from '@/api/types'
 import { GradeBadges } from '@/components/app/badges'
 import { ConfirmDelete } from '@/components/app/confirm-delete'
+import { Chip, FilterSelect } from '@/components/app/filters'
 import { FoodTable } from '@/components/app/food-table'
 import { KitchenLabel } from '@/components/app/kitchen-label'
 import { PageHeader } from '@/components/app/page-header'
@@ -213,53 +214,7 @@ function ScopeButton({ active, onClick, children }: { active: boolean; onClick: 
   )
 }
 
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        'flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors',
-        active ? 'border-primary bg-primary text-primary-foreground' : 'bg-card text-muted-foreground',
-      )}
-    >
-      {children}
-    </button>
-  )
-}
-
 function GradeSelect({ label, ...props }: { icon: LucideIcon; label: string; value?: string; onChange: (value?: string) => void }) {
   const { t } = useTranslation()
   return <FilterSelect label={label} all={t('foods.list.gradeAll', { label })} options={['A', 'B', 'C'].map((g) => ({ value: g, label: `${label} ${g}` }))} {...props} />
-}
-
-type FilterSelectProps = {
-  icon: LucideIcon
-  label: string
-  all: string
-  options: { value: string; label: string }[]
-  value?: string
-  onChange: (value?: string) => void
-}
-
-function FilterSelect({ icon: Icon, label, all, options, value, onChange }: FilterSelectProps) {
-  return (
-    <label
-      className={cn(
-        'relative flex shrink-0 cursor-pointer items-center gap-1 rounded-full border py-1 pr-6 pl-3 text-xs font-medium whitespace-nowrap transition-colors',
-        value ? 'border-primary bg-primary text-primary-foreground' : 'bg-card text-muted-foreground',
-      )}
-    >
-      <Icon className="size-3.5" />
-      <select aria-label={label} value={value ?? ''} onChange={(e) => onChange(e.target.value || undefined)} className="cursor-pointer appearance-none bg-transparent outline-none">
-        <option value="">{all}</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-2 size-3" />
-    </label>
-  )
 }
