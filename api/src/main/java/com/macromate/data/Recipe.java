@@ -27,4 +27,8 @@ public class Recipe extends KitchenEntity {
     private List<String> tags = new ArrayList<>();
     /** "auto": the app reads it from the ingredients. */
     private String diet = "auto";
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<StepPhoto> stepPhotos = new ArrayList<>();
+    /** A link to a clip, or empty. */
+    private String videoUrl = "";
 }

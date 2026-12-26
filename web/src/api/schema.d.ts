@@ -1148,6 +1148,8 @@ export interface components {
             ingredientFoodIds: string[];
             tags: string[] | null;
             diet: string | null;
+            stepPhotos: components["schemas"]["RecipeRowStepPhoto"][] | null;
+            videoUrl: string | null;
             /** Format: uuid */
             createdBy: string;
             /** Format: uuid */
@@ -1160,6 +1162,12 @@ export interface components {
             deletedAt: string | null;
             /** Format: int64 */
             version: number;
+        };
+        RecipeRowStepPhoto: {
+            /** Format: int32 */
+            step: number;
+            /** Format: uuid */
+            photoId: string;
         };
         RecipeVariantRow: {
             /** Format: uuid */

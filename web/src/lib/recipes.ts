@@ -1,7 +1,7 @@
 import type { Recipe } from '@/api/types'
 import i18n from '@/i18n'
 
-export type RecipeDraft = Pick<Recipe, 'name' | 'instructions' | 'prepTimeMin' | 'difficulty' | 'photoId' | 'ingredientFoodIds' | 'tags' | 'diet'>
+export type RecipeDraft = Pick<Recipe, 'name' | 'instructions' | 'prepTimeMin' | 'difficulty' | 'photoId' | 'ingredientFoodIds' | 'tags' | 'diet' | 'stepPhotos' | 'videoUrl'>
 
 export const difficulties = [
   {
@@ -28,13 +28,6 @@ export function difficultyLabel(value: string) {
   return difficulties.find((d) => d.value === value)?.label ?? value
 }
 
-export function recipeSteps(instructions: string) {
-  return instructions
-    .split('\n')
-    .map((step) => step.replace(/^\s*(\d+\s*[.)]|[-•*])\s*/, '').trim())
-    .filter(Boolean)
-}
-
 export function emptyRecipe(): RecipeDraft {
-  return { name: '', instructions: '', prepTimeMin: 20, difficulty: 'easy', photoId: null, ingredientFoodIds: [], tags: [], diet: 'auto' }
+  return { name: '', instructions: '', prepTimeMin: 20, difficulty: 'easy', photoId: null, ingredientFoodIds: [], tags: [], diet: 'auto', stepPhotos: [], videoUrl: '' }
 }

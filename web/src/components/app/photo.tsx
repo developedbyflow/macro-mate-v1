@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Camera, ImageOff, X } from 'lucide-react'
+import { Camera, ImageOff, Loader2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createPortal } from 'react-dom'
@@ -80,7 +80,15 @@ function LargePhoto({ url, zoom }: { url: string; zoom: PhotoZoom }) {
   )
 }
 
-export function PhotoInput({ value, onChange, label }: { value: string | null; onChange: (id: string | null) => void; label?: string }) {
+type PhotoInputProps = {
+  value: string | null
+  onChange: (id: string | null) => void
+  label?: string
+  /** Only a camera button until there is a photo, for a row in a list. */
+  small?: boolean
+}
+
+export function PhotoInput({ value, onChange, label, small }: PhotoInputProps) {
   const { t } = useTranslation()
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
@@ -98,19 +106,30 @@ export function PhotoInput({ value, onChange, label }: { value: string | null; o
   }
 
   return (
-    <div className="size-28 shrink-0 lg:size-36">
+    <div className={cn('shrink-0', !small ? 'size-28 lg:size-36' : value ? 'size-16' : 'size-9')}>
       {value ? (
         <div className="relative size-full overflow-hidden rounded-xl">
           <Photo id={value} zoomable className="size-full bg-white object-contain" />
           <button
             type="button"
-            className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-black/60 text-white"
+            className={cn('absolute flex items-center justify-center rounded-full bg-black/60 text-white', small ? 'top-0.5 right-0.5 size-6' : 'top-2 right-2 size-8')}
             aria-label={t('common.removePhoto')}
             onClick={() => onChange(null)}
           >
             <X className="size-4" />
           </button>
         </div>
+      ) : small ? (
+        <button
+          type="button"
+          onClick={() => input.current?.click()}
+          disabled={busy}
+          aria-label={label ?? t('common.addPhoto')}
+          title={label ?? t('common.addPhoto')}
+          className="flex size-full items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted disabled:opacity-50"
+        >
+          {busy ? <Loader2 className="size-5 animate-spin" /> : <Camera className="size-5" />}
+        </button>
       ) : (
         <button
           type="button"

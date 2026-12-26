@@ -7,9 +7,11 @@ import { ConfirmDelete } from '@/components/app/confirm-delete'
 import { MacroLine } from '@/components/app/nutrients'
 import { PageHeader } from '@/components/app/page-header'
 import { Photo } from '@/components/app/photo'
+import { RecipeSteps } from '@/components/app/recipe-steps'
+import { RecipeVideo } from '@/components/app/recipe-video'
 import { ToggleTile } from '@/components/app/toggle-tile'
 import { dietOf, groupOf, tagLabel, tagsOf } from '@/lib/recipe-tags'
-import { difficultyLabel, recipeSteps } from '@/lib/recipes'
+import { difficultyLabel } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { deleteRecipe } from '@/db/mutations'
 import { useCanEditKitchen, useFoodsById, useProfile, useRecipe, useRecipeVariants, useUsersById } from '@/hooks/use-data'
@@ -48,7 +50,6 @@ function RecipePage() {
 
   const favorite = inProfile(profile, 'favoriteRecipeIds', recipe.id)
   const excluded = inProfile(profile, 'excludedRecipeIds', recipe.id)
-  const steps = recipeSteps(recipe.instructions)
   const tags = tagsOf(recipe)
   const diet = dietOf(recipe, variants, foods)
 
@@ -178,21 +179,9 @@ function RecipePage() {
             </ul>
           </section>
 
-          <section className="space-y-2">
-            <h2 className="font-semibold">{t('recipes.instructions')}</h2>
-            {steps.length > 0 ? (
-              <ol className="space-y-2">
-                {steps.map((step, index) => (
-                  <li key={index} className="flex gap-3 text-sm leading-relaxed">
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">{index + 1}</span>
-                    <span className="pt-0.5">{step.replace(/^\d+[.)]\s*/, '')}</span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="text-sm text-muted-foreground">{t('recipes.detail.notWritten')}</p>
-            )}
-          </section>
+          {recipe.videoUrl && <RecipeVideo link={recipe.videoUrl} />}
+
+          <RecipeSteps recipe={recipe} />
 
           {canEdit && (
             <div className="border-t pt-4">

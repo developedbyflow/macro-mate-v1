@@ -2270,6 +2270,15 @@
           "diet" : {
             "type" : [ "string", "null" ]
           },
+          "stepPhotos" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/RecipeRowStepPhoto"
+            }
+          },
+          "videoUrl" : {
+            "type" : [ "string", "null" ]
+          },
           "createdBy" : {
             "type" : "string",
             "format" : "uuid"
@@ -2295,7 +2304,20 @@
             "format" : "int64"
           }
         },
-        "required" : [ "createdAt", "createdBy", "deletedAt", "diet", "difficulty", "id", "ingredientFoodIds", "instructions", "kitchenId", "name", "photoId", "prepTimeMin", "tags", "updatedAt", "version" ]
+        "required" : [ "createdAt", "createdBy", "deletedAt", "diet", "difficulty", "id", "ingredientFoodIds", "instructions", "kitchenId", "name", "photoId", "prepTimeMin", "stepPhotos", "tags", "updatedAt", "version", "videoUrl" ]
+      },
+      "RecipeRowStepPhoto" : {
+        "properties" : {
+          "step" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "photoId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "photoId", "step" ]
       },
       "RecipeVariantRow" : {
         "properties" : {

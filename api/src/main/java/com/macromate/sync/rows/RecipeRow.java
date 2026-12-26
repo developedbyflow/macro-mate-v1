@@ -8,7 +8,10 @@ import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
-/** {@code tags} and {@code diet} are null only from a version of the app that doesn't know them, and then they stay as they are. */
+/**
+ * {@code tags}, {@code diet}, {@code stepPhotos} and {@code videoUrl} are null only from a version of the app that
+ * doesn't know them, and then they stay as they are.
+ */
 public record RecipeRow(
         UUID id,
         String name,
@@ -19,6 +22,8 @@ public record RecipeRow(
         List<UUID> ingredientFoodIds,
         @Nullable List<String> tags,
         @Nullable String diet,
+        @Nullable List<StepPhoto> stepPhotos,
+        @Nullable String videoUrl,
         UUID createdBy,
         UUID kitchenId,
         Instant createdAt,
@@ -26,6 +31,9 @@ public record RecipeRow(
         @Nullable Instant deletedAt,
         Long version
 ) implements SyncRow {
+    /** {@code step}: its line in the instructions, from 0. */
+    public record StepPhoto(int step, UUID photoId) {}
+
     public RecipeRow {
         name = orEmpty(name);
         instructions = orEmpty(instructions);

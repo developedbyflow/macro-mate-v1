@@ -157,6 +157,24 @@ Etichetele gata făcute se salvează ca un cod (`dinner`), iar aplicația le tra
 
 **Dieta** (vegetariană, vegană, carnivoră) nu e o etichetă pusă de mână: aplicația o află din categoriile ingredientelor, la rețetă și la toate variantele ei (`dietOf`, în același fișier). Dacă adaugi pui, „vegetariană” dispare singură. Când nu poate fi sigură, de exemplu la o mâncare gata făcută, nu scrie nimic. Un sos cu carne nu se vede din categorie, așa că poți alege tu dieta în formular.
 
+## Pașii unei rețete
+
+- **Ce sunt**: un rând pentru fiecare pas, numerotat singur, cu o poză dacă vrei. Rețeta poate avea și un link de clip.
+- **Ce câștigi**: când gătești, atingi pasul făcut și se taie, ca pe o listă, deci știi mereu unde ai rămas.
+
+Textul pașilor stă în `instructions`, un pas pe rând, iar pozele în `step_photos`, cu numărul rândului. La salvare, pozele se leagă din nou de rândurile lor (`stepsToSave`, din `web/src/lib/recipe-steps.ts`).
+
+Bifele nu pleacă la server: stau pe telefon, în `localStorage`, doar pentru ziua de azi (`web/src/lib/cooking.ts`). Dacă gătiți amândoi, fiecare are bifele lui.
+
+Clipul e un link. Dacă e de pe YouTube, Google Drive, TikTok sau Instagram, se vede direct în rețetă, într-un **iframe**: o fereastră în care rulează pagina altui site. De acolo vine și riscul, așa că sunt patru limite:
+
+- **Adresa o construiește aplicația** (`playerOf`, din `web/src/lib/video.ts`). Din linkul tău ia doar codul clipului și îl pune într-o adresă știută. Un link de pe alt site rămâne buton.
+- **`sandbox`**: playerul poate rula și poate deschide site-ul lui într-un tab nou, dar nu poate duce aplicația pe altă pagină și nu poate descărca fișiere.
+- **`Content-Security-Policy`**, în `deploy/Caddyfile`: browserul blochează orice alt site într-un iframe, chiar dacă am greși noi în cod. Tot de acolo, niciun alt site nu poate afișa MacroMate în el.
+- **Serverul acceptă numai adrese `http` și `https`**, deci nu ceva ca `javascript:`.
+
+Playerul nu are acces la contul tău sau la datele din aplicație, pentru că browserul ține separat site-urile diferite. YouTube, Google, TikTok și Instagram află însă că te-ai uitat la clip, ca atunci când intri pe site-ul lor.
+
 ## DeepSeek
 
 **DeepSeek** e serviciul de AI. Aplicația folosește modelul `deepseek-flash`, adică DeepSeek-V4.1-Flash: primește text și imagini. Modelul e setat în `application.yml`, fișierul de setări al API-ului, la `deepseek.model`. Codul care îl cheamă e `ai/DeepSeek.java`. Căile către fișierele Java din capitolul ăsta pornesc din `api/src/main/java/com/macromate/`.
@@ -259,7 +277,7 @@ Câteva alegeri, cu motivul lor:
 - **Cămara are întâietate.** În listă, alimentele din cămara bucătăriei tale au semnul `pantry`, iar cele care îți plac semnul `liked`. Promptul cere să le folosească întâi pe cele din cămară, apoi pe cele care îți plac.
 - **Valorile le calculează aplicația, nu AI-ul.** Ciorna arată calorii calculate din alimentele din bază, cu aceleași formule ca peste tot în aplicație.
 - **Ce lipsește din bază vine separat** („Lipsesc din bază”). Nu intră în calcul până nu adaugi alimentul.
-- **Pașii vin fără numere.** Promptul cere câte un pas pe rând, fără numere. DeepSeek mai pune uneori „1.”, așa că `recipeSteps` din `web/src/lib/recipes.ts` scoate numerele și liniuțele de la începutul rândurilor. Altfel, pe ecran ar apărea „1. 1. Spală merele”.
+- **Pașii vin fără numere.** Promptul cere câte un pas pe rând, fără numere. DeepSeek mai pune uneori „1.”, așa că `recipeSteps` din `web/src/lib/recipe-steps.ts` scoate numerele și liniuțele de la începutul rândurilor. Altfel, pe ecran ar apărea „1. 1. Spală merele”.
 - **Limba.** Numele, pașii și ce lipsește vin în limba aplicației.
 
 ## Scanarea farfuriei

@@ -115,6 +115,32 @@ class SyncTest extends ApiTest {
     }
 
     @Test
+    void aRecipeKeepsThePhotosOfItsStepsAndItsVideo() {
+        var ana = newUser("Ana");
+        var soup = UUID.randomUUID();
+        var photo = UUID.randomUUID();
+        var script = UUID.randomUUID();
+        var noPhoto = UUID.randomUUID();
+        var rejected = ana.push(
+                upsert("recipes", soup, Map.of("name", "Supa", "instructions", "Taie.\nFierbe.", "stepPhotos", List.of(Map.of("step", 1, "photoId", photo)), "videoUrl", "https://example.com/supa")),
+                upsert("recipes", script, Map.of("name", "Supa", "videoUrl", "javascript:alert(1)")),
+                upsert("recipes", noPhoto, Map.of("name", "Supa", "stepPhotos", List.of(Map.of("step", 0)))));
+        assertThat(rejected).isEqualTo(Map.of(script, "invalid-video", noPhoto, "invalid-step-photo"));
+
+        // A version of the app from before them leaves them out.
+        ana.push(upsert("recipes", soup, Map.of("name", "Supa de rosii", "instructions", "Taie.\nFierbe.")));
+        var recipe = find(ana.pull(0).get("recipes"), soup);
+        assertThat(recipe.at("/stepPhotos/0/step").asInt()).isEqualTo(1);
+        assertThat(recipe.at("/stepPhotos/0/photoId").asString()).isEqualTo(photo.toString());
+        assertThat(recipe.get("videoUrl").asString()).isEqualTo("https://example.com/supa");
+
+        ana.push(upsert("recipes", soup, Map.of("name", "Supa de rosii", "stepPhotos", List.of(), "videoUrl", "")));
+        recipe = find(ana.pull(0).get("recipes"), soup);
+        assertThat(recipe.get("stepPhotos")).isEmpty();
+        assertThat(recipe.get("videoUrl").asString()).isEmpty();
+    }
+
+    @Test
     void aFoodKeepsItsDescription() {
         var ana = newUser("Ana");
         var shaorma = UUID.randomUUID();

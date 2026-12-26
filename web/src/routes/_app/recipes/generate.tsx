@@ -11,9 +11,11 @@ import { useAiStatus } from '@/hooks/use-ai-status'
 import { MacroLine } from '@/components/app/nutrients'
 import { NumberStepper } from '@/components/app/number-stepper'
 import { PageHeader } from '@/components/app/page-header'
+import { StepNumber } from '@/components/app/step-number'
 import { ReadOnlyPage } from '@/components/app/read-only-page'
 import { tagLabel } from '@/lib/recipe-tags'
-import { difficultyLabel, recipeSteps } from '@/lib/recipes'
+import { recipeSteps } from '@/lib/recipe-steps'
+import { difficultyLabel } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Textarea } from '@/components/ui/textarea'
@@ -81,6 +83,8 @@ function GeneratePage() {
         ingredientFoodIds: draft.ingredients.map((i) => i.foodId),
         tags: draft.tags,
         diet: 'auto',
+        stepPhotos: [],
+        videoUrl: '',
       },
       ownerId,
     )
@@ -203,8 +207,8 @@ function DraftPreview({ draft, onSave, onRetry, retrying }: { draft: RecipeDraft
       <ol className="space-y-2">
         {steps.map((step, index) => (
           <li key={index} className="flex gap-3 text-sm leading-relaxed">
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">{index + 1}</span>
-            <span className="pt-0.5">{step.replace(/^\d+[.)]\s*/, '')}</span>
+            <StepNumber number={index + 1} />
+            <span className="pt-0.5">{step}</span>
           </li>
         ))}
       </ol>
