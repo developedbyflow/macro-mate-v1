@@ -24,6 +24,7 @@ export const recipes = {
       italian: 'Italian',
       asian: 'Asian',
       mexican: 'Mexican',
+      international: 'international',
       quick: 'quick',
       to_go: 'to go',
       dessert: 'dessert',

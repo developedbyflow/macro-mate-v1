@@ -8,7 +8,7 @@ import { normalize } from './search'
 /** The tags the app offers. The server has the same codes in RecipeTags.java, for the AI. */
 export const tagGroups = {
   meal: ['breakfast', 'lunch', 'dinner', 'snack'],
-  cuisine: ['mediterranean', 'romanian', 'italian', 'asian', 'mexican'],
+  cuisine: ['mediterranean', 'romanian', 'italian', 'asian', 'mexican', 'international'],
   other: ['quick', 'to_go', 'dessert'],
 } as const
 

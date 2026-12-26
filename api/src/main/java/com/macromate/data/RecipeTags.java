@@ -23,6 +23,7 @@ public final class RecipeTags {
         codes.put("italian", "cuisine");
         codes.put("asian", "cuisine");
         codes.put("mexican", "cuisine");
+        codes.put("international", "cuisine, for a dish that belongs to none of the others");
         codes.put("quick", "ready in at most 20 minutes");
         codes.put("to_go", "easy to carry in a box and good cold or reheated");
         codes.put("dessert", "sweet, eaten after a meal or as a treat");

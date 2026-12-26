@@ -233,7 +233,7 @@ Dacă DeepSeek nu răspunde în 15 secunde sau nu e internet, alimentul se salve
 - Consumă puțin, ca traducerea: o instrucțiune scurtă (`FOOD_CATEGORY`), fără „gândire”.
 - Fără nume, fără internet sau fără cheia DeepSeek, butonul e oprit.
 
-**„Sugerează”, lângă „Etichete”.** Merge la fel, la rețete: AI-ul primește numele, ingredientele și timpul și alege doar din etichetele gata făcute (`ai/RecipeTagger.java`). Le adaugă la ce ai pus deja, nu șterge nimic. Rețetele făcute cu „Generează” vin direct cu etichete.
+**„Sugerează”, lângă „Etichete”.** Merge la fel, la rețete: AI-ul primește numele, ingredientele și timpul și alege doar din etichetele gata făcute (`ai/RecipeTagger.java`). Le adaugă la ce ai pus deja, nu șterge nimic. Bucătăria aleasă de tine rămâne singura; altfel pune una, iar când nu se potrivește niciuna, „internațională”. Rețetele făcute cu „Generează” vin direct cu etichete.
 - Dacă AI-ul răspunde cu ceva din afara listei, aplicația îți spune să alegi tu. Codul e în `ai/FoodCategorizer.java`.
 
 Notele de proteină și de volum nu vin de la AI: le calculează aplicația din valori, în `proteinGrade` și `volumeGrade` din `web/src/lib/nutrition.ts`.

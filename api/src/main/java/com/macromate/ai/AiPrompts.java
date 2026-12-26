@@ -76,7 +76,7 @@ final class AiPrompts {
             Choose the tags of this recipe for a meal-planning app used in Romania. You receive its name and sometimes its ingredients and how many minutes it takes. {tagRules} Answer in JSON only: {"tags": string[]}""";
 
     private static final String TAG_RULES = """
-            Use only codes from this list: {tags}. Give every meal the dish is usually eaten at, at most one cuisine and only when the dish clearly belongs to it, and the others only when they surely fit.""";
+            Use only codes from this list: {tags}. Give every meal the dish is usually eaten at, exactly one cuisine ("international" unless the dish clearly belongs to another one), and the others only when they surely fit.""";
 
     private AiPrompts() {}
 

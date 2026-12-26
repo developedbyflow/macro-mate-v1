@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { useAiStatus } from '@/hooks/use-ai-status'
 import { useFoodsById, useRecipes } from '@/hooks/use-data'
 import { foodName } from '@/lib/food-name'
-import { maxTagLength, maxTags, ownTags, tagFrom, tagGroups, tagLabel, type TagGroup } from '@/lib/recipe-tags'
+import { groupOf, maxTagLength, maxTags, ownTags, tagFrom, tagGroups, tagLabel, type TagGroup } from '@/lib/recipe-tags'
 import type { RecipeDraft } from '@/lib/recipes'
 import { Chip } from './filters'
 
@@ -24,6 +24,7 @@ export function RecipeTagsField({ draft, onChange }: { draft: RecipeDraft; onCha
   const tags = draft.tags ?? []
   const own = ownTags([...recipes, draft])
   const full = tags.length >= maxTags
+  const hasCuisine = tags.some((tag) => groupOf(tag) === 'cuisine')
 
   const suggest = useMutation({
     mutationFn: () =>
@@ -32,7 +33,9 @@ export function RecipeTagsField({ draft, onChange }: { draft: RecipeDraft; onCha
         ingredients: draft.ingredientFoodIds.flatMap((id) => foodName(foods.get(id)) ?? []),
         prepTimeMin: draft.prepTimeMin,
       }),
-    onSuccess: ({ tags: suggested }) => {
+    onSuccess: (result) => {
+      // The cuisine you chose stays the only one.
+      const suggested = hasCuisine ? result.tags.filter((tag) => groupOf(tag) !== 'cuisine') : result.tags
       onChange((current) => [...new Set([...current, ...suggested])].slice(0, maxTags))
       toast.success(t('recipes.tags.suggested', { tags: suggested.map(tagLabel).join(', ') }))
     },
