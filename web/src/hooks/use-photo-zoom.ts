@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 
 
 /** So that moving the mouse across a list doesn't open every photo on the way. */
 const hoverDelay = 200
-const pressDelay = 1000
+/** Longer than a tap, which opens the food. */
+const pressDelay = 300
 /** How far a finger may slip, in px, before it counts as moving away. */
 const slip = 10
 
