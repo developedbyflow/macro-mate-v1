@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Food } from '@/api/types'
-import { addSeasoning, groupsToSave, ingredientGroups, putInVariant, removeFromVariant, removeSeasoning, seasoningGrams, startingIngredients, swapInVariant, variantGroups } from './recipe-ingredients'
+import { ingredientGroups, ingredientsOf, putInVariant, removeFromVariant, seasoningGrams, startingIngredients, swapInVariant, variantGroups } from './recipe-ingredients'
 
 const dish = {
   ingredientFoodIds: ['turkey', 'oil', 'salt', 'rice', 'cabbage'],
@@ -18,9 +18,8 @@ const groups = [
 const food = (over: Partial<Food>) => ({ sodiumMg: 0, portions: [], ...over }) as unknown as Food
 
 describe('the ingredients of a recipe', () => {
-  it('puts each seasoning under its ingredient, and back', () => {
+  it('puts each seasoning under its ingredient', () => {
     expect(ingredientGroups(dish)).toEqual(groups)
-    expect(groupsToSave(groups)).toEqual(dish)
   })
 
   it('never hides an ingredient', () => {
@@ -32,17 +31,6 @@ describe('the ingredients of a recipe', () => {
       { foodId: 'b', forFoodId: 'a' },
     ]
     expect(ingredientGroups({ ingredientFoodIds: ['a', 'b'], seasonings: circle })).toEqual(alone(['a', 'b']))
-  })
-
-  it('moves an ingredient under another one', () => {
-    expect(addSeasoning(groups, 'turkey', 'cabbage')).toEqual([{ foodId: 'turkey', seasonings: ['oil', 'salt', 'cabbage'] }, groups[1]])
-    expect(addSeasoning(groups, 'cabbage', 'rice')[1]).toEqual({ foodId: 'cabbage', seasonings: ['rice', 'salt'] })
-    expect(addSeasoning(groups, 'rice', 'salt')).toEqual(groups)
-    expect(addSeasoning(groups, 'rice', 'rice')).toEqual(groups)
-  })
-
-  it('takes a seasoning off one ingredient only', () => {
-    expect(removeSeasoning(groups, 'rice', 'salt').map((g) => g.seasonings)).toEqual([['oil', 'salt'], [], []])
   })
 })
 
@@ -65,6 +53,20 @@ describe('the ingredients of a variant', () => {
       ['cabbage', 100, null],
     ])
     expect(seasoningGrams(foods.get('sauce'))).toBe(5)
+  })
+
+  it('gives the recipe the foods of all its variants', () => {
+    expect(ingredientsOf([{ ingredients: list }])).toEqual(dish)
+    const other = [
+      { foodId: 'chicken', grams: 200, forFoodId: null },
+      { foodId: 'salt', grams: 1, forFoodId: 'chicken' },
+      { foodId: 'rice', grams: 50 },
+    ]
+    expect(ingredientsOf([{ ingredients: list }, { ingredients: other }])).toEqual({
+      ingredientFoodIds: [...dish.ingredientFoodIds, 'chicken'],
+      seasonings: [...dish.seasonings, { foodId: 'salt', forFoodId: 'chicken' }],
+    })
+    expect(ingredientsOf([{ ingredients: [] }])).toEqual({ ingredientFoodIds: [], seasonings: [] })
   })
 
   it('groups them, and one without its ingredient stands alone', () => {

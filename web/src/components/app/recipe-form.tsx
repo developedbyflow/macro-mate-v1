@@ -1,35 +1,42 @@
-import { Plus, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
-import { difficulties, type RecipeDraft } from '@/lib/recipes'
+import type { RecipeVariant, VariantIngredient } from '@/api/types'
+import type { FirstVariant } from '@/db/recipes'
+import { difficulties, variantName, type RecipeDraft } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useFoodsById } from '@/hooks/use-data'
 import { cn } from '@/lib/utils'
-import { ItemPicker } from './item-picker'
-import { AddSeasoning } from './add-seasoning'
+import { IngredientsEditor } from './ingredients-editor'
+import { MacroLine } from './nutrients'
 import { NativeSelect } from './native-select'
 import { NumberStepper } from './number-stepper'
 import { PhotoInput } from './photo'
 import { RecipeTagsField } from './recipe-tags-field'
 import { StepsInput } from './steps-input'
 import { diets } from '@/lib/recipe-tags'
-import { addSeasoning, groupsToSave, ingredientGroups, removeSeasoning, seasoningCategories, type IngredientGroup } from '@/lib/recipe-ingredients'
 import { stepRow, stepsOf, stepsToSave } from '@/lib/recipe-steps'
+import { variantTotals } from '@/lib/nutrition'
 import { isOnDrive, videoLink } from '@/lib/video'
-import { foodLabel } from '@/lib/food-state'
 
-export function RecipeForm({ initial, submitLabel, onSubmit }: { initial: RecipeDraft; submitLabel: string; onSubmit: (draft: RecipeDraft) => Promise<void> }) {
+type Props = {
+  initial: RecipeDraft
+  /** Of a recipe that exists. Its ingredients are changed in its variants. */
+  foodIds?: string[]
+  submitLabel: string
+  onSubmit: (draft: RecipeDraft, first: FirstVariant) => Promise<void>
+}
+
+export function RecipeForm({ initial, foodIds, submitLabel, onSubmit }: Props) {
   const { t } = useTranslation()
   const [draft, setDraft] = useState(initial)
   const [steps, setSteps] = useState(() => {
     const written = stepsOf(initial)
     return written.length > 0 ? written.map(stepRow) : [stepRow()]
   })
-  /** For an ingredient, or for what goes on one. */
-  const [picking, setPicking] = useState<{ open: boolean; forFoodId?: string }>({ open: false })
+  const [servings, setServings] = useState(1)
+  const [ingredients, setIngredients] = useState<VariantIngredient[]>([])
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const foods = useFoodsById()
@@ -38,27 +45,7 @@ export function RecipeForm({ initial, submitLabel, onSubmit }: { initial: Recipe
     setDraft((d) => ({ ...d, [key]: value }))
   }
 
-  const groups = ingredientGroups(draft)
-  const setGroups = (next: IngredientGroup[]) => setDraft((d) => ({ ...d, ...groupsToSave(next) }))
-  const labelOf = (id: string) => foodLabel(foods.get(id)) ?? t('fallback.deletedFood')
-  const isSeasoning = (id: string) => seasoningCategories.has(foods.get(id)?.category ?? '')
-
-  const pickedIds = picking.forFoodId ? (groups.find((g) => g.foodId === picking.forFoodId)?.seasonings ?? []) : groups.map((g) => g.foodId)
-
-  /** Picked once it is added, picked again it is taken off. */
-  function toggle(foodId: string) {
-    const { forFoodId } = picking
-    if (forFoodId) return setGroups(pickedIds.includes(foodId) ? removeSeasoning(groups, forFoodId, foodId) : addSeasoning(groups, forFoodId, foodId))
-    const own = groups.find((g) => g.foodId === foodId)
-    if (own) {
-      if (own.seasonings.length === 0) setGroups(groups.filter((g) => g !== own))
-      else toast(t('recipes.hasSeasonings', { food: labelOf(foodId) }))
-      return
-    }
-    const main = groups.find((g) => g.seasonings.includes(foodId))
-    if (main) toast(t('recipes.alreadySeasoning', { food: labelOf(foodId), main: labelOf(main.foodId) }))
-    else setGroups([...groups, { foodId, seasonings: [] }])
-  }
+  const { perServing } = variantTotals({ servings, ingredients } as RecipeVariant, foods)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -79,7 +66,7 @@ export function RecipeForm({ initial, submitLabel, onSubmit }: { initial: Recipe
     setError(null)
     setSaving(true)
     try {
-      await onSubmit({ ...draft, ...stepsToSave(steps), videoUrl, name: draft.name.trim() })
+      await onSubmit({ ...draft, ...stepsToSave(steps), videoUrl, name: draft.name.trim() }, { name: variantName(perServing.kcal), servings, ingredients })
     } finally {
       setSaving(false)
     }
@@ -119,58 +106,29 @@ export function RecipeForm({ initial, submitLabel, onSubmit }: { initial: Recipe
         </div>
 
         <section className="space-y-2">
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold">{t('recipes.ingredients')}</h2>
-            <span className="text-xs text-muted-foreground">{t('recipes.form.ingredientsHint')}</span>
-          </div>
-          <ul className="divide-y rounded-xl border bg-card">
-            {groups.map(({ foodId, seasonings }) => (
-              <li key={foodId} className="py-1 pr-1 pl-4">
-                <div className="flex items-center gap-2">
-                  <span className="line-clamp-2 flex-1 text-sm">{labelOf(foodId)}</span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={t('recipes.form.removeIngredient', { food: labelOf(foodId) })}
-                    onClick={() => setGroups(groups.filter((g) => g.foodId !== foodId))}
-                  >
-                    <X className="size-4" />
-                  </Button>
+          <h2 className="font-semibold">{t('recipes.ingredients')}</h2>
+          {foodIds ? (
+            <p className="text-sm text-muted-foreground">{t('recipes.form.ingredientsInVariant')}</p>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm text-muted-foreground">{t('recipes.form.servingsHint')}</span>
+                <NumberStepper value={servings} onChange={(v) => setServings(Math.max(1, Math.round(v)))} min={1} max={50} label={t('units.servings')} className="w-32 shrink-0" />
+              </div>
+              <IngredientsEditor ingredients={ingredients} onChange={setIngredients} confirmLabel={t('recipes.form.addToRecipe')} />
+              {ingredients.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-muted px-4 py-3">
+                  <span className="text-sm font-medium">{t('recipes.variant.perServing')}</span>
+                  <MacroLine n={perServing} className="text-sm" />
                 </div>
-                {(seasonings.length > 0 || !isSeasoning(foodId)) && (
-                  <ul className="flex flex-wrap gap-1.5 pr-3 pb-2">
-                    {seasonings.map((id) => (
-                      <li key={id} className="flex items-center rounded-full bg-carbs/15 pl-2.5 text-xs">
-                        {labelOf(id)}
-                        <button
-                          type="button"
-                          aria-label={t('recipes.form.removeSeasoning', { food: labelOf(id), main: labelOf(foodId) })}
-                          onClick={() => setGroups(removeSeasoning(groups, foodId, id))}
-                          className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-                        >
-                          <X className="size-3" />
-                        </button>
-                      </li>
-                    ))}
-                    <li>
-                      <AddSeasoning food={labelOf(foodId)} onClick={() => setPicking({ open: true, forFoodId: foodId })} />
-                    </li>
-                  </ul>
-                )}
-              </li>
-            ))}
-            <li>
-              <button type="button" onClick={() => setPicking({ open: true })} className="flex w-full items-center gap-2 px-4 py-2.5 text-sm font-medium text-primary">
-                <Plus className="size-4" /> {t('recipes.addIngredient')}
-              </button>
-            </li>
-          </ul>
+              )}
+            </>
+          )}
         </section>
       </div>
 
       <div className="space-y-5">
-        <RecipeTagsField draft={draft} onChange={(change) => setDraft((d) => ({ ...d, tags: change(d.tags ?? []) }))} />
+        <RecipeTagsField draft={draft} foodIds={foodIds ?? ingredients.map((x) => x.foodId)} onChange={(change) => setDraft((d) => ({ ...d, tags: change(d.tags ?? []) }))} />
 
         <div className="space-y-1.5">
           <Label htmlFor="diet">{t('recipes.diet.label')}</Label>
@@ -202,18 +160,6 @@ export function RecipeForm({ initial, submitLabel, onSubmit }: { initial: Recipe
           {submitLabel}
         </Button>
       </div>
-
-      <ItemPicker
-        key={picking.forFoodId ?? ''}
-        open={picking.open}
-        onOpenChange={(open) => setPicking((p) => ({ ...p, open }))}
-        title={picking.forFoodId ? t('recipes.addSeasoningFor', { food: labelOf(picking.forFoodId) }) : t('recipes.ingredient')}
-        allowRecipes={false}
-        askQuantity={false}
-        seasoning={picking.forFoodId != null}
-        added={new Map(pickedIds.map((id) => [id, undefined]))}
-        onPick={(picked) => picked.kind === 'food' && toggle(picked.food.id)}
-      />
     </form>
   )
 }

@@ -15,11 +15,11 @@ import { StepNumber } from '@/components/app/step-number'
 import { ReadOnlyPage } from '@/components/app/read-only-page'
 import { tagLabel } from '@/lib/recipe-tags'
 import { recipeSteps } from '@/lib/recipe-steps'
-import { difficultyLabel } from '@/lib/recipes'
+import { difficultyLabel, emptyRecipe, variantName } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Textarea } from '@/components/ui/textarea'
-import { newId, saveRow } from '@/db/mutations'
+import { createRecipe } from '@/db/recipes'
 import { useCanEditKitchen, useFoodsById, useJournal, useProfile } from '@/hooks/use-data'
 import { useOwnerId } from '@/hooks/use-owner'
 import { today } from '@/lib/dates'
@@ -70,28 +70,14 @@ function GeneratePage() {
   })
 
   async function saveDraft(draft: RecipeDraft) {
-    const recipeId = newId()
-    await saveRow(
-      'recipes',
-      {
-        id: recipeId,
-        name: draft.name,
-        instructions: draft.instructions,
-        prepTimeMin: draft.prepTimeMin,
-        difficulty: draft.difficulty,
-        photoId: null,
-        ingredientFoodIds: draft.ingredients.map((i) => i.foodId),
-        seasonings: [],
-        tags: draft.tags,
-        diet: 'auto',
-        stepPhotos: [],
-        videoUrl: '',
-      },
+    const { name, instructions, prepTimeMin, difficulty, tags, servings } = draft
+    const ingredients = draft.ingredients.map((i) => ({ foodId: i.foodId, grams: i.grams }))
+    const { perServing } = variantTotals({ servings, ingredients } as RecipeVariant, foods)
+    const recipeId = await createRecipe(
+      { ...emptyRecipe(), name, instructions, prepTimeMin, difficulty, tags },
+      { name: variantName(perServing.kcal), servings, ingredients },
       ownerId,
     )
-    const variant = { recipeId, servings: draft.servings, ingredients: draft.ingredients.map((i) => ({ foodId: i.foodId, grams: i.grams })) }
-    const perServing = variantTotals(variant as RecipeVariant, foods).perServing.kcal
-    await saveRow('recipeVariants', { id: newId(), name: `${Math.round(perServing / 10) * 10} kcal`, ...variant }, ownerId)
     toast.success(t('recipes.generate.saved'))
     await navigate({ to: '/recipes/$recipeId', params: { recipeId } })
   }

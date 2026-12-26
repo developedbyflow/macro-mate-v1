@@ -1,24 +1,25 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { Ban, ChefHat, Clock, Leaf, Pencil, Plus, Star, Trash2, type LucideIcon } from 'lucide-react'
+import { Ban, ChefHat, Clock, Leaf, Pencil, Star, Trash2, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ConfirmDelete } from '@/components/app/confirm-delete'
 import { PageHeader } from '@/components/app/page-header'
 import { Photo } from '@/components/app/photo'
+import { RecipeIngredientsCard } from '@/components/app/recipe-ingredients-card'
 import { RecipeSteps } from '@/components/app/recipe-steps'
 import { RecipeVideo } from '@/components/app/recipe-video'
-import { VariantCard } from '@/components/app/variant-card'
-import { ingredientGroups } from '@/lib/recipe-ingredients'
 import { dietOf, isMeal, tagLabel, tagsOf } from '@/lib/recipe-tags'
 import { difficultyLabel } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { deleteRecipe } from '@/db/mutations'
 import { useCanEditKitchen, useFoodsById, useProfile, useRecipe, useRecipeVariants, useUsersById } from '@/hooks/use-data'
 import { inProfile, toggleInProfile } from '@/lib/profile'
-import { foodLabel } from '@/lib/food-state'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/_app/recipes/$recipeId/')({
+  validateSearch: (search: Record<string, unknown>): { variant?: string } => ({
+    variant: typeof search.variant === 'string' ? search.variant : undefined,
+  }),
   component: RecipePage,
 })
 
@@ -28,6 +29,7 @@ const tagLink = 'flex items-center gap-1 rounded-full border bg-card px-3 py-1 t
 function RecipePage() {
   const { t } = useTranslation()
   const { recipeId } = Route.useParams()
+  const { variant: variantId } = Route.useSearch()
   const navigate = useNavigate()
   const canEdit = useCanEditKitchen()
   const recipe = useRecipe(recipeId)
@@ -121,51 +123,7 @@ function RecipePage() {
           </div>
         </div>
 
-        <div className="space-y-5">
-          <section className="space-y-3 rounded-2xl border bg-card p-4">
-            <h2 className="font-semibold">{t('recipes.ingredients')}</h2>
-            <ul className="divide-y">
-              {ingredientGroups(recipe).map(({ foodId, seasonings }) => (
-                <li key={foodId} className="space-y-1.5 py-2.5 first:pt-0 last:pb-0">
-                  <span className="text-sm font-medium">{foodLabel(foods.get(foodId)) ?? t('fallback.deletedFood')}</span>
-                  {seasonings.length > 0 && (
-                    <ul className="flex flex-wrap gap-1.5">
-                      {seasonings.map((id) => (
-                        <li key={id} className="rounded-full bg-carbs/15 px-2.5 py-0.5 text-xs">
-                          {foodLabel(foods.get(id)) ?? t('fallback.deletedFood')}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-              {recipe.ingredientFoodIds.length === 0 && <li className="text-sm text-muted-foreground">{t('recipes.detail.noIngredients')}</li>}
-            </ul>
-          </section>
-
-          <section className="space-y-3 rounded-2xl border bg-card p-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-semibold">{t('recipes.detail.variants')}</h2>
-              {canEdit && (
-                <Button size="sm" variant="secondary" nativeButton={false} render={<Link to="/recipes/$recipeId/variants/$variantId" params={{ recipeId, variantId: 'new' }} />}>
-                  <Plus className="size-4" /> {t('recipes.detail.addVariant')}
-                </Button>
-              )}
-            </div>
-            {variants.length === 0 && (
-              <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
-                {t('recipes.detail.noVariants')}
-              </p>
-            )}
-            {variants.length > 0 && (
-              <ul className="space-y-2">
-                {variants.map((variant) => (
-                  <VariantCard key={variant.id} variant={variant} startsOpen={variants.length === 1} />
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
+        <RecipeIngredientsCard recipe={recipe} variants={variants} variantId={variantId} />
 
         <div className="space-y-5">
           {recipe.videoUrl && <RecipeVideo link={recipe.videoUrl} />}

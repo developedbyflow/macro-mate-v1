@@ -164,10 +164,10 @@ Cu „Editează” adaugi, redenumești sau ștergi una. Rețeta ține numele et
 
 ## Condimentele, sub ingredientul lor
 
-- **Ce sunt**: condimentele, uleiurile și sosurile puse sub ingredientul pe care merg, în rețetă și în variantă.
+- **Ce sunt**: condimentele, uleiurile și sosurile puse sub ingredientul pe care merg.
 - **Ce câștigi**: vezi dintr-o privire ce se pune pe ce. Sub curcan stau uleiul și sarea, sub orez doar sarea.
 
-Rețeta ține în `ingredient_food_ids` toate alimentele, și condimentele, iar în `seasonings` doar legătura: „sarea merge pe curcan”. Așa dieta și excluderile caută într-un singur loc. În variantă, legătura e chiar pe ingredient, `forFoodId`, lângă grame. Dacă sarea stă în două locuri, are grame în fiecare, iar caloriile, sodiul și lista de cumpărături le adună.
+Gramele și legătura „sarea merge pe curcan” (`forFoodId`) sunt în variantă, pe fiecare ingredient. Rețeta ține doar un rezumat al variantelor: toate alimentele în `ingredient_food_ids` și legăturile în `seasonings`. Așa lista de rețete caută excluderile fără să deschidă variantele. Telefonul reface rezumatul când salvezi sau ștergi o variantă (`web/src/db/recipes.ts`). Dacă sarea stă în două locuri, are grame în fiecare, iar caloriile, sodiul și lista de cumpărături le adună.
 
 Dacă schimbi curcanul cu pui, condimentele rămân pe pui. Dacă îl scoți, pleacă și ele. Regulile sunt în `web/src/lib/recipe-ingredients.ts`.
 

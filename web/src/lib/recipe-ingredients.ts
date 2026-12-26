@@ -4,12 +4,9 @@ import { mainPortion } from './portions'
 /** Spices, oils and sauces, which go on another ingredient. */
 export const seasoningCategories: ReadonlySet<string> = new Set(['sauces_condiments', 'oils_fats'])
 
-/** An ingredient of the recipe, with what goes on it. */
-export type IngredientGroup = { foodId: string; seasonings: string[] }
-
 type RecipeIngredients = Pick<Recipe, 'ingredientFoodIds' | 'seasonings'>
 
-export function ingredientGroups(recipe: RecipeIngredients): IngredientGroup[] {
+export function ingredientGroups(recipe: RecipeIngredients): { foodId: string; seasonings: string[] }[] {
   // An older version of the app can remove an ingredient and leave its seasonings behind.
   const ids = new Set(recipe.ingredientFoodIds)
   const known = (recipe.seasonings ?? []).filter((s) => ids.has(s.foodId) && ids.has(s.forFoodId))
@@ -18,27 +15,6 @@ export function ingredientGroups(recipe: RecipeIngredients): IngredientGroup[] {
   return recipe.ingredientFoodIds
     .filter((id) => !seasonings.some((s) => s.foodId === id))
     .map((foodId) => ({ foodId, seasonings: seasonings.filter((s) => s.forFoodId === foodId).map((s) => s.foodId) }))
-}
-
-/** `ingredientFoodIds` keeps all the foods, also the seasonings: the diet and the exclusions look only there. */
-export function groupsToSave(groups: IngredientGroup[]): RecipeIngredients {
-  return {
-    ingredientFoodIds: [...new Set(groups.flatMap((g) => [g.foodId, ...g.seasonings]))],
-    seasonings: groups.flatMap((g) => g.seasonings.map((foodId) => ({ foodId, forFoodId: g.foodId }))),
-  }
-}
-
-/** One that was an ingredient of its own moves here, together with what was on it. */
-export function addSeasoning(groups: IngredientGroup[], forFoodId: string, foodId: string): IngredientGroup[] {
-  if (foodId === forFoodId) return groups
-  const moved = groups.find((g) => g.foodId === foodId)?.seasonings ?? []
-  return groups
-    .filter((g) => g.foodId !== foodId)
-    .map((g) => (g.foodId === forFoodId ? { ...g, seasonings: [...new Set([...g.seasonings, foodId, ...moved])].filter((id) => id !== forFoodId) } : g))
-}
-
-export function removeSeasoning(groups: IngredientGroup[], forFoodId: string, foodId: string): IngredientGroup[] {
-  return groups.map((g) => (g.foodId === forFoodId ? { ...g, seasonings: g.seasonings.filter((id) => id !== foodId) } : g))
 }
 
 /** What to start from: 100 g would be a lot of oil, and far too much salt. */
@@ -68,6 +44,23 @@ export function variantGroups(ingredients: VariantIngredient[]): { index: number
   return ingredients.flatMap((x, index) =>
     mainOf(x) !== undefined ? [] : [{ index, seasonings: ingredients.flatMap((s, i) => (mainOf(s) === index ? [i] : [])) }],
   )
+}
+
+/** For the recipe: all the foods of its variants, also the seasonings. The diet and the exclusions look there. */
+export function ingredientsOf(variants: { ingredients: VariantIngredient[] }[]): RecipeIngredients {
+  const ids = new Set<string>()
+  const seasonings = new Map<string, { foodId: string; forFoodId: string }>()
+  for (const { ingredients } of variants) {
+    for (const group of variantGroups(ingredients)) {
+      const forFoodId = ingredients[group.index].foodId
+      ids.add(forFoodId)
+      for (const { foodId } of group.seasonings.map((i) => ingredients[i])) {
+        ids.add(foodId)
+        seasonings.set(`${foodId} ${forFoodId}`, { foodId, forFoodId })
+      }
+    }
+  }
+  return { ingredientFoodIds: [...ids], seasonings: [...seasonings.values()] }
 }
 
 /** One that is already in that place gets the new grams. */

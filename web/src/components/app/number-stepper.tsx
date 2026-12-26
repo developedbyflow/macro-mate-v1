@@ -60,7 +60,10 @@ export function NumberStepper({ value, onChange, step = 1, min = 0, max = 100000
             else setDraft(null)
           }}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
+            if (e.key !== 'Enter') return
+            // Keeps the number instead of saving the form.
+            e.preventDefault()
+            e.currentTarget.blur()
           }}
         />
         {unit && <span className="text-xs text-muted-foreground">{unit}</span>}

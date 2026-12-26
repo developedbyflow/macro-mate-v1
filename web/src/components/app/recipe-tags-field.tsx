@@ -18,7 +18,7 @@ import { RecipeTagsDialog } from './recipe-tags-dialog'
 const smallButton =
   '-my-2 flex items-center gap-1 rounded-md py-2 text-xs leading-none font-medium whitespace-nowrap text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50'
 
-export function RecipeTagsField({ draft, onChange }: { draft: RecipeDraft; onChange: (change: (tags: string[]) => string[]) => void }) {
+export function RecipeTagsField({ draft, foodIds, onChange }: { draft: RecipeDraft; foodIds: string[]; onChange: (change: (tags: string[]) => string[]) => void }) {
   const { t } = useTranslation()
   const ai = useAiStatus()
   const foods = useFoodsById()
@@ -34,7 +34,7 @@ export function RecipeTagsField({ draft, onChange }: { draft: RecipeDraft; onCha
     mutationFn: () =>
       api.suggestRecipeTags({
         name: draft.name,
-        ingredients: draft.ingredientFoodIds.flatMap((id) => foodName(foods.get(id)) ?? []),
+        ingredients: foodIds.flatMap((id) => foodName(foods.get(id)) ?? []),
         prepTimeMin: draft.prepTimeMin,
       }),
     onSuccess: ({ tags: suggested }) => {

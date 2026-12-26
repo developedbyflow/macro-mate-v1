@@ -23,7 +23,8 @@ function EditRecipePage() {
   const canEdit = useCanEditKitchen()
 
   async function save(draft: RecipeDraft) {
-    await saveRow('recipes', { id: recipeId, ...draft }, ownerId)
+    if (!recipe) return
+    await saveRow('recipes', { ...recipe, ...draft }, ownerId)
     toast.success(t('recipes.edit.saved'))
     // Back to where it was opened from: the recipe's page or the list.
     if (history.canGoBack()) history.back()
@@ -34,7 +35,7 @@ function EditRecipePage() {
   return (
     <>
       <PageHeader title={t('recipes.edit.title')} back />
-      <main className="mx-auto max-w-2xl px-4 pt-4 pb-8 lg:mx-0 lg:max-w-none lg:px-8">{recipe && <RecipeForm initial={recipe} submitLabel={t('common.save')} onSubmit={save} />}</main>
+      <main className="mx-auto max-w-2xl px-4 pt-4 pb-8 lg:mx-0 lg:max-w-none lg:px-8">{recipe && <RecipeForm initial={recipe} foodIds={recipe.ingredientFoodIds} submitLabel={t('common.save')} onSubmit={save} />}</main>
     </>
   )
 }

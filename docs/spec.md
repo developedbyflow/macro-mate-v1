@@ -22,7 +22,7 @@ flowchart LR
 ```
 
 - **Aliment**: valori la 100 g și trei note A–C: glicemic (de la DeepSeek), proteină și volum (calculate din valori).
-- **Rețetă main**: lista de ingrediente și modul de preparare, fără cantități.
+- **Rețetă**: numele, poza, etichetele și modul de preparare. Ingredientele cu grame sunt în variantele ei.
 - **Variantă**: aceeași rețetă cu gramaje (ex. „600 kcal”, „700 kcal”). Valorile se arată pe o porție.
 - **Masă**: variante de rețete și alimente simple. Ex.: „Breakfast” = omletă, 1 porție + 1 banană.
 - **Meal plan**: o zi cu 1–5 mese, fiecare cu eticheta ei.
@@ -116,7 +116,7 @@ Reguli pentru toate tabelele sincronizate:
 | Tabel | Al cui e | Ce ține |
 |---|---|---|
 | `foods` | baza generală (`kitchen_id` gol) sau bucătăria | nume, marcă, descriere, cod de bare, țara de unde a fost luat (`country`, gol la fructe, legume și ouă fără marcă), categorie, dacă valorile sunt pentru produsul gătit (`cooked`), valori la 100 g, porțiile (`jsonb`: nume în română și engleză, grame), notele, motivul notelor, câmpurile estimate (`text[]`), sursa (Open Food Facts, etichetă sau manual), poza, bucătăria |
-| `recipes` | bucătăria | nume, preparare, timp, dificultate, poză, ingredientele main (`uuid[]`, fără cantități), ce condiment stă pe ce ingredient (`seasonings`, `jsonb`), etichetele (`tags`, `text[]`), dieta (`diet`: `auto` sau ce a ales cineva), pozele pașilor (`step_photos`, `jsonb`: rândul pasului + poza), linkul de clip (`video_url`) |
+| `recipes` | bucătăria | nume, preparare, timp, dificultate, poză, alimentele din toate variantele (`uuid[]`, fără cantități; se actualizează când salvezi sau ștergi o variantă), ce condiment stă pe ce ingredient (`seasonings`, `jsonb`), etichetele (`tags`, `text[]`), dieta (`diet`: `auto` sau ce a ales cineva), pozele pașilor (`step_photos`, `jsonb`: rândul pasului + poza), linkul de clip (`video_url`) |
 | `recipe_variants` | bucătăria | rețeta, nume, porții, ingredientele cu grame (`jsonb`; un condiment ține și ingredientul pe care stă, `forFoodId`) |
 | `meal_plans` | bucătăria | nume, mesele (`jsonb`: etichetă + elemente, fiecare element e rețetă cu porții sau aliment cu grame) |
 | `recipe_tags` | bucătăria | etichetele bucătăriei: numele. Rețeta ține numele, nu id-ul |
@@ -165,12 +165,13 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Modul de preparare are un pas pe rând, numerotat singur: Enter începe pasul următor, iar ștergerea unui pas renumerotează restul. Se salvează fără numere. Un pas rămas gol arată ca un câmp de completat și nu se salvează.
    - Fiecare pas poate avea o poză. Rețeta poate avea un link de clip. Cele de pe YouTube, Google Drive, TikTok și Instagram se văd direct în rețetă; celelalte se deschid în pagina lor. Pe Drive, fișierul trebuie să fie „Oricine are linkul”.
    - Când gătești, atingi un pas și se taie. Bifele stau doar pe telefonul tău, până a doua zi. „Ia de la capăt” le scoate pe toate.
-   - Pagina rețetei: sus poza mică, lângă ea timpul, etichetele și butoanele „Adaugă la favorite” și „Exclude pentru mine” (pe telefon, butoanele sunt sub poză). Dedesubt, ingredientele și variantele, iar în dreapta clipul și prepararea. Pe telefon, toate vin una sub alta. Poza nu se mărește.
-   - Condimentele, uleiurile și sosurile stau sub ingredientul pe care se pun: „+ condiment sau sos”, la fiecare ingredient, în rețetă și în variantă. Același condiment poate sta sub mai multe. Unul care era pe rândul lui se mută. Dacă scoți ingredientul, pleacă și ele.
-   - Când adaugi ingrediente sau condimente, fereastra rămâne deschisă până apeși „Gata”. Cele puse au o bifă. La rețetă, încă o apăsare pe un aliment îl scoate; la variantă, îi schimbă gramele. După fiecare alegere, textul căutat e selectat, ca să-l scrii direct pe următorul.
-   - Varianta se deschide pe pagina rețetei, cu gramele fiecărui ingredient, lângă pașii de preparare. Dacă e una singură, e deschisă din start. „Editează varianta” duce la pagina ei; un cititor are în loc „Toate valorile”.
+   - Pagina rețetei: sus poza mică, lângă ea timpul, etichetele și butoanele „Adaugă la favorite” și „Exclude pentru mine” (pe telefon, butoanele sunt sub poză). Dedesubt, ingredientele, iar în dreapta clipul și prepararea. Pe telefon, toate vin una sub alta. Poza nu se mărește.
+   - Condimentele, uleiurile și sosurile stau sub ingredientul pe care se pun: „+ condiment sau sos”, la fiecare ingredient, în rețetă și în variantă. Același condiment poate sta sub mai multe. Dacă scoți ingredientul, pleacă și ele.
+   - Când adaugi ingrediente sau condimente, fereastra rămâne deschisă până apeși „Gata”. Cele puse au o bifă; dacă alegi din nou unul, îi schimbi gramele. După fiecare alegere, textul căutat e selectat, ca să-l scrii direct pe următorul.
+   - Rețeta nouă: pui ingredientele direct cu grame și alegi câte porții ies. La salvare se face și prima variantă, cu numele după calorii („595 kcal”). După aceea, ingredientele se schimbă din variante, iar „Editează” rămâne pentru nume, poză, etichete și pași.
+   - Pe pagina rețetei e un singur card „Ingrediente”. Variantele sunt butoane deasupra listei, de la cea mai mică la cea mai mare; cea aleasă arată gramele, caloriile și notele ei și stă în adresă. „Editează varianta” duce la pagina ei; un cititor are în loc „Toate valorile”.
    - Pagina variantei: gramaje, valori pe o porție și note. Fiecare condiment are gramele lui, în fiecare loc; pornește de la o porție mică (sarea de la 1 g) și se schimbă din 1 în 1 gram. La fiecare ingredient e butonul „schimbă”, cu 2 alternative; condimentele de sub el rămân.
-   - Varianta nouă: scrii caloriile pe porție și gramele se calculează singure, cu aceleași proporții.
+   - Varianta nouă pornește de la cea aleasă: scrii caloriile pe porție și gramele se calculează singure, cu aceleași proporții. Dacă nu-i dai un nume, îl ia după calorii și se schimbă odată cu ele.
    - Butonul **„Generează rețetă”** (§8).
 4. **Planuri**
    - Lista de meal plan-uri, cu buton de duplicare.
