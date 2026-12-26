@@ -5,6 +5,7 @@ export const core = {
     delete: 'Delete',
     add: 'Add',
     back: 'Back',
+    clearSearch: 'Clear search',
     profile: 'Profile',
     language: 'Language',
     estimated: 'estimated',

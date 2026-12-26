@@ -5,6 +5,7 @@ export const core = {
     delete: 'Șterge',
     add: 'Adaugă',
     back: 'Înapoi',
+    clearSearch: 'Golește căutarea',
     profile: 'Profil',
     language: 'Limba',
     estimated: 'estimat',

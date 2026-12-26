@@ -1,13 +1,13 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { Clock, Plus, Search, Sparkles, Star } from 'lucide-react'
+import { Clock, Plus, Sparkles, Star } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GradeBadges } from '@/components/app/badges'
 import { PageHeader } from '@/components/app/page-header'
 import { Photo } from '@/components/app/photo'
+import { SearchInput } from '@/components/app/search-input'
 import { difficultyLabel } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { useCanEditKitchen, useExclusions, useFoodsById, useProfile, useRecipes, useVariants } from '@/hooks/use-data'
 import { kcal } from '@/lib/format'
 import { variantGrades, variantTotals } from '@/lib/nutrition'
@@ -61,10 +61,7 @@ function RecipesPage() {
         }
       />
       <div className="mx-auto flex max-w-2xl gap-2 px-4 pt-3 lg:mx-0 lg:max-w-none lg:px-8">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('recipes.list.search')} className="h-10 pl-9" />
-        </div>
+        <SearchInput value={query} onChange={setQuery} placeholder={t('recipes.list.search')} className="flex-1" />
         <Button
           variant="outline"
           className={cn('size-10', onlyFavorites && 'border-carbs text-carbs')}

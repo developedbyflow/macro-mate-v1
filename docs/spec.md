@@ -62,6 +62,7 @@ DeepSeek se plătește din tokenii pe care îi ai deja.
 Cheia DeepSeek stă doar pe server, nu ajunge niciodată în telefon.
 
 **Căutarea de alimente** se face în telefon, ca să meargă și offline:
+- un X în câmp golește căutarea, la Alimente, la Rețete și în fereastra „Adaugă”;
 - „branza” găsește „brânză” (diacriticele se ignoră);
 - „bnana” găsește „banana” (se acceptă o greșeală de tastare).
 

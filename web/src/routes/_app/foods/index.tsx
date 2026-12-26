@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ChevronDown, Droplet, Dumbbell, House, MapPin, MoreHorizontal, Pencil, Plus, Refrigerator, Salad, Search, Trash2, type LucideIcon } from 'lucide-react'
+import { ChevronDown, Droplet, Dumbbell, House, MapPin, MoreHorizontal, Pencil, Plus, Refrigerator, Salad, Trash2, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -10,9 +10,9 @@ import { FoodTable } from '@/components/app/food-table'
 import { KitchenLabel } from '@/components/app/kitchen-label'
 import { PageHeader } from '@/components/app/page-header'
 import { Photo } from '@/components/app/photo'
+import { SearchInput } from '@/components/app/search-input'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
 import { deleteRow } from '@/db/mutations'
 import { useCanAddFood, useCanEditFoods, useExclusions, useFoods, usePantryFoodIds } from '@/hooks/use-data'
 import { useDesktop } from '@/hooks/use-desktop'
@@ -107,14 +107,14 @@ function FoodsPage() {
       />
       <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 border-b border-border/60 bg-background/90 backdrop-blur-md lg:static lg:border-b-0">
         <div className="mx-auto max-w-2xl space-y-2 px-4 py-2 lg:mx-0 lg:max-w-none lg:px-8">
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={query} onChange={(e) => {
-                setQuery(e.target.value)
-                change({ q: e.target.value || undefined })
-              }}
-              placeholder={t('foods.list.search')} className="h-10 pl-9" />
-          </div>
+          <SearchInput
+            value={query}
+            onChange={(text) => {
+              setQuery(text)
+              change({ q: text || undefined })
+            }}
+            placeholder={t('foods.list.search')}
+          />
           <div className="scrollbar-none -mx-4 flex gap-1.5 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
             <div className="flex shrink-0 overflow-hidden rounded-full border text-xs font-medium">
               <ScopeButton active={scope === 'pantry'} onClick={() => change({ scope: 'pantry' })}>

@@ -1,11 +1,10 @@
 import { useNavigate } from '@tanstack/react-router'
-import { ChevronLeft, Refrigerator, ScanBarcode, Search } from 'lucide-react'
+import { ChevronLeft, Refrigerator, ScanBarcode } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import type { Food, Recipe, RecipeVariant, SavedMeal } from '@/api/types'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
-import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { useCanAddFood, useExclusions, useFoods, useFoodsById, usePantryFoodIds, useRecentFoodIds, useVariantsById } from '@/hooks/use-data'
 import { useDesktop } from '@/hooks/use-desktop'
@@ -16,6 +15,7 @@ import { search } from '@/lib/search'
 import { categoryLabel } from '@/lib/categories'
 import { grams as formatGrams, num } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { SearchInput } from './search-input'
 import { GradeBadges } from './badges'
 import { KitchenLabel } from './kitchen-label'
 import { MealItems } from './meal-items'
@@ -156,10 +156,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
           ) : (
             <>
               <div className="flex gap-2 px-4 pb-2">
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={allowRecipes ? t('foods.picker.search') : t('foods.list.search')} className="h-10 pl-9" />
-                </div>
+                <SearchInput value={query} onChange={setQuery} placeholder={allowRecipes ? t('foods.picker.search') : t('foods.list.search')} className="flex-1" />
                 <Button variant="outline" size="icon-lg" className="size-10" aria-label={t('foods.scanBarcode')} onClick={() => setScanning(true)}>
                   <ScanBarcode className="size-5" />
                 </Button>
