@@ -339,7 +339,7 @@ function SelectedItem({
         </div>
         <div className="space-y-2">
           <span className="block text-sm font-medium">{t('foods.picker.quantity')}</span>
-          <NumberStepper value={grams} onChange={(g) => onChange({ ...selected, grams: g })} step={small ? 1 : portion ? portion.grams / 2 : 10} min={1} unit="g" className="w-full" label={t('foods.grams')} />
+          <NumberStepper value={grams} onChange={(g) => onChange({ ...selected, grams: g })} step={small ? 1 : 10} min={1} unit="g" className="w-full" label={t('foods.grams')} />
           {chips && (
             <div className="flex flex-wrap gap-1.5">
               {portions.map((p, index) => (
