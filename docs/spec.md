@@ -168,6 +168,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Pagina rețetei: sus poza mică, lângă ea timpul, etichetele și butoanele „Adaugă la favorite” și „Exclude pentru mine” (pe telefon, butoanele sunt sub poză). Dedesubt, ingredientele și variantele, iar în dreapta clipul și prepararea. Pe telefon, toate vin una sub alta. Poza nu se mărește.
    - Condimentele, uleiurile și sosurile stau sub ingredientul pe care se pun: „+ condiment sau sos”, la fiecare ingredient, în rețetă și în variantă. Același condiment poate sta sub mai multe. Unul care era pe rândul lui se mută. Dacă scoți ingredientul, pleacă și ele.
    - Când adaugi ingrediente sau condimente, fereastra rămâne deschisă până apeși „Gata”. Cele puse au o bifă. La rețetă, încă o apăsare pe un aliment îl scoate; la variantă, îi schimbă gramele. După fiecare alegere, textul căutat e selectat, ca să-l scrii direct pe următorul.
+   - Varianta se deschide pe pagina rețetei, cu gramele fiecărui ingredient, lângă pașii de preparare. Dacă e una singură, e deschisă din start. „Editează varianta” duce la pagina ei; un cititor are în loc „Toate valorile”.
    - Pagina variantei: gramaje, valori pe o porție și note. Fiecare condiment are gramele lui, în fiecare loc; pornește de la o porție mică (sarea de la 1 g) și se schimbă din 1 în 1 gram. La fiecare ingredient e butonul „schimbă”, cu 2 alternative; condimentele de sub el rămân.
    - Varianta nouă: scrii caloriile pe porție și gramele se calculează singure, cu aceleași proporții.
    - Butonul **„Generează rețetă”** (§8).

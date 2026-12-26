@@ -1,22 +1,19 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { Ban, ChefHat, ChevronRight, Clock, Leaf, Pencil, Plus, Star, Trash2, type LucideIcon } from 'lucide-react'
+import { Ban, ChefHat, Clock, Leaf, Pencil, Plus, Star, Trash2, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { GradeBadges } from '@/components/app/badges'
 import { ConfirmDelete } from '@/components/app/confirm-delete'
-import { MacroLine } from '@/components/app/nutrients'
 import { PageHeader } from '@/components/app/page-header'
 import { Photo } from '@/components/app/photo'
 import { RecipeSteps } from '@/components/app/recipe-steps'
 import { RecipeVideo } from '@/components/app/recipe-video'
+import { VariantCard } from '@/components/app/variant-card'
 import { ingredientGroups } from '@/lib/recipe-ingredients'
 import { dietOf, isMeal, tagLabel, tagsOf } from '@/lib/recipe-tags'
 import { difficultyLabel } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { deleteRecipe } from '@/db/mutations'
 import { useCanEditKitchen, useFoodsById, useProfile, useRecipe, useRecipeVariants, useUsersById } from '@/hooks/use-data'
-import { servings } from '@/lib/format'
-import { variantGrades, variantTotals } from '@/lib/nutrition'
 import { inProfile, toggleInProfile } from '@/lib/profile'
 import { foodLabel } from '@/lib/food-state'
 import { cn } from '@/lib/utils'
@@ -162,29 +159,9 @@ function RecipePage() {
             )}
             {variants.length > 0 && (
               <ul className="space-y-2">
-                {variants.map((variant) => {
-                  const totals = variantTotals(variant, foods)
-                  const scores = variantGrades(variant, foods)
-                  return (
-                    <li key={variant.id}>
-                      <Link
-                        to="/recipes/$recipeId/variants/$variantId"
-                        params={{ recipeId, variantId: variant.id }}
-                        className="flex items-center gap-3 rounded-xl border bg-background p-3 hover:bg-muted active:bg-muted"
-                      >
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <div className="font-medium">{variant.name}</div>
-                          <MacroLine n={totals.perServing} />
-                          <div className="text-xs text-muted-foreground">
-                            {t('recipes.detail.perServing')} · {servings(variant.servings)} · {t('recipes.detail.gramsPerServing', { grams: Math.round(totals.gramsPerServing) })}
-                          </div>
-                        </div>
-                        <GradeBadges grades={scores} />
-                        <ChevronRight className="size-4 text-muted-foreground" />
-                      </Link>
-                    </li>
-                  )
-                })}
+                {variants.map((variant) => (
+                  <VariantCard key={variant.id} variant={variant} startsOpen={variants.length === 1} />
+                ))}
               </ul>
             )}
           </section>
