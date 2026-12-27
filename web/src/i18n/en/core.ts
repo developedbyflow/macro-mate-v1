@@ -112,6 +112,8 @@ export const core = {
     servings: 'servings',
     tablespoon_one: '{{value}} tbsp',
     tablespoon_other: '{{value}} tbsp',
+    teaspoon: 'tsp',
+    teaspoons: 'tsp',
     pieces: '{{value}} pcs',
     perWeek: '{{value}} kg per week',
   },

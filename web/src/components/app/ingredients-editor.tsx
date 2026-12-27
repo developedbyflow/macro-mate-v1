@@ -7,14 +7,15 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } f
 import { useExclusions, useFoods, useFoodsById, usePantryFoodIds } from '@/hooks/use-data'
 import { useDesktop } from '@/hooks/use-desktop'
 import { foodLabel } from '@/lib/food-state'
-import { kcal } from '@/lib/format'
+import { grams as formatGrams, kcal } from '@/lib/format'
 import { alternativesFor, foodGrades, forGrams } from '@/lib/nutrition'
 import { putInVariant, removeFromVariant, seasoningCategories, swapInVariant, variantGroups } from '@/lib/recipe-ingredients'
+import { teaspoonGrams } from '@/lib/teaspoons'
 import { AddSeasoning } from './add-seasoning'
 import { GradeBadges } from './badges'
+import { FoodAmount } from './food-amount'
 import { ItemPicker } from './item-picker'
 import { MacroLine } from './nutrients'
-import { NumberStepper } from './number-stepper'
 
 type Props = {
   ingredients: VariantIngredient[]
@@ -63,12 +64,10 @@ export function IngredientsEditor({ ingredients, onChange, confirmLabel }: Props
                   <X className="size-4" />
                 </Button>
               </div>
-              <NumberStepper
-                value={ingredient.grams}
+              <FoodAmount
+                food={food}
+                grams={ingredient.grams}
                 onChange={(grams) => setIngredient(index, { ...ingredient, grams })}
-                step={10}
-                min={1}
-                unit="g"
                 size="sm"
                 className="w-full"
                 label={t('recipes.variant.gramsOf', { food: foodLabel(food) ?? '' })}
@@ -150,13 +149,27 @@ type SeasoningRowProps = { ingredient: VariantIngredient; food: Food | undefined
 function SeasoningRow({ ingredient, food, onChange, onRemove }: SeasoningRowProps) {
   const { t } = useTranslation()
   const label = foodLabel(food) ?? t('fallback.deletedFood')
+  const inTeaspoons = teaspoonGrams(food) !== null
   return (
     <li className="flex items-center gap-2 py-1">
       <div className="min-w-0 flex-1">
         <div className="line-clamp-2 text-sm">{label}</div>
-        {food && <div className="text-xs text-muted-foreground tabular-nums">{kcal(forGrams(food, ingredient.grams).kcal)} kcal</div>}
+        {food && (
+          <div className="text-xs text-muted-foreground tabular-nums">
+            {kcal(forGrams(food, ingredient.grams).kcal)} kcal{inTeaspoons && ` · ${formatGrams(ingredient.grams)}`}
+          </div>
+        )}
       </div>
-      <NumberStepper value={ingredient.grams} onChange={onChange} min={1} unit="g" size="sm" className="w-32" label={t('recipes.variant.gramsOf', { food: label })} />
+      <FoodAmount
+        food={food}
+        grams={ingredient.grams}
+        onChange={onChange}
+        step={1}
+        size="sm"
+        className={inTeaspoons ? 'w-36' : 'w-32'}
+        label={t('recipes.variant.gramsOf', { food: label })}
+        hideGrams
+      />
       <Button variant="ghost" size="icon-sm" aria-label={`${t('recipes.variant.remove')} ${label}`} onClick={onRemove}>
         <X className="size-4" />
       </Button>

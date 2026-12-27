@@ -7,6 +7,7 @@ import { foodLabel } from '@/lib/food-state'
 import { grams, mg, servings } from '@/lib/format'
 import { byKcal, variantGrades, variantTotals } from '@/lib/nutrition'
 import { ingredientGroups, variantGroups } from '@/lib/recipe-ingredients'
+import { amountLabel } from '@/lib/teaspoons'
 import { GradeBadges } from './badges'
 import { addVariantStyle, Chip } from './filters'
 import { MacroLine } from './nutrients'
@@ -30,7 +31,7 @@ export function RecipeIngredientsCard({ recipe, variants, variantId }: { recipe:
   const line = ({ foodId, grams: weight }: Line) => (
     <div className="flex items-baseline justify-between gap-3">
       <span className="min-w-0">{foodLabel(foods.get(foodId)) ?? t('fallback.deletedFood')}</span>
-      {weight != null && <span className="shrink-0 tabular-nums">{grams(weight)}</span>}
+      {weight != null && <span className="shrink-0 tabular-nums">{amountLabel(foods.get(foodId), weight)}</span>}
     </div>
   )
 

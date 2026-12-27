@@ -6,6 +6,8 @@ import { useFoodsById, useRecipesById, useVariantsById } from '@/hooks/use-data'
 import { servings } from '@/lib/format'
 import { entryName } from '@/lib/journal'
 import { mealItemNutrients } from '@/lib/nutrition'
+import { amountLabel } from '@/lib/teaspoons'
+import { FoodAmount } from './food-amount'
 import { MacroLine } from './nutrients'
 import { NumberStepper } from './number-stepper'
 
@@ -34,16 +36,14 @@ export function MealItems({ items, onChange }: { items: MealItem[]; onChange?: (
                   <X className="size-4" />
                 </Button>
               ) : (
-                <span className="text-sm font-medium tabular-nums">{item.kind === 'food' ? `${Math.round(item.grams ?? 0)} g` : servings(item.servings ?? 0)}</span>
+                <span className="text-sm font-medium tabular-nums">{item.kind === 'food' ? amountLabel(foods.get(item.foodId ?? ''), item.grams ?? 0) : servings(item.servings ?? 0)}</span>
               )}
             </div>
             {!onChange ? null : item.kind === 'food' ? (
-              <NumberStepper
-                value={item.grams ?? 100}
+              <FoodAmount
+                food={foods.get(item.foodId ?? '')}
+                grams={item.grams ?? 100}
                 onChange={(grams) => update(item.id, { grams })}
-                step={10}
-                min={1}
-                unit="g"
                 size="sm"
                 className="w-full"
                 label={t('plans.editor.grams')}

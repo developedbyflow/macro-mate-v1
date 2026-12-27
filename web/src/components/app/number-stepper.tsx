@@ -2,6 +2,7 @@ import { Minus, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { decimalText, parseNumber } from '@/lib/decimal'
+import { stepperStyles } from '@/lib/stepper-styles'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -31,14 +32,10 @@ export function NumberStepper({ value, onChange, step = 1, min = 0, max = 100000
     if (clamped !== value) onChange(clamped)
   }
 
-  const height = size === 'sm' ? 'h-8' : 'h-10'
-  const button = cn(
-    'flex shrink-0 items-center justify-center text-muted-foreground transition-colors active:bg-muted disabled:opacity-40',
-    size === 'sm' ? 'w-8' : 'w-10',
-  )
+  const { box, button } = stepperStyles(size)
 
   return (
-    <div className={cn('inline-flex items-center overflow-hidden rounded-lg border border-input bg-card', height, className)}>
+    <div className={cn(box, className)}>
       <button type="button" className={button} aria-label={t('common.decrease', { label: label ?? '' })} disabled={value <= min} onClick={() => commit(value - step)}>
         <Minus className="size-4" />
       </button>

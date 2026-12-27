@@ -1,4 +1,5 @@
 import type { Food, MealItem, MealPlan, RecipeVariant, VariantIngredient } from '@/api/types'
+import { gramsOfTeaspoons, nearestTeaspoons, teaspoonGrams } from './teaspoons'
 
 export type Nutrients = {
   kcal: number
@@ -72,7 +73,11 @@ export function scaleToKcal(variant: RecipeVariant, kcalPerServing: number, food
   if (perServing.kcal <= 0) return variant.ingredients
   const factor = kcalPerServing / perServing.kcal
   // The server refuses more than 20 kg of an ingredient.
-  return variant.ingredients.map((i) => ({ ...i, grams: Math.min(20000, Math.max(1, Math.round(i.grams * factor))) }))
+  return variant.ingredients.map((i) => {
+    const grams = i.grams * factor
+    const spoon = teaspoonGrams(foods.get(i.foodId))
+    return { ...i, grams: Math.min(20000, spoon ? gramsOfTeaspoons(nearestTeaspoons(grams / spoon), spoon) : Math.max(1, Math.round(grams))) }
+  })
 }
 
 const gradeValue: Record<Grade, number> = { A: 1, B: 2, C: 3 }

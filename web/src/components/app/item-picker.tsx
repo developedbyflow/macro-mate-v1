@@ -15,9 +15,11 @@ import { mainPortion, portionLabel, portionName, portionsOf } from '@/lib/portio
 import { search } from '@/lib/search'
 import { categoryLabel } from '@/lib/categories'
 import { grams as formatGrams, num } from '@/lib/format'
+import { teaspoonGrams } from '@/lib/teaspoons'
 import { cn } from '@/lib/utils'
 import { SearchInput } from './search-input'
 import { GradeBadges } from './badges'
+import { FoodAmount } from './food-amount'
 import { KitchenLabel } from './kitchen-label'
 import { MealItems } from './meal-items'
 import { MacroLine } from './nutrients'
@@ -102,7 +104,7 @@ export function ItemPicker({ open, onOpenChange, title, onPick, allowRecipes = t
   const showMeals = allowRecipes && (effectiveTab === 'meals' || query.trim().length > 0)
   const showRecipes = allowRecipes && (effectiveTab === 'recipes' || query.trim().length > 0)
 
-  const startingGrams = (food: Food) => added?.get(food.id) ?? (seasoning ? seasoningGrams(food) : (mainPortion(food)?.grams ?? 100))
+  const startingGrams = (food: Food) => added?.get(food.id) ?? (seasoning || teaspoonGrams(food) ? seasoningGrams(food) : (mainPortion(food)?.grams ?? 100))
 
   function onDetected(code: string) {
     setScanning(false)
@@ -328,7 +330,8 @@ function SelectedItem({
 
   if (selected.kind === 'food') {
     const { food, grams } = selected
-    const portions = portionsOf(food)
+    // The buttons of the stepper are enough for teaspoons.
+    const portions = teaspoonGrams(food) ? [] : portionsOf(food)
     const portion = portions[portionIndex]
     const chips = portions.length > 1 || (portion && portionName(portion))
     return (
@@ -339,7 +342,7 @@ function SelectedItem({
         </div>
         <div className="space-y-2">
           <span className="block text-sm font-medium">{t('foods.picker.quantity')}</span>
-          <NumberStepper value={grams} onChange={(g) => onChange({ ...selected, grams: g })} step={small ? 1 : 10} min={1} unit="g" className="w-full" label={t('foods.grams')} />
+          <FoodAmount food={food} grams={grams} onChange={(g) => onChange({ ...selected, grams: g })} step={small ? 1 : 10} className="w-full" label={t('foods.grams')} />
           {chips && (
             <div className="flex flex-wrap gap-1.5">
               {portions.map((p, index) => (

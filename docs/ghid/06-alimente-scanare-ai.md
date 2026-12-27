@@ -171,6 +171,12 @@ Gramele și legătura „sarea merge pe curcan” (`forFoodId`) sunt în variant
 
 Dacă schimbi curcanul cu pui, condimentele rămân pe pui. Dacă îl scoți, pleacă și ele. Regulile sunt în `web/src/lib/recipe-ingredients.ts`.
 
+### Lingurițe pentru ce presari
+
+Nimeni nu cântărește 1 g de piper, deci condimentele uscate se văd în lingurițe: „½ linguriță · 1 g”. Uleiul și sosurile rămân în grame, pentru că la ele contează caloriile.
+
+Aplicația știe că un condiment merge în lingurițe dacă are porția „lingurita”, cu greutatea ei. O linguriță de sare are 6 g, una de piper 2,3 g. În bază se salvează tot gramele. Regulile sunt în `web/src/lib/teaspoons.ts`.
+
 ## Pașii unei rețete
 
 - **Ce sunt**: un rând pentru fiecare pas, numerotat singur, cu o poză dacă vrei. Rețeta poate avea și un link de clip.

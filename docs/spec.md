@@ -170,7 +170,8 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Când adaugi ingrediente sau condimente, fereastra rămâne deschisă până apeși „Gata”. Cele puse au o bifă; dacă alegi din nou unul, îi schimbi gramele. După fiecare alegere, textul căutat e selectat, ca să-l scrii direct pe următorul.
    - Rețeta nouă: pui ingredientele direct cu grame, ca primă variantă: îi scrii numele, porțiile și, dacă vrei, caloriile pe porție. Fără nume, se numește după calorii („595 kcal”). „Editează” deschide același formular și e singurul loc unde se schimbă rețeta și variantele. O alegi din butoane, o schimbi sau o ștergi. Variante în plus adaugi cu „+ Variantă”, la rețeta nouă sau de pe pagina rețetei, nu din „Editează”. „Salvează” le salvează pe toate odată; până atunci nu se schimbă nimic.
    - Pe pagina rețetei e un singur card „Ingrediente”. Variantele sunt butoane deasupra listei, de la cea mai mică la cea mai mare; cea aleasă arată gramele, caloriile și notele ei și stă în adresă. „+ Variantă” deschide „Editează”, cu încă o variantă la fel ca cea aleasă.
-   - Fiecare condiment are gramele lui, în fiecare loc; pornește de la o porție mică (sarea de la 1 g) și se schimbă din 1 în 1 gram; celelalte alimente, din 10 în 10, și în planuri. Orice număr se poate scrie direct. La fiecare ingredient e butonul „schimbă”, cu 2 alternative; condimentele de sub el rămân.
+   - Condimentele uscate (sare, piper, boia, cacao) se văd în fracțiuni de linguriță, cu gramele lângă: „½ linguriță · 1 g”. + și − trec prin ⅛, ¼, ⅓, ½, ¾, 1, apoi din jumătate în jumătate; un condiment nou pornește de la ¼. Se salvează tot în grame, din care se calculează sodiul. Regula e simplă: ce pui pe cântar e în grame, ce presari e în lingurițe. Un condiment apare așa dacă are porția „lingurita”, cu greutatea ei (sare 6 g, piper 2,3 g); fără ea, rămâne în grame.
+   - Uleiul și sosurile au grame, în fiecare loc; pornesc de la o porție mică și se schimbă din 1 în 1 gram; celelalte alimente, din 10 în 10, și în planuri. Orice număr se poate scrie direct. La fiecare ingredient e butonul „schimbă”, cu 2 alternative; condimentele de sub el rămân.
    - Varianta nouă pornește de la cea aleasă: scrii caloriile pe porție și gramele se calculează singure, cu aceleași proporții. Dacă nu-i dai un nume, îl ia după calorii și se schimbă odată cu ele.
    - „Ajustează”, sub numele variantei, aduce gramele la ce spune numele. Un număr („Varianta 600kcal”) se calculează în aplicație, iar butonul apare doar dacă ești pe lângă cu mai mult de 1%. O temă („High protein”, „Low carb”) merge la DeepSeek, care mută grame între ingrediente: fiecare rămâne, între o cincime și de 3 ori cât era. Aplicația aduce apoi caloriile la numărul din nume sau, dacă nu e, la cele de dinainte. Vezi gramele și valorile înainte și după, apoi alegi „Aplică” sau „Renunță”.
    - Butonul **„Generează rețetă”** (§8).
@@ -256,7 +257,7 @@ flowchart TD
 **Valorile unei variante**
 - Se adună valorile fiecărui ingredient: `grams / 100 × valoarea la 100 g`.
 - Valorile pe o porție = totalul împărțit la `servings`.
-- Varianta la un număr de calorii: gramele fiecărui ingredient × (kcal dorite / kcal pe porție), rotunjite la 1 g.
+- Varianta la un număr de calorii: gramele fiecărui ingredient × (kcal dorite / kcal pe porție), rotunjite la 1 g; condimentele în lingurițe, la cea mai apropiată fracțiune.
 
 **Notele unei variante**
 - Nota glicemică = media notelor ingredientelor (A=1, B=2, C=3), ponderată după carbohidrații pe care îi aduce fiecare ingredient, apoi rotunjită. Dacă rețeta aproape nu are carbohidrați, nota e A.

@@ -13,6 +13,7 @@ import type { VariantDraftState } from '@/hooks/use-variant-draft'
 import { foodName } from '@/lib/food-name'
 import { foodLabel } from '@/lib/food-state'
 import { scaleToKcal } from '@/lib/nutrition'
+import { measureLabel } from '@/lib/teaspoons'
 import { goalOf, gramsChanges, isOff, perServing } from '@/lib/variant-goal'
 import { MacroLine } from './nutrients'
 
@@ -94,9 +95,9 @@ export function AdjustGrams({ variant }: { variant: VariantDraftState }) {
                 {gramsChanges(ingredients, proposed).map((change, i) => (
                   <li key={i} className="flex items-center gap-2 py-2 text-sm tabular-nums">
                     <span className="min-w-0 flex-1">{foodLabel(foods.get(change.foodId)) ?? t('fallback.deletedFood')}</span>
-                    <span className="text-muted-foreground">{Math.round(change.from)} g</span>
+                    <span className="text-muted-foreground">{measureLabel(foods.get(change.foodId), change.from)}</span>
                     <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden />
-                    <span className="font-semibold">{Math.round(change.to)} g</span>
+                    <span className="font-semibold">{measureLabel(foods.get(change.foodId), change.to)}</span>
                   </li>
                 ))}
               </ul>

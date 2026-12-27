@@ -41,6 +41,7 @@ import { mealItemNutrients, scale, sum } from '@/lib/nutrition'
 import { maintenanceKcal, projectedWeight, targetFromProfile } from '@/lib/targets'
 import { cn } from '@/lib/utils'
 import { currentWeight } from '@/lib/goals'
+import { amountLabel } from '@/lib/teaspoons'
 import { EstimatedBadge } from '@/components/app/badges'
 import { MealScan, type ScanLine } from '@/components/app/meal-scan'
 
@@ -357,7 +358,7 @@ function TodayPage() {
                           {entry.kind === 'food' && !entry.foodId && <EstimatedBadge />}
                         </div>
                         <div className="text-xs text-muted-foreground">
-                          {entry.kind === 'food' ? `${Math.round(entry.grams ?? 0)} g` : servings(entry.servings ?? 0)}
+                          {entry.kind === 'food' ? amountLabel(foods.get(entry.foodId ?? ''), entry.grams ?? 0) : servings(entry.servings ?? 0)}
                           {' · '}
                           <MacroLine n={entryNutrients(entry)} className="inline-flex" />
                         </div>
@@ -375,7 +376,7 @@ function TodayPage() {
                       <div className="min-w-0 flex-1 opacity-70">
                         <div className="line-clamp-2 text-sm">{nameOf(item)}</div>
                         <div className="text-xs text-muted-foreground">
-                          {item.kind === 'food' ? `${Math.round(item.grams ?? 0)} g` : servings(item.servings ?? 0)}
+                          {item.kind === 'food' ? amountLabel(foods.get(item.foodId ?? ''), item.grams ?? 0) : servings(item.servings ?? 0)}
                           {' · '}
                           {t('today.meal.plannedKcal', { kcal: kcal(mealItemNutrients(item, foods, variants).kcal) })}
                         </div>

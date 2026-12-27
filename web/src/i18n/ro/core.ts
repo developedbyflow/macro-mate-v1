@@ -114,6 +114,8 @@ export const core = {
     tablespoon_one: '{{value}} lingură',
     tablespoon_few: '{{value}} linguri',
     tablespoon_other: '{{value}} de linguri',
+    teaspoon: 'linguriță',
+    teaspoons: 'lingurițe',
     pieces: '{{value}} buc',
     perWeek: '{{value}} kg pe săptămână',
   },

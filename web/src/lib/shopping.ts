@@ -2,6 +2,7 @@ import type { Food, MealPlan, Recipe, RecipeVariant, ShoppingList } from '@/api/
 import i18n, { locale } from '@/i18n'
 import { foodLabel } from './food-state'
 import { mainPortion, portionLabel } from './portions'
+import { teaspoonGrams } from './teaspoons'
 
 export type ShoppingItem = {
   key: string
@@ -84,8 +85,9 @@ export function buildShoppingList(list: ShoppingList, lookups: Lookups): Shoppin
             key: `${key}:${foodId}`,
             foodId,
             name: foodLabel(food) ?? i18n.t('fallback.deletedFood'),
-            grams: Math.round(grams),
-            units: portion ? portionLabel(portion, Math.ceil(grams / portion.grams), food?.category ?? '') : null,
+            grams: Math.max(1, Math.round(grams)),
+            // Nobody buys salt by the teaspoon.
+            units: portion && !teaspoonGrams(food) ? portionLabel(portion, Math.ceil(grams / portion.grams), food?.category ?? '') : null,
           }
         })
         .sort((a, b) => a.name.localeCompare(b.name, locale())),

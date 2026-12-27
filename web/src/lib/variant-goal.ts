@@ -30,7 +30,7 @@ export type GramsChange = { foodId: string; from: number; to: number }
 
 /** The two lists have the same ingredients, in the same order. */
 export function gramsChanges(from: VariantIngredient[], to: VariantIngredient[]): GramsChange[] {
-  return from.flatMap(({ foodId, grams }, i) => (Math.round(grams) === Math.round(to[i].grams) ? [] : [{ foodId, from: grams, to: to[i].grams }]))
+  return from.flatMap(({ foodId, grams }, i) => (Math.round(grams * 10) === Math.round(to[i].grams * 10) ? [] : [{ foodId, from: grams, to: to[i].grams }]))
 }
 
 export function perServing(draft: Draft, foods: FoodsById) {

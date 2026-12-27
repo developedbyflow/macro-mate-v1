@@ -1,5 +1,6 @@
 import type { Food, Recipe, VariantIngredient } from '@/api/types'
 import { mainPortion } from './portions'
+import { gramsOfTeaspoons, teaspoonGrams } from './teaspoons'
 
 /** Spices, oils and sauces, which go on another ingredient. */
 export const seasoningCategories: ReadonlySet<string> = new Set(['sauces_condiments', 'oils_fats'])
@@ -19,6 +20,8 @@ export function ingredientGroups(recipe: RecipeIngredients): { foodId: string; s
 
 /** What to start from: 100 g would be a lot of oil, and far too much salt. */
 export function seasoningGrams(food: Food | undefined) {
+  const spoon = teaspoonGrams(food)
+  if (spoon) return gramsOfTeaspoons(1 / 4, spoon)
   const isSalt = (food?.sodiumMg ?? 0) > 10000
   if (isSalt) return 1
   const portion = mainPortion(food)
@@ -28,7 +31,7 @@ export function seasoningGrams(food: Food | undefined) {
 /** The ingredients of the recipe, for a new variant. */
 export function startingIngredients(recipe: RecipeIngredients, foods: ReadonlyMap<string, Food>): VariantIngredient[] {
   return ingredientGroups(recipe).flatMap(({ foodId, seasonings }) => [
-    { foodId, grams: mainPortion(foods.get(foodId))?.grams ?? 100, forFoodId: null },
+    { foodId, grams: teaspoonGrams(foods.get(foodId)) ? seasoningGrams(foods.get(foodId)) : (mainPortion(foods.get(foodId))?.grams ?? 100), forFoodId: null },
     ...seasonings.map((id) => ({ foodId: id, grams: seasoningGrams(foods.get(id)), forFoodId: foodId })),
   ])
 }
