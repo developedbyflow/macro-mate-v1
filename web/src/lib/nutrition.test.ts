@@ -83,6 +83,19 @@ describe('protein and volume grades', () => {
     expect(variantGrades(withOil, foods)).toMatchObject({ protein: 'B', volume: 'B' })
   })
 
+  it('grades the protein of a recipe by serving, so water changes nothing', () => {
+    const whey = food({ name: 'Whey', category: 'dairy', kcal: 376, proteinG: 73 })
+    const water = food({ name: 'Apa', category: 'drinks', kcal: 0 })
+    const spinach = food({ name: 'Spanac', category: 'vegetables', kcal: 23, proteinG: 2.9 })
+    const all = new Map([whey, water, spinach, egg].map((f) => [f.id, f]))
+    const grade = (servings: number, ...ingredients: { foodId: string; grams: number }[]) => variantGrades(variant({ recipeId: 'r', servings, ingredients }), all).protein
+
+    expect(grade(1, { foodId: whey.id, grams: 25 })).toBe('A')
+    expect(grade(1, { foodId: whey.id, grams: 25 }, { foodId: water.id, grams: 300 })).toBe('A')
+    expect(grade(2, { foodId: whey.id, grams: 25 }, { foodId: water.id, grams: 300 })).toBe('B')
+    expect(grade(1, { foodId: spinach.id, grams: 200 })).toBe('C')
+  })
+
   it('gives A when a serving has almost no carbohydrates', () => {
     const omelette = variant({ recipeId: 'r', ingredients: [{ foodId: egg.id, grams: 200 }] })
     expect(variantGrades(omelette, foods).glycemic).toBe('A')

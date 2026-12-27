@@ -260,7 +260,8 @@ flowchart TD
 
 **Notele unei variante**
 - Nota glicemică = media notelor ingredientelor (A=1, B=2, C=3), ponderată după carbohidrații pe care îi aduce fiecare ingredient, apoi rotunjită. Dacă rețeta aproape nu are carbohidrați, nota e A.
-- Nota de proteină și nota de volum se calculează din totalurile variantei (kcal, proteine, grame), cu aceleași praguri ca la un aliment. Uleiul nu aduce proteină, dar aduce calorii, deci coboară amândouă notele.
+- Nota de proteină se calculează pe o porție, nu la 100 g. Altfel, apa dintr-un shake sau dintr-o supă ar strica nota. **A**: cel puțin 30% din calorii și cel puțin 15 g pe porție. **B**: cel puțin 15% din calorii și cel puțin 8 g pe porție. **C**: restul. Ex.: 25 g de whey cu 300 g de apă = 18 g de proteine, deci A.
+- Nota de volum se calculează din totalurile variantei, cu aceleași praguri ca la un aliment. Uleiul nu aduce proteină, dar aduce calorii, deci coboară amândouă notele.
 
 **Alternativele unui ingredient**
 - Se caută în aceeași categorie, fără alimentele excluse de tine.

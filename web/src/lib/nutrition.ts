@@ -89,13 +89,20 @@ function asGrade(value: string | null | undefined): Grade | null {
   return value === 'A' || value === 'B' || value === 'C' ? value : null
 }
 
-export function proteinGrade(n: Nutrients, grams = 100): Grade | null {
-  if (n.kcal <= 0 || grams <= 0) return null
+/** The least protein for an A and for a B, so vegetables don't get an A just for having few calories. */
+const enoughProtein = { in100g: { A: 8, B: 5 }, inServing: { A: 15, B: 8 } }
+
+function gradeProtein(n: Nutrients, enough: { A: number; B: number }): Grade | null {
+  if (n.kcal <= 0) return null
   const shareOfKcal = (n.proteinG * 4) / n.kcal
-  const per100g = (n.proteinG / grams) * 100
-  if (shareOfKcal >= 0.3 && per100g >= 8) return 'A'
-  if (shareOfKcal >= 0.15 && per100g >= 5) return 'B'
+  if (shareOfKcal >= 0.3 && n.proteinG >= enough.A) return 'A'
+  if (shareOfKcal >= 0.15 && n.proteinG >= enough.B) return 'B'
   return 'C'
+}
+
+/** For a food, from its values in 100 g. */
+export function proteinGrade(per100g: Nutrients) {
+  return gradeProtein(per100g, enoughProtein.in100g)
 }
 
 export function volumeGrade(n: Nutrients, grams = 100): Grade | null {
@@ -128,9 +135,12 @@ export function variantGrades(variant: RecipeVariant, foods: FoodsById): Grades 
     }
   }
 
-  const carbsPerServing = carbs / Math.max(1, variant.servings)
+  const servings = Math.max(1, variant.servings)
+  const carbsPerServing = carbs / servings
   const glycemic: Grade | null = variant.ingredients.length === 0 ? null : carbsPerServing < 5 ? 'A' : gradeFromValue(carbsWeighted / carbs)
-  return { glycemic, protein: proteinGrade(total, grams), volume: volumeGrade(total, grams) }
+  // By serving, not by 100 g: the water in a shake or a soup takes no protein away.
+  const protein = gradeProtein(scale(total, 1 / servings), enoughProtein.inServing)
+  return { glycemic, protein, volume: volumeGrade(total, grams) }
 }
 
 export function mealItemNutrients(item: MealItem, foods: FoodsById, variants: VariantsById): Nutrients {

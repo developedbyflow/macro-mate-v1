@@ -47,7 +47,9 @@ Funcția e `scaleToKcal` din `nutrition.ts`.
 
 ### Proteina și volumul: din totalurile variantei
 
-Se calculează la fel ca la un aliment, dar din totalurile rețetei. Proteina: ce parte din calorii vine din proteină (fiecare gram are 4 kcal). Volumul: câte calorii are la 100 g.
+Proteina: ce parte din calorii vine din proteină (fiecare gram are 4 kcal) și câte grame are o porție. A cere cel puțin 30% din calorii și 15 g pe porție, iar B cel puțin 15% și 8 g. La un aliment, minimul e la 100 g (8 g pentru A, 5 g pentru B). La o rețetă e pe porție, ca apa dintr-un shake să nu strice nota.
+
+Volumul: câte calorii are rețeta la 100 g, ca la un aliment.
 
 | | Cu 10 g ulei | Fără ulei |
 |---|---|---|
@@ -57,7 +59,7 @@ Se calculează la fel ca la un aliment, dar din totalurile rețetei. Proteina: c
 | % din calorii din proteină | 96 / 350,2 = 27% → **B** | 95,6 / 261,8 = 37% → **A** |
 | kcal la 100 g | 126 → **A** | 98 → **A** |
 
-Uleiul nu adaugă proteină, dar adaugă un sfert din calorii, deci partea proteinei scade sub 30%. Codul e în `proteinGrade`, `volumeGrade` și `variantGrades` din `nutrition.ts`.
+Uleiul nu adaugă proteină, dar adaugă un sfert din calorii, deci partea proteinei scade sub 30%. Codul e în `proteinGrade` (alimente), `volumeGrade` și `variantGrades` (rețete) din `nutrition.ts`.
 
 ### Nota glicemică: media ponderată după carbohidrați
 
