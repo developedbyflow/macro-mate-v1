@@ -49,15 +49,16 @@ export function replaceTag(tags: string[], from: string, to?: string) {
   return [...new Set(tags.flatMap((tag) => (!isSameTag(tag, from) ? [tag] : to ? [to] : [])))]
 }
 
-export const diets = ['vegetarian', 'vegan', 'carnivore'] as const
+/** "vegetarian" is for the ones that can't be told more exactly. */
+export const diets = ['vegetarian', 'ovo_lacto', 'lacto', 'ovo', 'vegan', 'pescatarian', 'carnivore'] as const
 export type Diet = (typeof diets)[number]
 
 export function isDiet(value: unknown): value is Diet {
   return (diets as readonly unknown[]).includes(value)
 }
 
-const meat: ReadonlySet<string> = new Set<CategoryCode>(['poultry', 'red_meat', 'cured_meats', 'fish_seafood'])
-const fromAnimals: ReadonlySet<string> = new Set<CategoryCode>(['eggs', 'dairy', 'cheese'])
+const meat: ReadonlySet<string> = new Set<CategoryCode>(['poultry', 'red_meat', 'cured_meats'])
+const milk: ReadonlySet<string> = new Set<CategoryCode>(['dairy', 'cheese'])
 const fromPlants: ReadonlySet<string> = new Set<CategoryCode>([
   'vegetables',
   'starchy_vegetables',
@@ -75,18 +76,20 @@ const fromPlants: ReadonlySet<string> = new Set<CategoryCode>([
 const lard = /\b(untura|osanza|seu|slanina|lard|tallow)\b/
 const butter = /\b(unt|butter|ghee)\b/
 
-type Origin = 'meat' | 'animal' | 'plant' | 'sweet' | 'unknown'
+type Origin = 'meat' | 'fish' | 'egg' | 'milk' | 'plant' | 'sweet' | 'unknown'
 
 function originOf(food: Food | undefined): Origin {
   if (!food) return 'unknown'
   if (meat.has(food.category)) return 'meat'
-  if (fromAnimals.has(food.category)) return 'animal'
+  if (food.category === 'fish_seafood') return 'fish'
+  if (food.category === 'eggs') return 'egg'
+  if (milk.has(food.category)) return 'milk'
   if (fromPlants.has(food.category)) return 'plant'
-  // Honey and milk chocolate are here too, so a sweet is never surely vegan.
+  // Honey, milk chocolate and cakes are here too, so a sweet can have milk and eggs or not.
   if (food.category === 'sweets') return 'sweet'
   if (food.category === 'oils_fats') {
     const name = normalize(`${food.name} ${food.nameEn ?? ''}`)
-    return lard.test(name) ? 'meat' : butter.test(name) ? 'animal' : 'plant'
+    return lard.test(name) ? 'meat' : butter.test(name) ? 'milk' : 'plant'
   }
   // A dish bought ready to eat can have anything in it.
   return 'unknown'
@@ -98,7 +101,10 @@ export function readDiet(foods: (Food | undefined)[]): Diet | 'empty' | 'unknown
   if (origins.size === 0) return 'empty'
   if (origins.has('unknown')) return 'unknown'
   if (origins.has('meat')) return origins.has('plant') || origins.has('sweet') ? 'mixed' : 'carnivore'
-  return origins.has('animal') || origins.has('sweet') ? 'vegetarian' : 'vegan'
+  if (origins.has('fish')) return 'pescatarian'
+  if (origins.has('egg') && origins.has('milk')) return 'ovo_lacto'
+  if (origins.has('sweet')) return 'vegetarian'
+  return origins.has('egg') ? 'ovo' : origins.has('milk') ? 'lacto' : 'vegan'
 }
 
 function dietOfFoods(foods: (Food | undefined)[]): Diet | null {
@@ -113,7 +119,23 @@ export function dietOf(recipe: Pick<Recipe, 'diet' | 'ingredientFoodIds'>, varia
   return dietOfFoods([...ids].map((id) => foods.get(id)))
 }
 
-/** Whoever looks for vegetarian recipes can eat the vegan ones too. */
+const vegetarian: readonly Diet[] = ['vegetarian', 'ovo_lacto', 'lacto', 'ovo', 'vegan']
+/** What else someone on a diet can eat, like the vegan recipes for a vegetarian. */
+const alsoSuits: Record<Diet, readonly Diet[]> = {
+  vegetarian,
+  ovo_lacto: vegetarian,
+  lacto: ['vegan'],
+  ovo: ['vegan'],
+  vegan: [],
+  pescatarian: vegetarian,
+  carnivore: [],
+}
+
 export function suitsDiet(diet: Diet | null, wanted: Diet) {
-  return diet === wanted || (wanted === 'vegetarian' && diet === 'vegan')
+  return diet !== null && (diet === wanted || alsoSuits[wanted].includes(diet))
+}
+
+/** For the filter: the diets of these recipes, and "vegetarian" for all those without meat and fish. */
+export function dietsToChoose(ofRecipes: (Diet | null)[]) {
+  return diets.filter((diet) => ofRecipes.includes(diet) || (diet === 'vegetarian' && ofRecipes.some((d) => suitsDiet(d, 'vegetarian'))))
 }

@@ -108,10 +108,10 @@ class SyncTest extends ApiTest {
         assertThat(recipe.at("/tags/1").asString()).isEqualTo("de post");
         assertThat(recipe.get("diet").asString()).isEqualTo("vegan");
 
-        ana.push(upsert("recipes", soup, Map.of("name", "Supa de rosii", "tags", List.of(), "diet", "auto")));
+        ana.push(upsert("recipes", soup, Map.of("name", "Supa de rosii", "tags", List.of(), "diet", "pescatarian")));
         recipe = find(ana.pull(0).get("recipes"), soup);
         assertThat(recipe.get("tags")).isEmpty();
-        assertThat(recipe.get("diet").asString()).isEqualTo("auto");
+        assertThat(recipe.get("diet").asString()).isEqualTo("pescatarian");
     }
 
     @Test

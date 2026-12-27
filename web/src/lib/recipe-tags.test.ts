@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import i18n from '@/i18n'
-import { dietOf, readDiet, replaceTag, suitsDiet, tagFrom, tagLabel, tagsOf, tagsOfKitchen } from './recipe-tags'
+import { dietOf, dietsToChoose, readDiet, replaceTag, suitsDiet, tagFrom, tagLabel, tagsOf, tagsOfKitchen } from './recipe-tags'
 import { food, variant } from './test-data'
 
 const tofu = food({ name: 'Tofu', category: 'legumes', kcal: 120 })
@@ -10,24 +10,34 @@ const chicken = food({ name: 'Piept de pui', category: 'poultry', kcal: 110 })
 const oil = food({ name: 'Ulei de masline', nameEn: 'Olive oil', category: 'oils_fats', kcal: 884 })
 const butter = food({ name: 'Unt', nameEn: 'Butter', category: 'oils_fats', kcal: 717 })
 const lard = food({ name: 'Untura de porc', category: 'oils_fats', kcal: 900 })
+const cheese = food({ name: 'Telemea', category: 'cheese', kcal: 260 })
+const salmon = food({ name: 'Somon', category: 'fish_seafood', kcal: 208 })
 const honey = food({ name: 'Miere', category: 'sweets', kcal: 304 })
 const pizza = food({ name: 'Pizza', category: 'ready_meals', kcal: 260 })
 
 describe('the diet read from the ingredients', () => {
   it('knows plants, eggs and meat', () => {
     expect(readDiet([tofu, spinach, oil])).toBe('vegan')
-    expect(readDiet([egg, spinach, oil])).toBe('vegetarian')
+    expect(readDiet([egg, spinach, oil])).toBe('ovo')
+    expect(readDiet([cheese, spinach, oil])).toBe('lacto')
+    expect(readDiet([egg, cheese, spinach])).toBe('ovo_lacto')
     expect(readDiet([chicken, egg, butter])).toBe('carnivore')
     expect(readDiet([chicken, spinach])).toBe('mixed')
+    expect(readDiet([salmon, spinach, egg, butter])).toBe('pescatarian')
+    expect(readDiet([salmon])).toBe('pescatarian')
+    expect(readDiet([salmon, chicken])).toBe('carnivore')
+    expect(readDiet([salmon, chicken, spinach])).toBe('mixed')
   })
 
   it('tells butter and lard apart from oils by their name', () => {
-    expect(readDiet([spinach, butter])).toBe('vegetarian')
+    expect(readDiet([spinach, butter])).toBe('lacto')
     expect(readDiet([spinach, lard])).toBe('mixed')
   })
 
   it('never says more than it can know', () => {
     expect(readDiet([spinach, honey])).toBe('vegetarian')
+    expect(readDiet([spinach, honey, egg])).toBe('vegetarian')
+    expect(readDiet([honey, egg, cheese])).toBe('ovo_lacto')
     expect(readDiet([spinach, pizza])).toBe('unknown')
     expect(readDiet([spinach, undefined])).toBe('unknown')
     expect(readDiet([])).toBe('empty')
@@ -46,9 +56,22 @@ describe('the diet read from the ingredients', () => {
 
   it('shows the vegan recipes to vegetarians, not the other way around', () => {
     expect(suitsDiet('vegan', 'vegetarian')).toBe(true)
+    expect(suitsDiet('ovo', 'vegetarian')).toBe(true)
+    expect(suitsDiet('vegan', 'lacto')).toBe(true)
+    expect(suitsDiet('ovo', 'lacto')).toBe(false)
+    expect(suitsDiet('ovo_lacto', 'ovo')).toBe(false)
+    expect(suitsDiet('vegetarian', 'lacto')).toBe(false)
+    expect(suitsDiet('lacto', 'pescatarian')).toBe(true)
+    expect(suitsDiet('pescatarian', 'vegetarian')).toBe(false)
     expect(suitsDiet('vegetarian', 'vegan')).toBe(false)
     expect(suitsDiet(null, 'vegan')).toBe(false)
   })
+})
+
+it('offers in the filter the diets of the recipes, and vegetarian for all without meat', () => {
+  expect(dietsToChoose(['lacto', 'vegan', null])).toEqual(['vegetarian', 'lacto', 'vegan'])
+  expect(dietsToChoose(['pescatarian', null])).toEqual(['pescatarian'])
+  expect(dietsToChoose([null])).toEqual([])
 })
 
 describe('tags', () => {

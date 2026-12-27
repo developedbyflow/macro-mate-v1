@@ -161,7 +161,7 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Etichete pe rețetă: masa (mic dejun, prânz, cină, gustare), aceeași pentru toți și tradusă, și „Altele”, lista bucătăriei, netradusă. O bucătărie nouă începe doar cu „desert”.
    - „Editează”, lângă „Altele”: adaugi, redenumești (se schimbă în toate rețetele) sau ștergi o etichetă (întreabă întâi și spune de pe câte rețete dispare). Un nume care există deja e refuzat.
    - „Sugerează” cere de la DeepSeek etichetele potrivite, doar din mese și din lista bucătăriei.
-   - Dieta (vegetariană, vegană, carnivoră) se află din ingrediente (§7). Câmpul arată ce a găsit, chiar în timp ce adaugi ingredientele („Automat: vegetariană”), iar la „Automat: niciuna” spune și de ce. O poți alege și tu.
+   - Dieta (vegetariană, ovo-lacto, lacto, ovo, vegană, pescetariană, carnivoră) se află din ingrediente (§7). Câmpul arată ce a găsit, chiar în timp ce adaugi ingredientele („Automat: vegetariană”), iar la „Automat: niciuna” spune și de ce. O poți alege și tu.
    - Modul de preparare are un pas pe rând, numerotat singur: Enter începe pasul următor, iar ștergerea unui pas renumerotează restul. Se salvează fără numere. Un pas rămas gol arată ca un câmp de completat și nu se salvează.
    - Fiecare pas poate avea o poză. Rețeta poate avea un link de clip. Cele de pe YouTube, Google Drive, TikTok și Instagram se văd direct în rețetă; celelalte se deschid în pagina lor. Pe Drive, fișierul trebuie să fie „Oricine are linkul”.
    - Când gătești, atingi un pas și se taie. Bifele stau doar pe telefonul tău, până a doua zi. „Ia de la capăt” le scoate pe toate.
@@ -285,10 +285,13 @@ flowchart TD
 ---
 
 **Dieta unei rețete** (din categoriile ingredientelor, ale rețetei și ale tuturor variantelor ei)
-- Vegană: doar plante. Vegetariană: și ouă, lactate, brânzeturi, unt sau dulciuri. Carnivoră: are carne sau pește, iar restul vine tot de la animale.
-- Dulciurile nu sunt niciodată sigur vegane (miere, lapte). Untul și untura se recunosc după nume, pentru că stau în aceeași categorie cu uleiurile.
+- Vegană: doar plante.
+- Lacto-vegetariană: și lactate, brânzeturi sau unt. Ovo-vegetariană: și ouă. Ovo-lacto vegetariană: și ouă, și lactate.
+- Pescetariană: are pește, fără carne.
+- Carnivoră: are carne, iar restul vine tot de la animale. Carne și plante la un loc: nicio dietă.
+- Un dulce poate avea lapte și ouă, dar nu se știe din categorie. O rețetă cu dulciuri e deci doar „vegetariană”, dacă nu are și ouă, și lactate. Untul și untura se recunosc după nume, pentru că stau în aceeași categorie cu uleiurile.
 - O mâncare gata făcută sau un aliment necunoscut: fără dietă. Un sos cu carne nu se vede din categorie, deci acolo alegi tu dieta.
-- Filtrul „vegetariană” arată și rețetele vegane.
+- Filtrul arată tot ce poate mânca cineva cu dieta aleasă. „Vegetariană” și „ovo-lacto”: toate rețetele fără carne și pește. „Lacto” și „ovo”: și pe cele vegane. „Pescetariană”: și pe toate cele vegetariene.
 
 ## 8. Generează rețetă
 

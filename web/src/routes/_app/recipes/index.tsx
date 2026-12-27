@@ -11,7 +11,7 @@ import { PageHeader } from '@/components/app/page-header'
 import { Photo } from '@/components/app/photo'
 import { RowMenu } from '@/components/app/row-menu'
 import { SearchInput } from '@/components/app/search-input'
-import { dietOf, diets, isDiet, isMeal, meals, suitsDiet, tagLabel, tagsOf, type Diet } from '@/lib/recipe-tags'
+import { dietOf, dietsToChoose, isDiet, isMeal, meals, suitsDiet, tagLabel, tagsOf, type Diet } from '@/lib/recipe-tags'
 import { difficultyLabel } from '@/lib/recipes'
 import { Button } from '@/components/ui/button'
 import { deleteRecipe } from '@/db/mutations'
@@ -79,7 +79,7 @@ function RecipesPage() {
     const used = new Set([...all.flatMap((r) => r.tags), ...(chosenTags ?? []), meal])
     return {
       meals: meals.filter((tag) => used.has(tag)),
-      diets: diets.filter((d) => d === diet || all.some((r) => suitsDiet(r.diet, d))),
+      diets: dietsToChoose([...all.map((r) => r.diet), diet ?? null]),
       others: tagsOf({ tags: [...used].filter((tag) => tag != null && !isMeal(tag)) as string[] }),
     }
   }, [all, chosenTags, meal, diet])

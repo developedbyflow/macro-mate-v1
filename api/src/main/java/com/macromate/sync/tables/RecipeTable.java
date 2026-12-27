@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class RecipeTable extends KitchenTable<Recipe, RecipeRow> {
     private static final Set<String> DIFFICULTIES = Set.of("easy", "medium", "hard");
-    private static final Set<String> DIETS = Set.of("auto", "none", "vegetarian", "vegan", "carnivore");
+    private static final Set<String> DIETS = Set.of("auto", "none", "vegetarian", "ovo_lacto", "lacto", "ovo", "vegan", "pescatarian", "carnivore");
     private static final int MAX_SEASONINGS = 200;
     private static final int MAX_STEP_PHOTOS = 100;
     private static final int MAX_URL_LENGTH = 500;

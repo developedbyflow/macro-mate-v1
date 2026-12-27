@@ -160,7 +160,7 @@ Sunt două feluri:
 
 Cu „Editează” adaugi, redenumești sau ștergi una. Rețeta ține numele etichetei, nu id-ul ei, așa că telefonul schimbă și rețetele care o au (`web/src/db/recipe-tags.ts`). Exemplu: redenumești „la pachet” în „pentru birou” și toate rețetele cu „la pachet” au acum „pentru birou”. Merge și fără internet.
 
-**Dieta** (vegetariană, vegană, carnivoră) nu e o etichetă pusă de mână: aplicația o află din categoriile ingredientelor, la rețetă și la toate variantele ei (`dietOf`, în același fișier). Dacă adaugi pui, „vegetariană” dispare singură. Când nu poate fi sigură, de exemplu la o mâncare gata făcută, nu scrie nimic. Un sos cu carne nu se vede din categorie, așa că poți alege tu dieta în formular.
+**Dieta** (vegetariană, ovo-lacto, lacto, ovo, vegană, pescetariană, carnivoră) nu e o etichetă pusă de mână: aplicația o află din categoriile ingredientelor, la rețetă și la toate variantele ei (`dietOf`, în același fișier). Dacă adaugi pui, „vegetariană” dispare singură. Când nu poate fi sigură, de exemplu la o mâncare gata făcută, nu scrie nimic. Un sos cu carne nu se vede din categorie, așa că poți alege tu dieta în formular.
 
 ## Condimentele, sub ingredientul lor
 

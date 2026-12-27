@@ -184,7 +184,7 @@ export function RecipeForm({ initial, variants: written, start = 0, canAddVarian
             <option value="auto">{read === 'empty' ? t('recipes.diet.auto') : t('recipes.diet.autoIs', { diet: t(isDiet(read) ? `recipes.diet.names.${read}` : 'recipes.diet.autoNone') })}</option>
             {diets.map((diet) => (
               <option key={diet} value={diet}>
-                {t(`recipes.diet.names.${diet}`)}
+                {t(`recipes.diet.names.${diet}`)} ({t(`recipes.diet.about.${diet}`)})
               </option>
             ))}
             <option value="none">{t('recipes.diet.none')}</option>
