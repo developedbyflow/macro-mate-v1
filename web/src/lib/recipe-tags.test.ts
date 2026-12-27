@@ -36,8 +36,16 @@ describe('the diet read from the ingredients', () => {
 
   it('never says more than it can know', () => {
     expect(readDiet([spinach, honey])).toBe('vegetarian')
-    expect(readDiet([spinach, honey, egg])).toBe('vegetarian')
+    expect(readDiet([spinach, honey, egg])).toBe('ovo')
+    expect(readDiet([spinach, honey, cheese])).toBe('lacto')
+    expect(readDiet([chicken, honey])).toBe('mixed')
     expect(readDiet([honey, egg, cheese])).toBe('ovo_lacto')
+    const sweet = (name: string) => food({ name, category: 'sweets', kcal: 300 })
+    for (const name of ['Zahar brun', 'Zahăr', 'Eritritol', 'Sirop de artar', 'Sugar']) expect(readDiet([spinach, sweet(name)])).toBe('vegan')
+    for (const name of ['Ciocolata neagra 85%', 'Jeleuri fara zahar', 'Sugar-free gummies']) {
+      expect(readDiet([spinach, sweet(name)])).toBe('vegetarian')
+      expect(readDiet([cheese, sweet(name)])).toBe('vegetarian')
+    }
     expect(readDiet([spinach, pizza])).toBe('unknown')
     expect(readDiet([spinach, undefined])).toBe('unknown')
     expect(readDiet([])).toBe('empty')

@@ -76,7 +76,11 @@ const fromPlants: ReadonlySet<string> = new Set<CategoryCode>([
 const lard = /\b(untura|osanza|seu|slanina|lard|tallow)\b/
 const butter = /\b(unt|butter|ghee)\b/
 
-type Origin = 'meat' | 'fish' | 'egg' | 'milk' | 'plant' | 'sweet' | 'unknown'
+/** The sweets with nothing hidden in them. Only at the start of the name: "Jeleuri fara zahar" is not sugar. */
+const honey = /^(miere|honey)\b/
+const sugar = /^(zahar|sugar(?!.?free)|brown sugar|eritritol|erythritol|xilitol|xylitol|stevia|sirop de (artar|agave)|(maple|agave) syrup)\b/
+
+type Origin = 'meat' | 'fish' | 'egg' | 'milk' | 'plant' | 'honey' | 'sweet' | 'unknown'
 
 function originOf(food: Food | undefined): Origin {
   if (!food) return 'unknown'
@@ -85,8 +89,11 @@ function originOf(food: Food | undefined): Origin {
   if (food.category === 'eggs') return 'egg'
   if (milk.has(food.category)) return 'milk'
   if (fromPlants.has(food.category)) return 'plant'
-  // Honey, milk chocolate and cakes are here too, so a sweet can have milk and eggs or not.
-  if (food.category === 'sweets') return 'sweet'
+  // Chocolate and cakes can have milk and eggs or not.
+  if (food.category === 'sweets') {
+    const name = normalize(food.name)
+    return honey.test(name) ? 'honey' : sugar.test(name) ? 'plant' : 'sweet'
+  }
   if (food.category === 'oils_fats') {
     const name = normalize(`${food.name} ${food.nameEn ?? ''}`)
     return lard.test(name) ? 'meat' : butter.test(name) ? 'milk' : 'plant'
@@ -100,11 +107,13 @@ export function readDiet(foods: (Food | undefined)[]): Diet | 'empty' | 'unknown
   const origins = new Set(foods.map(originOf))
   if (origins.size === 0) return 'empty'
   if (origins.has('unknown')) return 'unknown'
-  if (origins.has('meat')) return origins.has('plant') || origins.has('sweet') ? 'mixed' : 'carnivore'
+  if (origins.has('meat')) return origins.has('plant') || origins.has('sweet') || origins.has('honey') ? 'mixed' : 'carnivore'
   if (origins.has('fish')) return 'pescatarian'
   if (origins.has('egg') && origins.has('milk')) return 'ovo_lacto'
   if (origins.has('sweet')) return 'vegetarian'
-  return origins.has('egg') ? 'ovo' : origins.has('milk') ? 'lacto' : 'vegan'
+  if (origins.has('egg')) return 'ovo'
+  if (origins.has('milk')) return 'lacto'
+  return origins.has('honey') ? 'vegetarian' : 'vegan'
 }
 
 function dietOfFoods(foods: (Food | undefined)[]): Diet | null {

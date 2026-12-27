@@ -290,7 +290,7 @@ flowchart TD
 - Lacto-vegetariană: și lactate, brânzeturi sau unt. Ovo-vegetariană: și ouă. Ovo-lacto vegetariană: și ouă, și lactate.
 - Pescetariană: are pește, fără carne.
 - Carnivoră: are carne, iar restul vine tot de la animale. Carne și plante la un loc: nicio dietă.
-- Un dulce poate avea lapte și ouă, dar nu se știe din categorie. O rețetă cu dulciuri e deci doar „vegetariană”, dacă nu are și ouă, și lactate. Untul și untura se recunosc după nume, pentru că stau în aceeași categorie cu uleiurile.
+- Un dulce (ciocolată, biscuiți) poate avea lapte și ouă, dar nu se știe din categorie. O rețetă cu dulciuri e deci doar „vegetariană”, dacă nu are și ouă, și lactate. Excepție, după nume: zahărul, siropul de arțar sau de agave și îndulcitorii sunt plante; mierea nu e vegană, dar nu schimbă restul (whey + miere = lacto-vegetariană). Untul și untura se recunosc după nume, pentru că stau în aceeași categorie cu uleiurile.
 - O mâncare gata făcută sau un aliment necunoscut: fără dietă. Un sos cu carne nu se vede din categorie, deci acolo alegi tu dieta.
 - Filtrul arată tot ce poate mânca cineva cu dieta aleasă. „Vegetariană” și „ovo-lacto”: toate rețetele fără carne și pește. „Lacto” și „ovo”: și pe cele vegane. „Pescetariană”: și pe toate cele vegetariene.
 
