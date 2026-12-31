@@ -29,7 +29,7 @@ flowchart LR
 - **Masă salvată**: o masă făcută o dată, pusă apoi în orice plan sau în jurnal. Se copiază acolo, deci o schimbare nu atinge planurile vechi.
 - **Listă de cumpărături**: unul sau mai multe planuri, fiecare cu numărul lui de zile.
 - **Jurnalul zilei**: ce ai mâncat azi. Ecranul principal arată cât mai ai până la țintă.
-- **Progres**: media, ziua cea mai mare și cea mai mică, zilele în țintă, macro, de unde vin carbohidrații și greutatea, pe 7 / 30 / 90 de zile.
+- **Progres**: media, ziua cea mai mare și cea mai mică, zilele în țintă, macro, de unde vin carbohidrații și greutatea, pe 7 / 30 / 90 de zile, plus media greutății pe săptămână.
 
 ---
 
@@ -188,7 +188,10 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Macro: media pe zi față de țintă și în câte zile ai atins proteina.
    - Carbohidrații: ce parte vine din alimente A, B și C, și ce alimente C au adus cei mai mulți.
    - Obiectivul, sus: de unde ai pornit, unde ești, cât mai ai, data estimată după ținta de calorii salvată și după ritmul tău real (media pe 7 zile, pe ultimele 2–4 săptămâni).
-   - Greutatea: cântăririle și media pe 7 zile. Când media se depărtează cu cel puțin 1 kg de greutatea din profil, poți recalcula țintele cu un buton.
+   - Obiectivul se măsoară după media pe 7 zile, iar cardul o spune și arată lângă ea ultima cântărire. Fără cântăriri în ultimele 7 zile, se ia ultima cântărire.
+   - Greutatea: cântăririle (cu ziua săptămânii) și media pe 7 zile, pe un grafic. Apeși oriunde pe grafic și sus apar cea mai apropiată cântărire și media din ziua aceea. Pe 7 zile, fiecare punct are cifra lui; pe 30 și 90, doar cea mai mare și cea mai mică.
+   - Media pe săptămână: ultimele 8 săptămâni, de luni până duminică, din câte cântăriri sunt, cu diferența față de săptămâna de dinainte (dacă o săptămână n-are cântăriri, față de ultima care are).
+   - Când media pe 7 zile se depărtează cu cel puțin 1 kg de greutatea din profil, poți recalcula țintele cu un buton.
    - Zilele notate la rând și ultimele 30 de zile.
 7. **Profil**
    - Calculatorul și țintele (modificabile), cu obiectivul: greutatea țintă și ritmul.

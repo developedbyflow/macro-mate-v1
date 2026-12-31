@@ -35,6 +35,20 @@ export function kg(value: number) {
   return `${formats().fixedOne.format(value)} kg`
 }
 
+export function kgNumber(value: number) {
+  return formats().fixedOne.format(value)
+}
+
+export function signedKgNumber(value: number) {
+  const size = kgNumber(Math.abs(value))
+  if (Math.abs(value) < 0.05) return size
+  return `${value < 0 ? '−' : '+'}${size}`
+}
+
+export function signedKg(value: number) {
+  return `${signedKgNumber(value)} kg`
+}
+
 export function perWeek(value: number) {
   return i18n.t('units.perWeek', { value: formats().twoDecimals.format(value) })
 }

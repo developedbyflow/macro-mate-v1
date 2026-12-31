@@ -1,6 +1,6 @@
 import type { UserProfile, WeightEntry } from '@/api/types'
 import { addDays, daysBetween } from './dates'
-import { weightSeries } from './progress'
+import { recentAverage, weightSeries } from './progress'
 import { plannedWeeklyRate } from './targets'
 
 export type GoalProgress = {
@@ -19,7 +19,7 @@ export type GoalProgress = {
 }
 
 export function currentWeight(entries: WeightEntry[], day: string) {
-  return weightSeries(entries, [day]).average[0] ?? entries.at(-1)?.weightKg ?? null
+  return recentAverage(entries, day) ?? entries.at(-1)?.weightKg ?? null
 }
 
 export function weeklyRate(entries: WeightEntry[], day: string, startDate: string | null, direction: number) {

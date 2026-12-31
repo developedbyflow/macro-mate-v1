@@ -29,6 +29,16 @@ export function shortDate(isoDate: string) {
   return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' }).format(new Date(y, m - 1, d)).replace('.', '')
 }
 
+export function dayAndDate(isoDate: string) {
+  const [y, m, d] = isoDate.split('-').map(Number)
+  return new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'short' }).format(new Date(y, m - 1, d)).replace('.', '')
+}
+
+export function startOfWeek(isoDate: string) {
+  const [y, m, d] = isoDate.split('-').map(Number)
+  return addDays(isoDate, -((new Date(y, m - 1, d).getDay() + 6) % 7))
+}
+
 export function daysBetween(from: string, to: string) {
   const [y1, m1, d1] = from.split('-').map(Number)
   const [y2, m2, d2] = to.split('-').map(Number)

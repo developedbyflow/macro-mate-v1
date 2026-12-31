@@ -150,7 +150,21 @@ Cu 85 kg la pornire, 78 kg țintă și 0,5 kg pe săptămână:
 | Data cu ținta ta de calorii | ținta de 1970 kcal dă (2516 − 1970) × 7 / 7700 = 0,5 kg pe săptămână, deci 7 kg / 0,5 kg = cam 14 săptămâni | peste 99 de zile |
 | Ritmul real | diferența dintre media pe 7 zile de acum 4 săptămâni (sau de la pornire) și cea de azi, împărțită la săptămâni | apare după 2 săptămâni de cântăriri |
 
-Greutatea „de azi” e media pe 7 zile, nu ultima cântărire, pentru că de la o zi la alta greutatea sare cu 1–2 kg din apă. Data se calculează din caloriile salvate (`plannedWeeklyRate` din `targets.ts`), nu din ritmul ales: așa rămâne corectă și când minimul oprește ținta sau când scrii tu alte calorii. Restul codului e în `goalProgress` și `weeklyRate` din `goals.ts`.
+Greutatea „de azi” e media pe 7 zile, nu ultima cântărire, pentru că de la o zi la alta greutatea sare cu 1–2 kg din apă. De aceea pe Progres pot apărea două cifre: ultima cântărire 96,8 kg și media 96,3 kg. Obiectivul folosește media.
+
+Data se calculează din caloriile salvate (`plannedWeeklyRate` din `targets.ts`), nu din ritmul ales: așa rămâne corectă și când minimul oprește ținta sau când scrii tu alte calorii. Restul codului e în `goalProgress` și `weeklyRate` din `goals.ts`.
+
+## Media pe săptămână
+
+Cardul „Media pe săptămână” din Progres ia săptămânile de luni până duminică, cu oricâte cântăriri au (`weeklyWeights` din `progress.ts`):
+
+| Săptămâna | Cântăriri | Media | Diferența |
+|---|---|---|---|
+| 14 – 20 dec | 97,4 și 97,0 | 97,2 kg | – |
+| 21 – 27 dec | 96,5, 96,9, 96,4 și 96,0 | 96,5 kg | −0,7 kg |
+| 28 dec – 3 ian | 96,1 și 96,8 (până acum) | 96,5 kg | 0,0 kg |
+
+Media se rotunjește la o zecimală înainte de scădere, ca diferența să iasă din cifrele pe care le vezi. O săptămână fără cântăriri rămâne goală, iar următoarea se compară cu ultima care are.
 
 ## Cât mai ai azi
 

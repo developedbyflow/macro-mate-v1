@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carbsByGlycemicGrade, dailyTotals, dateRange, streak, summarize, weightSeries } from './progress'
+import { carbsByGlycemicGrade, dailyTotals, dateRange, streak, summarize, weeklyWeights, weightSeries } from './progress'
 import { food, journalEntry, variant, weightEntry } from './test-data'
 
 const target = { kcal: 2000, proteinG: 150 }
@@ -54,6 +54,49 @@ describe('weightSeries', () => {
     expect(points).toEqual([84, 83])
     expect(average[0]).toBeCloseTo(84.5)
     expect(average[1]).toBeCloseTo(83.5)
+  })
+})
+
+describe('weeklyWeights', () => {
+  const entries = [
+    weightEntry('2026-12-07', 98),
+    weightEntry('2026-12-13', 97),
+    weightEntry('2026-12-14', 97),
+    weightEntry('2026-12-28', 96),
+    weightEntry('2026-12-30', 96.8),
+  ]
+
+  it('averages the weigh-ins from Monday to Sunday', () => {
+    const weeks = weeklyWeights(entries, '2026-12-31', 8)
+    expect(weeks.map((w) => [w.start, w.average, w.count])).toEqual([
+      ['2026-12-07', 97.5, 2],
+      ['2026-12-14', 97, 1],
+      ['2026-12-21', null, 0],
+      ['2026-12-28', 96.4, 2],
+    ])
+  })
+
+  it('compares a week with the last one that has weigh-ins', () => {
+    const weeks = weeklyWeights(entries, '2026-12-31', 8)
+    expect(weeks.map((w) => w.before)).toEqual([null, '2026-12-07', null, '2026-12-14'])
+    expect(weeks[1].change).toBeCloseTo(-0.5)
+    expect(weeks[3].change).toBeCloseTo(-0.6)
+  })
+
+  it('rounds a half up', () => {
+    const [week] = weeklyWeights([weightEntry('2026-12-29', 96.1), weightEntry('2026-12-30', 96.8)], '2026-12-31', 8)
+    expect(week.average).toBe(96.5)
+  })
+
+  it('keeps the difference when the week before is no longer shown', () => {
+    const weeks = weeklyWeights(entries, '2026-12-31', 1)
+    expect(weeks).toHaveLength(1)
+    expect(weeks[0].change).toBeCloseTo(-0.6)
+  })
+
+  it('is empty without weigh-ins in the weeks shown', () => {
+    expect(weeklyWeights([], '2026-12-31', 8)).toEqual([])
+    expect(weeklyWeights([weightEntry('2026-06-01', 98)], '2026-12-31', 8)).toEqual([])
   })
 })
 

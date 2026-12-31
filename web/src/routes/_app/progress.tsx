@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ChevronRight, Droplet, Flame, Plus, RefreshCw, Target, Trash2, Weight } from 'lucide-react'
+import { ChevronRight, Droplet, Flame, Plus, RefreshCw, Target, Trash2, TrendingDown, Weight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import type { UserProfile, WeightEntry } from '@/api/types'
 import { NumberStepper } from '@/components/app/number-stepper'
 import { PageHeader } from '@/components/app/page-header'
-import { KcalBars, WeightChart } from '@/components/app/progress-charts'
+import { KcalBars } from '@/components/app/progress-charts'
+import { WeeklyWeightChart, WeightChart } from '@/components/app/weight-charts'
 import { Button } from '@/components/ui/button'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { Input } from '@/components/ui/input'
@@ -15,11 +16,11 @@ import { useFoodsById, useJournalBetween, useProfile, useVariantsById, useWeight
 import { useDesktop } from '@/hooks/use-desktop'
 import { useOwnerId } from '@/hooks/use-owner'
 import i18n from '@/i18n'
-import { addDays, longDate, shortDate, today } from '@/lib/dates'
-import { kcal, kg, num, perWeek } from '@/lib/format'
-import { goalProgress } from '@/lib/goals'
+import { addDays, dayAndDate, longDate, shortDate, today } from '@/lib/dates'
+import { kcal, kg, num, perWeek, signedKg } from '@/lib/format'
+import { currentWeight, goalProgress } from '@/lib/goals'
 import type { Nutrients } from '@/lib/nutrition'
-import { carbsByGlycemicGrade, dailyTotals, dateRange, streak, summarize, weightSeries } from '@/lib/progress'
+import { carbsByGlycemicGrade, dailyTotals, dateRange, recentAverage, streak, summarize, weeklyWeights, weightSeries } from '@/lib/progress'
 import { targetFromProfile, targetsForWeight } from '@/lib/targets'
 import { cn } from '@/lib/utils'
 
@@ -101,8 +102,9 @@ function ProgressPage() {
 
         <div className="grid gap-4 lg:grid-cols-2">
           {stats && <MacroAverages avg={stats.avg} target={target} proteinDays={stats.proteinDays} logged={stats.logged} />}
-          <WeightCard dates={dates} weights={weights} profile={profile} period={period} />
           {stats && <GlycemicCard share={glycemic} />}
+          <WeightCard dates={dates} weights={weights} profile={profile} period={period} />
+          <WeeklyWeightCard weights={weights} end={end} />
           <StreakCard loggedDates={loggedDates} end={end} />
         </div>
       </main>
@@ -128,6 +130,9 @@ function GoalCard({ profile, weights }: { profile: UserProfile | undefined; weig
   }
 
   const change = progress.current - progress.start
+  const average = recentAverage(weights, today())
+  const last = weights.at(-1)
+  const nowKey = average != null ? 'progress.goal.average' : last ? 'progress.goal.lastWeighIn' : 'progress.goal.current'
   return (
     <section className="rounded-2xl border bg-card p-4">
       <div className="flex items-baseline justify-between gap-2">
@@ -143,7 +148,7 @@ function GoalCard({ profile, weights }: { profile: UserProfile | undefined; weig
         <span className="text-muted-foreground">{kg(progress.start)}</span>
         <span className="font-semibold tabular-nums">
           {t('progress.goal.progress', {
-            change: `${Math.abs(change) < 0.05 ? '' : change < 0 ? '−' : '+'}${kg(Math.abs(change))}`,
+            change: signedKg(change),
             total: kg(progress.total),
             percent: Math.round(progress.fraction * 100),
           })}
@@ -161,8 +166,11 @@ function GoalCard({ profile, weights }: { profile: UserProfile | undefined; weig
       ) : (
         <>
           <p className="mt-3 text-sm">
-            <Trans i18nKey="progress.goal.current" values={{ current: kg(progress.current), remaining: kg(progress.remaining) }} components={{ strong: <strong /> }} />
+            <Trans i18nKey={nowKey} values={{ current: kg(progress.current), remaining: kg(progress.remaining) }} components={{ strong: <strong /> }} />
           </p>
+          {average != null && last && kg(average) !== kg(last.weightKg) && (
+            <p className="mt-1 text-sm text-muted-foreground">{t('progress.goal.whyAverage', { weight: kg(last.weightKg), date: dayAndDate(last.date) })}</p>
+          )}
           <ul className="mt-1.5 space-y-1 text-sm text-muted-foreground">
             {progress.plannedEnd && (
               <li>{t('progress.goal.plannedEnd', { rate: perWeek(progress.plannedRate), date: longDate(progress.plannedEnd) })}</li>
@@ -309,11 +317,18 @@ function WeightCard({ dates, weights, profile, period }: { dates: string[]; weig
   const { t } = useTranslation()
   const ownerId = useOwnerId()
   const [adding, setAdding] = useState(false)
+  const [pickedDate, setPickedDate] = useState<string | null>(null)
   const series = useMemo(() => weightSeries(weights, dates), [weights, dates])
   const averages = series.average.filter((v): v is number => v != null)
-  const current = averages.at(-1) ?? weights.at(-1)?.weightKg ?? null
+  const end = dates[dates.length - 1]
+  const last = weights.at(-1)
+  const current = currentWeight(weights, end)
   const change = averages.length >= 2 ? averages[averages.length - 1] - averages[0] : null
   const recent = weights.slice(-5).reverse()
+
+  const shown = weights.find((w) => w.date === pickedDate && w.date >= dates[0]) ?? last
+  const shownIsLast = shown?.id === last?.id
+  const shownAverage = shown ? recentAverage(weights, shownIsLast ? end : shown.date) : null
 
   const roundedCurrent = current != null ? Math.round(current * 10) / 10 : null
   const newTargets = profile && roundedCurrent != null && profile.weightKg != null && Math.abs(roundedCurrent - profile.weightKg) >= 1 ? targetsForWeight(profile, roundedCurrent) : null
@@ -348,21 +363,34 @@ function WeightCard({ dates, weights, profile, period }: { dates: string[]; weig
         </Button>
       </div>
 
-      {current == null ? (
+      {current == null || !shown ? (
         <p className="mt-2 text-sm text-muted-foreground">{t('progress.weight.empty')}</p>
       ) : (
         <>
-          <div className="mt-1 text-2xl font-semibold tabular-nums">{kg(current)}</div>
-          <p className="text-xs text-muted-foreground">
-            {change != null
-              ? t('progress.weight.change', { change: `${change <= 0 ? '−' : '+'}${kg(Math.abs(change))}`, count: period })
-              : t('progress.weight.noChangeYet')}
-          </p>
+          <div className="mt-2 grid grid-cols-2 gap-3">
+            <Figure
+              value={kg(shown.weightKg)}
+              label={shownIsLast ? t('progress.weight.lastWeighIn') : t('progress.weight.weighIn')}
+              hint={dayAndDate(shown.date)}
+            />
+            <Figure
+              value={shownAverage != null ? kg(shownAverage) : '–'}
+              label={t('progress.weight.average')}
+              hint={shownAverage == null ? t('progress.weight.noRecent') : shownIsLast ? t('progress.weight.averageNow') : t('progress.weight.averageThen')}
+            />
+          </div>
           {averages.length > 0 && (
-            <div className="mt-3">
-              <WeightChart dates={dates} points={series.points} average={series.average} />
+            <div className="mt-4">
+              <WeightChart dates={dates} points={series.points} average={series.average} picked={shown.date} onPick={setPickedDate} />
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+                <Legend className="rounded-full bg-muted-foreground" label={t('progress.weight.legendWeighIn')} />
+                <Legend className="h-0.5 w-4 bg-protein" label={t('progress.weight.legendAverage')} />
+              </div>
             </div>
           )}
+          <p className="mt-2 text-xs text-muted-foreground">
+            {change != null ? t('progress.weight.change', { change: signedKg(change), count: period }) : t('progress.weight.noChangeYet')}
+          </p>
         </>
       )}
 
@@ -381,9 +409,9 @@ function WeightCard({ dates, weights, profile, period }: { dates: string[]; weig
         <ul className="mt-3 divide-y border-t text-sm">
           {recent.map((entry) => (
             <li key={entry.id} className="flex items-center gap-2 py-1.5">
-              <span className="flex-1 text-muted-foreground">{shortDate(entry.date)}</span>
+              <span className="flex-1 text-muted-foreground first-letter:uppercase">{dayAndDate(entry.date)}</span>
               <span className="font-medium tabular-nums">{kg(entry.weightKg)}</span>
-              <Button variant="ghost" size="icon-sm" aria-label={t('progress.weight.deleteEntry', { date: shortDate(entry.date) })} onClick={() => void deleteRow('weightEntries', entry.id)}>
+              <Button variant="ghost" size="icon-sm" aria-label={t('progress.weight.deleteEntry', { date: dayAndDate(entry.date) })} onClick={() => void deleteRow('weightEntries', entry.id)}>
                 <Trash2 className="size-4" />
               </Button>
             </li>
@@ -398,9 +426,51 @@ function WeightCard({ dates, weights, profile, period }: { dates: string[]; weig
         onSave={async (date, weightKg) => {
           const existing = weights.find((w) => w.date === date)
           await saveRow('weightEntries', { id: existing?.id ?? newId(), date, weightKg }, ownerId)
-          toast.success(t('progress.weight.logged', { weight: kg(weightKg), date: shortDate(date) }))
+          toast.success(t('progress.weight.logged', { weight: kg(weightKg), date: dayAndDate(date) }))
         }}
       />
+    </section>
+  )
+}
+
+function Figure({ value, label, hint }: { value: string; label: string; hint: string }) {
+  return (
+    <div className="min-w-0">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="text-2xl font-semibold tabular-nums">{value}</div>
+      <div className="text-xs text-muted-foreground first-letter:uppercase">{hint}</div>
+    </div>
+  )
+}
+
+const weeksShown = 8
+
+function WeeklyWeightCard({ weights, end }: { weights: WeightEntry[]; end: string }) {
+  const { t } = useTranslation()
+  const [pickedWeek, setPickedWeek] = useState<string | null>(null)
+  const weeks = useMemo(() => weeklyWeights(weights, end, weeksShown), [weights, end])
+  const weighed = weeks.filter((week) => week.average != null)
+  const shown = weighed.find((week) => week.start === pickedWeek) ?? weighed.at(-1)
+  if (!shown || shown.average == null) return null
+  const range = (start: string) => `${shortDate(start)} – ${shortDate(addDays(start, 6))}`
+
+  return (
+    <section className="rounded-2xl border bg-card p-4">
+      <h2 className="flex items-center gap-2 font-semibold">
+        <TrendingDown className="size-4 text-muted-foreground" /> {t('progress.weekly.title')}
+      </h2>
+      <div className="mt-2 grid grid-cols-2 gap-3">
+        <Figure value={kg(shown.average)} label={shown.end >= end ? t('progress.weekly.thisWeek') : range(shown.start)} hint={t('progress.weekly.weighIns', { count: shown.count })} />
+        <Figure
+          value={shown.change != null ? signedKg(shown.change) : '–'}
+          label={t('progress.weekly.difference')}
+          hint={shown.before ? t('progress.weekly.comparedTo', { range: range(shown.before) }) : t('progress.weekly.nothingBefore')}
+        />
+      </div>
+      <div className="mt-4">
+        <WeeklyWeightChart weeks={weeks} picked={shown.start} onPick={setPickedWeek} />
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">{t('progress.weekly.hint')}</p>
     </section>
   )
 }

@@ -1,5 +1,5 @@
 import type { JournalEntry, WeightEntry } from '@/api/types'
-import { addDays } from './dates'
+import { addDays, daysBetween, startOfWeek } from './dates'
 import { entryNutrients } from './journal'
 import { forGrams, sum, type FoodsById, type Nutrients, type VariantsById } from './nutrition'
 import type { Target } from './targets'
@@ -58,6 +58,44 @@ export function weightSeries(entries: WeightEntry[], dates: string[]) {
     return window.length ? window.reduce((a, b) => a + b) / window.length : null
   })
   return { points: dates.map((d) => byDate.get(d) ?? null), average }
+}
+
+export type WeightWeek = { start: string; end: string; average: number | null; count: number; change: number | null; before: string | null }
+
+export function weeklyWeights(entries: WeightEntry[], lastDay: string, weeks: number): WeightWeek[] {
+  const byWeek = new Map<string, number[]>()
+  for (const entry of entries) {
+    if (entry.date > lastDay) continue
+    const start = startOfWeek(entry.date)
+    byWeek.set(start, [...(byWeek.get(start) ?? []), entry.weightKg])
+  }
+  if (byWeek.size === 0) return []
+
+  const thisWeek = startOfWeek(lastDay)
+  const first = [...byWeek.keys()].reduce((a, b) => (a < b ? a : b))
+  const all: WeightWeek[] = []
+  let previous: { start: string; average: number } | null = null
+  for (let i = daysBetween(first, thisWeek) / 7; i >= 0; i--) {
+    const start = addDays(thisWeek, -7 * i)
+    const weighIns = byWeek.get(start) ?? []
+    const average = weighIns.length ? Math.round(Number(((weighIns.reduce((a, b) => a + b) / weighIns.length) * 10).toFixed(6))) / 10 : null
+    all.push({
+      start,
+      end: addDays(start, 6),
+      average,
+      count: weighIns.length,
+      change: average != null && previous ? average - previous.average : null,
+      before: average != null && previous ? previous.start : null,
+    })
+    if (average != null) previous = { start, average }
+  }
+  const shown = all.slice(-weeks)
+  const firstWithData = shown.findIndex((week) => week.average != null)
+  return firstWithData < 0 ? [] : shown.slice(firstWithData)
+}
+
+export function recentAverage(entries: WeightEntry[], day: string) {
+  return weightSeries(entries, [day]).average[0]
 }
 
 export type GlycemicShare = { A: number; B: number; C: number; unknown: number; topC: { name: string; carbsG: number }[] }
