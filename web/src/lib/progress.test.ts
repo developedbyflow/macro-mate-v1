@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { carbsByGlycemicGrade, dailyTotals, dateRange, streak, summarize, weeklyWeights, weightSeries } from './progress'
-import { food, journalEntry, variant, weightEntry } from './test-data'
+import { carbsByGlycemicGrade, dailyTotals, dateRange, streak, summarize, weeklyAverages, readingSeries } from './progress'
+import { food, journalEntry, reading, variant } from './test-data'
 
 const target = { kcal: 2000, proteinG: 150 }
 
@@ -47,27 +47,27 @@ describe('streak', () => {
   })
 })
 
-describe('weightSeries', () => {
+describe('readingSeries', () => {
   it('averages the weigh-ins of the last 7 days for each day', () => {
-    const entries = [weightEntry('2026-09-28', 85), weightEntry('2026-10-01', 84), weightEntry('2026-10-05', 83)]
-    const { points, average } = weightSeries(entries, ['2026-10-01', '2026-10-05'])
+    const entries = [reading('2026-09-28', 85), reading('2026-10-01', 84), reading('2026-10-05', 83)]
+    const { points, average } = readingSeries(entries, ['2026-10-01', '2026-10-05'])
     expect(points).toEqual([84, 83])
     expect(average[0]).toBeCloseTo(84.5)
     expect(average[1]).toBeCloseTo(83.5)
   })
 })
 
-describe('weeklyWeights', () => {
+describe('weeklyAverages', () => {
   const entries = [
-    weightEntry('2026-12-07', 98),
-    weightEntry('2026-12-13', 97),
-    weightEntry('2026-12-14', 97),
-    weightEntry('2026-12-28', 96),
-    weightEntry('2026-12-30', 96.8),
+    reading('2026-12-07', 98),
+    reading('2026-12-13', 97),
+    reading('2026-12-14', 97),
+    reading('2026-12-28', 96),
+    reading('2026-12-30', 96.8),
   ]
 
   it('averages the weigh-ins from Monday to Sunday', () => {
-    const weeks = weeklyWeights(entries, '2026-12-31', 8)
+    const weeks = weeklyAverages(entries, '2026-12-31', 8)
     expect(weeks.map((w) => [w.start, w.average, w.count])).toEqual([
       ['2026-12-07', 97.5, 2],
       ['2026-12-14', 97, 1],
@@ -77,26 +77,26 @@ describe('weeklyWeights', () => {
   })
 
   it('compares a week with the last one that has weigh-ins', () => {
-    const weeks = weeklyWeights(entries, '2026-12-31', 8)
+    const weeks = weeklyAverages(entries, '2026-12-31', 8)
     expect(weeks.map((w) => w.before)).toEqual([null, '2026-12-07', null, '2026-12-14'])
     expect(weeks[1].change).toBeCloseTo(-0.5)
     expect(weeks[3].change).toBeCloseTo(-0.6)
   })
 
   it('rounds a half up', () => {
-    const [week] = weeklyWeights([weightEntry('2026-12-29', 96.1), weightEntry('2026-12-30', 96.8)], '2026-12-31', 8)
+    const [week] = weeklyAverages([reading('2026-12-29', 96.1), reading('2026-12-30', 96.8)], '2026-12-31', 8)
     expect(week.average).toBe(96.5)
   })
 
   it('keeps the difference when the week before is no longer shown', () => {
-    const weeks = weeklyWeights(entries, '2026-12-31', 1)
+    const weeks = weeklyAverages(entries, '2026-12-31', 1)
     expect(weeks).toHaveLength(1)
     expect(weeks[0].change).toBeCloseTo(-0.6)
   })
 
   it('is empty without weigh-ins in the weeks shown', () => {
-    expect(weeklyWeights([], '2026-12-31', 8)).toEqual([])
-    expect(weeklyWeights([weightEntry('2026-06-01', 98)], '2026-12-31', 8)).toEqual([])
+    expect(weeklyAverages([], '2026-12-31', 8)).toEqual([])
+    expect(weeklyAverages([reading('2026-06-01', 98)], '2026-12-31', 8)).toEqual([])
   })
 })
 

@@ -183,7 +183,8 @@ class AccountTest extends ApiTest {
         ana.push(
                 upsert("foods", UUID.randomUUID(), Map.of("name", "Iaurt de șters", "category", "dairy", "kcal", 60)),
                 upsert("recipes", UUID.randomUUID(), Map.of("name", "Supă")),
-                upsert("weightEntries", UUID.randomUUID(), Map.of("date", "2026-10-01", "weightKg", 70)));
+                upsert("weightEntries", UUID.randomUUID(), Map.of("date", "2026-10-01", "weightKg", 70)),
+                upsert("measurements", UUID.randomUUID(), Map.of("date", "2026-10-01", "measure", "waist", "unit", "cm", "value", 80)));
         ana.post("/api/kitchen/invites", null);
 
         var wrong = deleteAccount(ana, WRONG_PASSWORD);
@@ -197,7 +198,7 @@ class AccountTest extends ApiTest {
         for (var table : List.of("foods", "recipes", "kitchen_invites")) {
             assertThat(count(table, "kitchen_id", kitchen)).as(table).isZero();
         }
-        for (var table : List.of("weight_entries", "user_profiles", "email_links")) {
+        for (var table : List.of("weight_entries", "measurements", "user_profiles", "email_links")) {
             assertThat(count(table, "user_id", id)).as(table).isZero();
         }
         assertThat(count("kitchens", "id", kitchen)).isZero();

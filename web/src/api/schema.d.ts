@@ -1158,6 +1158,26 @@ export interface components {
             label: string;
             items: components["schemas"]["MealPlanRowItem"][];
         };
+        MeasurementRow: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            date: string;
+            measure: string;
+            unit: string;
+            /** Format: double */
+            value: number;
+            /** Format: uuid */
+            userId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            deletedAt: string | null;
+            /** Format: int64 */
+            version: number;
+        };
         PantryItemRow: {
             /** Format: uuid */
             id: string;
@@ -1326,6 +1346,7 @@ export interface components {
             journalEntries: components["schemas"]["JournalEntryRow"][];
             userProfiles: components["schemas"]["UserProfileRow"][];
             weightEntries: components["schemas"]["WeightEntryRow"][];
+            measurements: components["schemas"]["MeasurementRow"][];
         };
         SyncPullResponseMember: {
             /** Format: uuid */

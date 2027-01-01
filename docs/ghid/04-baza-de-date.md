@@ -121,6 +121,7 @@ classDiagram
 | `day_plans` | al fiecăruia | ce plan ai ales pentru o zi și dacă ziua e completă (`completed_at`) |
 | `journal_entries` | al fiecăruia | ce ai mâncat, cu valorile copiate în momentul notării |
 | `weight_entries` | al fiecăruia | cântăririle, una pe zi |
+| `measurements` | al fiecăruia | talia și măsurile făcute de el, ex. „Solduri”: ziua, numele măsurii (`waist` la talie), unitatea (cm, kg sau %) și valoarea; una pe zi la fiecare măsură |
 | `user_profiles` | al fiecăruia | ținte, obiectiv, rețete favorite, excluderi, „îmi place” |
 | `users` | — | conturile: numele, emailul, hash-ul parolei, blocarea, bucătăria contului (`kitchen_id`), dacă o poate modifica (`can_edit_kitchen`), arhiva lui (`archive_kitchen_id`), dacă e cont de probă (`is_demo`) și când se șterge (`demo_expires_at`) |
 | `roles`, `user_roles` | — | rolurile: un rând `admin` în `roles`, iar în `user_roles` cine îl are |

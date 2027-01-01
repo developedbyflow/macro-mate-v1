@@ -43,13 +43,14 @@ class SyncService {
         var journal = tables.journalEntries().changedSince(since, actor);
         var profiles = tables.userProfiles().changedSince(since, actor);
         var weights = tables.weightEntries().changedSince(since, actor);
+        var measurements = tables.measurements().changedSince(since, actor);
 
-        var cursor = List.of(foods, recipes, variants, tags, plans, meals, lists, pantry, days, journal, profiles, weights).stream()
+        var cursor = List.of(foods, recipes, variants, tags, plans, meals, lists, pantry, days, journal, profiles, weights, measurements).stream()
                 .flatMap(Collection::stream)
                 .mapToLong(SyncRow::version)
                 .max()
                 .orElse(since);
-        return new SyncPullResponse(cursor, actor.kitchenId(), actor.canEditKitchen(), members, foods, recipes, variants, tags, plans, meals, lists, pantry, days, journal, profiles, weights);
+        return new SyncPullResponse(cursor, actor.kitchenId(), actor.canEditKitchen(), members, foods, recipes, variants, tags, plans, meals, lists, pantry, days, journal, profiles, weights, measurements);
     }
 
     SyncPushResponse push(UUID userId, List<SyncChange> changes) {

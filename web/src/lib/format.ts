@@ -32,21 +32,22 @@ export function num(value: number) {
 }
 
 export function kg(value: number) {
-  return `${formats().fixedOne.format(value)} kg`
+  return `${fixedOne(value)} kg`
 }
 
-export function kgNumber(value: number) {
+/** Always with one decimal, so the numbers of a chart line up. */
+export function fixedOne(value: number) {
   return formats().fixedOne.format(value)
 }
 
-export function signedKgNumber(value: number) {
-  const size = kgNumber(Math.abs(value))
+export function signedFixedOne(value: number) {
+  const size = fixedOne(Math.abs(value))
   if (Math.abs(value) < 0.05) return size
   return `${value < 0 ? '−' : '+'}${size}`
 }
 
 export function signedKg(value: number) {
-  return `${signedKgNumber(value)} kg`
+  return `${signedFixedOne(value)} kg`
 }
 
 export function perWeek(value: number) {

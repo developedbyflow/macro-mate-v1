@@ -1,4 +1,4 @@
-import type { JournalEntry, WeightEntry } from '@/api/types'
+import type { JournalEntry } from '@/api/types'
 import { addDays, daysBetween, startOfWeek } from './dates'
 import { entryNutrients } from './journal'
 import { forGrams, sum, type FoodsById, type Nutrients, type VariantsById } from './nutrition'
@@ -49,8 +49,11 @@ export function streak(loggedDates: Set<string>, today: string) {
   return count
 }
 
-export function weightSeries(entries: WeightEntry[], dates: string[]) {
-  const byDate = new Map(entries.map((e) => [e.date, e.weightKg]))
+/** A number someone noted on a day: a weigh-in, or what their waist measured. */
+export type Reading = { id: string; date: string; value: number }
+
+export function readingSeries(readings: Reading[], dates: string[]) {
+  const byDate = new Map(readings.map((r) => [r.date, r.value]))
   const average = dates.map((date) => {
     const window = dateRange(date, 7)
       .map((d) => byDate.get(d))
@@ -60,30 +63,30 @@ export function weightSeries(entries: WeightEntry[], dates: string[]) {
   return { points: dates.map((d) => byDate.get(d) ?? null), average }
 }
 
-export type WeightWeek = { start: string; end: string; average: number | null; count: number; change: number | null; before: string | null }
+export type WeekAverage = { start: string; end: string; average: number | null; count: number; change: number | null; before: string | null }
 
-export function weeklyWeights(entries: WeightEntry[], lastDay: string, weeks: number): WeightWeek[] {
+export function weeklyAverages(readings: Reading[], lastDay: string, weeks: number): WeekAverage[] {
   const byWeek = new Map<string, number[]>()
-  for (const entry of entries) {
-    if (entry.date > lastDay) continue
-    const start = startOfWeek(entry.date)
-    byWeek.set(start, [...(byWeek.get(start) ?? []), entry.weightKg])
+  for (const reading of readings) {
+    if (reading.date > lastDay) continue
+    const start = startOfWeek(reading.date)
+    byWeek.set(start, [...(byWeek.get(start) ?? []), reading.value])
   }
   if (byWeek.size === 0) return []
 
   const thisWeek = startOfWeek(lastDay)
   const first = [...byWeek.keys()].reduce((a, b) => (a < b ? a : b))
-  const all: WeightWeek[] = []
+  const all: WeekAverage[] = []
   let previous: { start: string; average: number } | null = null
   for (let i = daysBetween(first, thisWeek) / 7; i >= 0; i--) {
     const start = addDays(thisWeek, -7 * i)
-    const weighIns = byWeek.get(start) ?? []
-    const average = weighIns.length ? Math.round(Number(((weighIns.reduce((a, b) => a + b) / weighIns.length) * 10).toFixed(6))) / 10 : null
+    const values = byWeek.get(start) ?? []
+    const average = values.length ? Math.round(Number(((values.reduce((a, b) => a + b) / values.length) * 10).toFixed(6))) / 10 : null
     all.push({
       start,
       end: addDays(start, 6),
       average,
-      count: weighIns.length,
+      count: values.length,
       change: average != null && previous ? average - previous.average : null,
       before: average != null && previous ? previous.start : null,
     })
@@ -94,8 +97,8 @@ export function weeklyWeights(entries: WeightEntry[], lastDay: string, weeks: nu
   return firstWithData < 0 ? [] : shown.slice(firstWithData)
 }
 
-export function recentAverage(entries: WeightEntry[], day: string) {
-  return weightSeries(entries, [day]).average[0]
+export function recentAverage(readings: Reading[], day: string) {
+  return readingSeries(readings, [day]).average[0]
 }
 
 export type GlycemicShare = { A: number; B: number; C: number; unknown: number; topC: { name: string; carbsG: number }[] }

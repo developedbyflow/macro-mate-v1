@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Fills a demo account: targets, 3 weeks of weight, 3 recipes, a pantry, a plan and a week of journal. */
+/** Fills a demo account: targets, 3 weeks of weight and waist, 3 recipes, a pantry, a plan and a week of journal. */
 @Component
 class DemoData {
     private static final int WEIGHT_DAYS = 21;
@@ -80,6 +80,7 @@ class DemoData {
         void fill() {
             addProfile();
             addWeights();
+            addWaists();
             var cooked = recipes.stream().filter(recipe -> recipe.ingredients().stream().allMatch(part -> food(part.food()) != null)).map(this::addRecipe).toList();
             var dinner = new ArrayList<Eaten>();
             addSingle(dinner, "Somon", 150);
@@ -132,6 +133,18 @@ class DemoData {
                 weight.setDate(today.minusDays(WEIGHT_DAYS).plusDays(i * 3L));
                 weight.setWeightKg(oneDecimal(78 - i * 0.2));
                 add(weight, UUID.randomUUID());
+            }
+        }
+
+        private void addWaists() {
+            for (var i = 0; i <= WEIGHT_DAYS / 7; i++) {
+                var waist = new Measurement();
+                waist.setUserId(user.getId());
+                waist.setDate(today.minusDays(WEIGHT_DAYS).plusDays(i * 7L));
+                waist.setMeasure("waist");
+                waist.setUnit("cm");
+                waist.setValue(oneDecimal(88 - i * 0.5));
+                add(waist, UUID.randomUUID());
             }
         }
 

@@ -1,4 +1,5 @@
 import type { Food, JournalEntry, MealPlan, RecipeVariant, WeightEntry } from '@/api/types'
+import type { Reading } from './progress'
 
 let counter = 0
 
@@ -98,4 +99,8 @@ export function weightEntry(date: string, weightKg: number): WeightEntry {
     deletedAt: null,
     version: 1,
   }
+}
+
+export function reading(date: string, value: number): Reading {
+  return { id: `reading-${++counter}`, date, value }
 }

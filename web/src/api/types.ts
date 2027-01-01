@@ -19,6 +19,7 @@ export type DayPlan = Schemas['DayPlanRow']
 export type JournalEntry = Schemas['JournalEntryRow']
 export type UserProfile = Schemas['UserProfileRow']
 export type WeightEntry = Schemas['WeightEntryRow']
+export type Measurement = Schemas['MeasurementRow']
 export type PantryItem = Schemas['PantryItemRow']
 export type KitchenInfo = Schemas['KitchenInfo']
 export type InviteCreated = Schemas['InviteCreated']
@@ -48,7 +49,7 @@ export type AdminUser = Schemas['AdminUser']
 export type FoodDemand = Schemas['FoodDemand']
 export type OpenReport = Schemas['OpenReport']
 
-export type SyncRow = Food | Recipe | RecipeVariant | MealPlan | ShoppingList | DayPlan | JournalEntry | UserProfile | WeightEntry | PantryItem | SavedMeal | RecipeTag
+export type SyncRow = Food | Recipe | RecipeVariant | MealPlan | ShoppingList | DayPlan | JournalEntry | UserProfile | WeightEntry | Measurement | PantryItem | SavedMeal | RecipeTag
 
 export type TableName =
   | 'foods'
@@ -63,6 +64,7 @@ export type TableName =
   | 'journalEntries'
   | 'userProfiles'
   | 'weightEntries'
+  | 'measurements'
 
 export type RowOf<T extends TableName> = {
   foods: Food
@@ -77,4 +79,5 @@ export type RowOf<T extends TableName> = {
   journalEntries: JournalEntry
   userProfiles: UserProfile
   weightEntries: WeightEntry
+  measurements: Measurement
 }[T]

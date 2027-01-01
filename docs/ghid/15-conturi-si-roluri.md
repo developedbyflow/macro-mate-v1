@@ -357,7 +357,7 @@ Profil → Contul tău → **„Șterge contul”**. Scrii parola, confirmi „�
 
 `delete` din `accounts/AccountDeletion.java` face totul într-o tranzacție: ori se șterge tot, ori nimic.
 
-1. Șterge datele tale: jurnalul, planurile de zi, greutățile, profilul, rapoartele trimise, rândurile din `ai_usage`, invitațiile făcute de tine.
+1. Șterge datele tale: jurnalul, planurile de zi, greutățile, măsurătorile, profilul, rapoartele trimise, rândurile din `ai_usage`, invitațiile făcute de tine.
 2. Bucătăria:
    - dacă ești **singur** în ea, o șterge cu tot: alimentele ei, rețetele, variantele, planurile, listele, cămara, invitațiile;
    - dacă mai sunt membri, bucătăria rămâne la ei. Dacă erai proprietarul, rolul trece la alt membru.
@@ -386,11 +386,11 @@ Pe login, sub formular, e butonul **„Încearcă fără cont”**. Cine vrea s�
    - trei rețete: omletă cu spanac, pui cu orez și broccoli, ovăz cu afine și nuci;
    - planul „Zi obișnuită”, cu patru mese;
    - ultimele 7 zile cu planul ales și jurnalul completat. Azi are doar micul dejun;
-   - opt cântăriri, la 3 zile una, de la 78 kg în jos;
+   - opt cântăriri, la 3 zile una, de la 78 kg în jos, și patru măsurători ale taliei, una pe săptămână;
    - alimentele folosite, în cămară.
 4. Te loghează, ca la un cont obișnuit.
 
-Dacă alimentele de start lipsesc din bază, contul pornește doar cu profilul și cântăririle.
+Dacă alimentele de start lipsesc din bază, contul pornește doar cu profilul, cântăririle și talia.
 
 `.invalid` e un domeniu rezervat, care nu există pe internet. Așa nicio adresă de probă nu e a cuiva.
 

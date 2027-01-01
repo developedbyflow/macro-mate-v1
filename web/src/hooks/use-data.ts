@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
-import type { DayPlan, Food, JournalEntry, MealPlan, MeResponse, Recipe, RecipeVariant, SavedMeal, ShoppingList, UserProfile, WeightEntry } from '@/api/types'
+import type { DayPlan, Food, JournalEntry, MealPlan, Measurement, MeResponse, Recipe, RecipeVariant, SavedMeal, ShoppingList, UserProfile, WeightEntry } from '@/api/types'
 import { db } from '@/db/database'
 import type { Exclusions } from '@/lib/nutrition'
 import { foodName } from '@/lib/food-name'
@@ -182,6 +182,10 @@ export function usePantryFoodIds(): Set<string> {
 
 export function useWeightEntries(): WeightEntry[] {
   return useLiveQuery(async () => alive(await db.weightEntries.orderBy('date').toArray())) ?? empty
+}
+
+export function useMeasurements(): Measurement[] {
+  return useLiveQuery(async () => alive(await db.measurements.orderBy('date').toArray())) ?? empty
 }
 
 export function useRecentFoodIds(): string[] {

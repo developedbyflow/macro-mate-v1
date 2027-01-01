@@ -29,7 +29,7 @@ flowchart LR
 - **Masă salvată**: o masă făcută o dată, pusă apoi în orice plan sau în jurnal. Se copiază acolo, deci o schimbare nu atinge planurile vechi.
 - **Listă de cumpărături**: unul sau mai multe planuri, fiecare cu numărul lui de zile.
 - **Jurnalul zilei**: ce ai mâncat azi. Ecranul principal arată cât mai ai până la țintă.
-- **Progres**: media, ziua cea mai mare și cea mai mică, zilele în țintă, macro, de unde vin carbohidrații și greutatea, pe 7 / 30 / 90 de zile, plus media greutății pe săptămână.
+- **Progres**: media, ziua cea mai mare și cea mai mică, zilele în țintă, macro, de unde vin carbohidrații, apoi greutatea, talia și măsurile tale, pe 7 / 30 / 90 de zile, plus media lor pe săptămână.
 
 ---
 
@@ -52,7 +52,7 @@ flowchart LR
 | Server | un VPS (Contabo Cloud VPS 4, UE), cu Docker Compose: API + Postgres + Caddy, în spatele unui Caddy comun mai multor aplicații | Florin (VPS), propus (restul) |
 | HTTPS și frontend | Caddy: pune singur certificatul HTTPS, servește fișierele frontend-ului și trimite `/api` la API. Totul pe același domeniu, deci fără CORS | propus |
 | Poze | pe discul VPS-ului, servite de API (doar celor logați) | propus |
-| Copii de rezervă | backup-ul automat al VPS-ului (o copie pe zi) + `pg_dump` zilnic | propus |
+| Copii de rezervă | backup-ul automat al VPS-ului (o copie pe zi) + `pg_dump` zilnic; Mac-ul ia zilnic de pe server baza și pozele noi | propus |
 | Produse după cod de bare | Open Food Facts (bază publică, gratuită) | propus |
 | AI | DeepSeek API, modelul `deepseek-flash` (primește și imagini), apelat din API | Florin |
 
@@ -80,11 +80,11 @@ Cheia DeepSeek stă doar pe server, nu ajunge niciodată în telefon.
   - cu comanda `create-user` pe server: confirmat direct;
   - cu „Încearcă fără cont”: un cont de probă cu date de exemplu, șters automat după 24 de ore. Nu poate schimba emailul sau parola și are 5 cereri AI pe zi.
 - Login cu email și parolă. Sesiunea ține mult, ca să nu te loghezi des de pe telefon. Numele, emailul (cu link de confirmare pe adresa nouă) și parola se schimbă din Profil; parola uitată se resetează dintr-un link pe email.
-- **Ștergerea contului**, din Profil, cu parola: se șterg de tot jurnalul, greutățile, profilul și restul datelor personale. Dacă ești singur în bucătărie, se șterge și bucătăria, cu tot ce are; altfel rămâne la ceilalți.
+- **Ștergerea contului**, din Profil, cu parola: se șterg de tot jurnalul, greutățile, măsurătorile, profilul și restul datelor personale. Dacă ești singur în bucătărie, se șterge și bucătăria, cu tot ce are; altfel rămâne la ceilalți.
 - **Roluri**: un cont e utilizator sau **admin**. Adminul modifică baza generală, pune în ea alimentele adăugate de mai multe bucătării, rezolvă rapoartele și dă roluri, din pagina Administrare. Primul admin se face pe server, cu `set-role`. Ultimul admin nu-și poate pierde rolul.
 - **Comune tuturor conturilor**: baza generală de alimente. O modifică doar adminii; ceilalți pot raporta o greșeală.
 - **Comune în bucătărie**: alimentele adăugate de membri, cămara, rețetele, variantele, meal plan-urile și listele de cumpărături ([bucataria.md](bucataria.md)).
-- **Ale fiecăruia**: țintele, jurnalul, greutatea, excluderile și ce îi place.
+- **Ale fiecăruia**: țintele, jurnalul, greutatea, măsurătorile, excluderile și ce îi place.
 - Tot ce se adaugă are câmpul **„adăugat de”**.
 - **AI-ul are o limită pe zi**: 20 de cereri pentru un utilizator, 5 pentru un cont de probă, 300 pentru toată aplicația; adminii nu au limită.
 
@@ -98,6 +98,7 @@ erDiagram
   users ||--o{ journal_entries : are
   users ||--o{ day_plans : are
   users ||--o{ weight_entries : are
+  users ||--o{ measurements : are
   recipes ||--o{ recipe_variants : are
   foods }o--o{ recipes : "în ingredient_food_ids"
   foods }o--o{ recipe_variants : "în ingredients (jsonb)"
@@ -126,6 +127,7 @@ Reguli pentru toate tabelele sincronizate:
 | `journal_entries` | al fiecăruia | ziua, masa, ce s-a mâncat, cantitatea și valorile copiate în momentul notării |
 | `user_profiles` | al fiecăruia | datele din calculator, țintele, obiectivul, excluderile, „îmi place” |
 | `weight_entries` | al fiecăruia | ziua și greutatea; o cântărire pe zi |
+| `measurements` | al fiecăruia | talia și măsurile făcute de el, ex. „Solduri”: ziua, numele măsurii (`waist` la talie), unitatea (cm, kg sau %) și valoarea; una pe zi la fiecare măsură |
 | `users`, `roles`, `user_*` | — | tabelele de login, cu forma din ASP.NET Core Identity; `user_roles` ține cine e admin; `users` are și `is_demo`, `demo_expires_at` |
 | `food_reports` | — | greșelile raportate la alimentele din baza generală, cu `resolved_at` |
 | `ai_usage` | — | câte cereri AI a făcut fiecare cont într-o zi UTC |
@@ -192,6 +194,9 @@ Bara de jos are cinci taburi: **Azi · Planuri · Rețete · Alimente · Cumpăr
    - Obiectivul se măsoară după media pe 7 zile, iar cardul o spune și arată lângă ea ultima cântărire. Fără cântăriri în ultimele 7 zile, se ia ultima cântărire.
    - Greutatea: cântăririle (cu ziua săptămânii) și media pe 7 zile, pe un grafic. Apeși oriunde pe grafic și sus apar cea mai apropiată cântărire și media din ziua aceea. Pe 7 zile, fiecare punct are cifra lui; pe 30 și 90, doar cea mai mare și cea mai mică.
    - Media pe săptămână: ultimele 8 săptămâni, de luni până duminică, din câte cântăriri sunt, cu diferența față de săptămâna de dinainte (dacă o săptămână n-are cântăriri, față de ultima care are).
+   - **Talia și măsurile tale**: din lista de sus a cardului alegi Greutate, Talie sau o măsură făcută de tine. Graficul, media pe 7 zile, ultimele valori și media pe săptămână se schimbă după ce alegi.
+   - „Măsură nouă” din aceeași listă cere numele (ex. „Solduri”), unitatea (cm, kg sau %) și prima valoare. Numele nu poate fi al uneia pe care o ai deja. Pe a ta o poți edita (nume și unitate; cifrele rămân) sau șterge cu tot ce ai notat la ea. O măsură există cât timp are măcar o valoare.
+   - Obiectivul și țintele de calorii folosesc doar greutatea.
    - Când media pe 7 zile se depărtează cu cel puțin 1 kg de greutatea din profil, poți recalcula țintele cu un buton.
    - Zilele notate la rând și ultimele 30 de zile.
 7. **Profil**

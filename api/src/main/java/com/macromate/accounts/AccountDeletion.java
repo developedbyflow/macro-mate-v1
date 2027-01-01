@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 class AccountDeletion {
     private static final List<String> PERSONAL_TABLES =
-            List.of("journal_entries", "day_plans", "weight_entries", "user_profiles", "food_reports", "ai_usage");
+            List.of("journal_entries", "day_plans", "weight_entries", "measurements", "user_profiles", "food_reports", "ai_usage");
 
     private final UserRepository users;
     private final PasswordEncoder passwords;

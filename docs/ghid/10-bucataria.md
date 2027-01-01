@@ -22,7 +22,7 @@ flowchart TD
 |---|---|---|
 | baza generală | alimentele de start, cele adăugate de admini și cele puse în bază din pagina Administrare | toate conturile; le modifică doar adminii |
 | bucătăria | alimentele adăugate de membri, cămara, rețetele, variantele, planurile, listele | membrii bucătăriei |
-| personal | jurnalul, planul zilei, greutatea, profilul (ținte, excluderi, „îmi place”) | doar contul tău |
+| personal | jurnalul, planul zilei, greutatea, măsurătorile, profilul (ținte, excluderi, „îmi place”) | doar contul tău |
 
 Specificația, scrisă înainte de cod, e în `docs/bucataria.md`.
 
@@ -86,7 +86,7 @@ La scriere, clasele din `sync/tables/` au câte o regulă pe fel de tabel, în `
 |---|---|
 | alimente (`FoodTable`) | e în bucătăria ta și ești editor; dacă e în baza generală, doar dacă ești admin |
 | rețete, variante, planuri, liste, cămară (`KitchenTable`) | rândul e în bucătăria ta și ești editor |
-| jurnal, planul zilei, greutate, profil (`PersonalTable`) | rândul e al tău |
+| jurnal, planul zilei, greutate, măsurători, profil (`PersonalTable`) | rândul e al tău |
 
 Altfel, rândul e respins cu `not-owner`, iar dacă ești cititor, cu `read-only`. Un rând nou de bucătărie primește automat bucătăria ta: ce trimite telefonul în `kitchenId` se ignoră. La alimente, la fel, cu o excepție: un admin poate lăsa `kitchenId` gol, ca alimentul să intre în baza generală. Rolul de admin și regula completă sunt în [capitolul 15](15-conturi-si-roluri.md).
 

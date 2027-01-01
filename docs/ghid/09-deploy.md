@@ -501,7 +501,7 @@ ls -lh /opt/macromate/deploy/backups && cat /home/ubuntu/backup.log
 
 Caută: fișierul cu data de azi; `backup.log` gol sau fără erori.
 
-**Copiile ies și de pe server.** Dacă se strică discul VPS-ului, se pierd și copiile de pe el. O dată pe săptămână, le copiezi pe laptop:
+**Copiile ies și de pe server.** Dacă se strică discul VPS-ului, se pierd și copiile de pe el. Pe Mac, `~/MacroMate-backups/copiaza.sh` pornește singur la 10:00 și la 20:00 (launchd). Ia copiile bazei și le păstrează pe ultimele 30, iar în `poze/` ia pozele care lipsesc. Verifică suma SHA-256 la fiecare fișier; ce a luat scrie în `copiaza.log`. De pe alt calculator, copiezi baza de mână:
 
 ```bash
 rsync -av ubuntu@IP_SERVER:/opt/macromate/deploy/backups/ ~/MacroMate-backups/
@@ -551,7 +551,7 @@ Caută: `macromate-prod_app-data`, `macromate-prod_db-data`, `proxy_caddy-data`,
 
 **Nu rulezi niciodată `docker compose down -v`.** `-v` șterge volumele, adică baza și pozele. `docker compose down`, fără `-v`, doar oprește și șterge containerele; datele rămân.
 
-`backup.sh` salvează doar baza. Pozele le salvezi cu o arhivă a volumului:
+`backup.sh` salvează doar baza. Pozele ajung pe Mac cu `copiaza.sh` (pasul 10). O arhivă a volumului, pe server, o faci așa:
 
 ```bash
 docker run --rm -v macromate-prod_app-data:/data -v /opt/macromate/deploy/backups:/backup alpine tar czf /backup/app-data-$(date +%F).tar.gz -C /data .

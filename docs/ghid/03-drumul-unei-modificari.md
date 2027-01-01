@@ -115,7 +115,7 @@ flowchart TD
 
   | Tabelul | Clasa | Rândul e al tău dacă… |
   |---|---|---|
-  | jurnal, planul zilei, greutate, profil | `PersonalTable` | `user_id` e al tău |
+  | jurnal, planul zilei, greutate, măsurători, profil | `PersonalTable` | `user_id` e al tău |
   | rețete, variante, planuri, liste, cămară | `KitchenTable` | `kitchen_id` e bucătăria ta |
   | alimente | `FoodTable` | e în bucătăria ta; un aliment din baza generală e „al tău” doar dacă ești admin |
 

@@ -4,6 +4,7 @@ import type {
   Food,
   JournalEntry,
   MealPlan,
+  Measurement,
   MeResponse,
   PantryItem,
   Recipe,
@@ -53,6 +54,7 @@ export class MacroMateDb extends Dexie {
   journalEntries!: EntityTable<JournalEntry, 'id'>
   userProfiles!: EntityTable<UserProfile, 'id'>
   weightEntries!: EntityTable<WeightEntry, 'id'>
+  measurements!: EntityTable<Measurement, 'id'>
   users!: EntityTable<SyncUser, 'id'>
   outbox!: EntityTable<OutboxEntry, 'seq'>
   photos!: EntityTable<LocalPhoto, 'id'>
@@ -80,12 +82,15 @@ export class MacroMateDb extends Dexie {
     this.version(3).stores({
       pantryItems: 'id, foodId',
     })
-    // The old version of the app skipped the rows of a table it didn't know, so the next sync starts from zero. The same in version 5.
+    // The old version of the app skipped the rows of a table it didn't know, so the next sync starts from zero. The same in versions 5 and 6.
     this.version(4)
       .stores({ savedMeals: 'id, name' })
       .upgrade((tx) => tx.table('meta').delete('cursor'))
     this.version(5)
       .stores({ recipeTags: 'id' })
+      .upgrade((tx) => tx.table('meta').delete('cursor'))
+    this.version(6)
+      .stores({ measurements: 'id, date' })
       .upgrade((tx) => tx.table('meta').delete('cursor'))
   }
 }
@@ -105,9 +110,10 @@ export const syncedTables: TableName[] = [
   'journalEntries',
   'userProfiles',
   'weightEntries',
+  'measurements',
 ]
 
-export const personalTables: TableName[] = ['dayPlans', 'journalEntries', 'userProfiles', 'weightEntries']
+export const personalTables: TableName[] = ['dayPlans', 'journalEntries', 'userProfiles', 'weightEntries', 'measurements']
 
 export const kitchenTables: TableName[] = ['recipes', 'recipeVariants', 'recipeTags', 'mealPlans', 'savedMeals', 'shoppingLists', 'pantryItems']
 

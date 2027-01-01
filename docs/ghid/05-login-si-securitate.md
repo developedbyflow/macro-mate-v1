@@ -186,7 +186,7 @@ Numără `ai/AiQuota.java`, chiar înainte de cererea spre DeepSeek. O cerere gr
 | alimentele din baza generală | toate conturile; le modifică doar adminii | `FoodTable` |
 | alimentele unei bucătării | membrii bucătăriei; le modifică doar editorii | `FoodTable` |
 | rețete, variante, planuri, liste, cămară | membrii bucătăriei; le modifică doar editorii | `KitchenTable` |
-| jurnal, planul zilei, greutate, profil | doar proprietarul | `PersonalTable` |
+| jurnal, planul zilei, greutate, măsurători, profil | doar proprietarul | `PersonalTable` |
 | lista de conturi (numele, pentru „adăugat de”) | membrii bucătăriei tale | `findByKitchenId`, în `pull` din `SyncService` |
 | pozele | doar cine e logat | `SecurityConfig`: `anyRequest().authenticated()` |
 | pagina Administrare: conturile, rapoartele, cererea de alimente | doar adminii | `SecurityConfig`: `/api/admin/**` |

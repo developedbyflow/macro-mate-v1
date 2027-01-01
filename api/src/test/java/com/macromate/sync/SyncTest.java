@@ -245,6 +245,10 @@ class SyncTest extends ApiTest {
         var me = UUID.fromString(ana.pull(0).get("userProfiles").get(0).get("userId").asString());
         var good = UUID.randomUUID();
         var light = UUID.randomUUID();
+        var waist = UUID.randomUUID();
+        var unnamed = UUID.randomUUID();
+        var inches = UUID.randomUUID();
+        var zero = UUID.randomUUID();
         var category = UUID.randomUUID();
         var notANumber = UUID.randomUUID();
         var unknown = UUID.randomUUID();
@@ -252,15 +256,20 @@ class SyncTest extends ApiTest {
         var rejected = ana.push(
                 upsert("weightEntries", good, Map.of("date", "2026-10-04", "weightKg", 83.6)),
                 upsert("weightEntries", light, Map.of("date", "2026-10-04", "weightKg", 8.36)),
+                upsert("measurements", waist, Map.of("date", "2026-10-04", "measure", "waist", "unit", "cm", "value", 92.5)),
+                upsert("measurements", unnamed, Map.of("date", "2026-10-04", "measure", " ", "unit", "cm", "value", 92.5)),
+                upsert("measurements", inches, Map.of("date", "2026-10-04", "measure", "Solduri", "unit", "in", "value", 40)),
+                upsert("measurements", zero, Map.of("date", "2026-10-04", "measure", "Solduri", "unit", "cm", "value", 0)),
                 upsert("foods", category, Map.of("name", "Ceva", "category", "nu-exista", "kcal", 10)),
                 upsert("weightEntries", notANumber, Map.of("date", "2026-10-04", "weightKg", "mult")),
                 upsert("userProfiles", me, Map.of("goal", "lose", "weeklyRateKg", 3)),
                 upsert("altceva", unknown, Map.of()));
 
         assertThat(rejected).containsExactlyInAnyOrderEntriesOf(Map.of(
-                light, "invalid-weight", category, "invalid-category", notANumber, "invalid-data",
+                light, "invalid-weight", unnamed, "invalid-measure", inches, "invalid-unit", zero, "invalid-value", category, "invalid-category", notANumber, "invalid-data",
                 me, "invalid-weekly-rate", unknown, "unknown-table"));
         assertThat(find(ana.pull(0).get("weightEntries"), good).get("weightKg").asDouble()).isEqualTo(83.6);
+        assertThat(find(ana.pull(0).get("measurements"), waist).get("value").asDouble()).isEqualTo(92.5);
     }
 
     @Test

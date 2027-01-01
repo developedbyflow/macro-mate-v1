@@ -156,7 +156,7 @@ Data se calculează din caloriile salvate (`plannedWeeklyRate` din `targets.ts`)
 
 ## Media pe săptămână
 
-Cardul „Media pe săptămână” din Progres ia săptămânile de luni până duminică, cu oricâte cântăriri au (`weeklyWeights` din `progress.ts`):
+Cardul „Media pe săptămână” din Progres ia săptămânile de luni până duminică, cu oricâte cântăriri au (`weeklyAverages` din `progress.ts`):
 
 | Săptămâna | Cântăriri | Media | Diferența |
 |---|---|---|---|
@@ -165,6 +165,8 @@ Cardul „Media pe săptămână” din Progres ia săptămânile de luni până
 | 28 dec – 3 ian | 96,1 și 96,8 (până acum) | 96,5 kg | 0,0 kg |
 
 Media se rotunjește la o zecimală înainte de scădere, ca diferența să iasă din cifrele pe care le vezi. O săptămână fără cântăriri rămâne goală, iar următoarea se compară cu ultima care are.
+
+Talia și măsurile tale se calculează la fel, cu aceleași funcții: fiecare cântărire sau măsurătoare devine întâi o zi cu o cifră (`weightReadings` și `readingsOf` din `measures.ts`).
 
 ## Cât mai ai azi
 

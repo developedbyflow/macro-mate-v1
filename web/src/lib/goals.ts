@@ -1,6 +1,7 @@
 import type { UserProfile, WeightEntry } from '@/api/types'
 import { addDays, daysBetween } from './dates'
-import { recentAverage, weightSeries } from './progress'
+import { weightReadings } from './measures'
+import { readingSeries, recentAverage } from './progress'
 import { plannedWeeklyRate } from './targets'
 
 export type GoalProgress = {
@@ -19,7 +20,7 @@ export type GoalProgress = {
 }
 
 export function currentWeight(entries: WeightEntry[], day: string) {
-  return recentAverage(entries, day) ?? entries.at(-1)?.weightKg ?? null
+  return recentAverage(weightReadings(entries), day) ?? entries.at(-1)?.weightKg ?? null
 }
 
 export function weeklyRate(entries: WeightEntry[], day: string, startDate: string | null, direction: number) {
@@ -27,7 +28,7 @@ export function weeklyRate(entries: WeightEntry[], day: string, startDate: strin
   const from = startDate && startDate > fourWeeksAgo ? startDate : fourWeeksAgo
   const days = daysBetween(from, day)
   if (days < 14) return null
-  const [then, now] = weightSeries(entries, [from, day]).average
+  const [then, now] = readingSeries(weightReadings(entries), [from, day]).average
   if (then == null || now == null) return null
   return ((now - then) * direction) / (days / 7)
 }

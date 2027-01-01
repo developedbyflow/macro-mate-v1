@@ -48,7 +48,7 @@ Datele stau pe trei niveluri:
 |---|---|---|
 | baza generală | alimentele de start și cele puse de admini | toate conturile; le modifică doar adminii |
 | **bucătăria** | alimentele adăugate de membri, cămara, rețetele, planurile, listele de cumpărături | membrii bucătăriei |
-| personal | jurnalul, planul zilei, greutatea, profilul | doar tu |
+| personal | jurnalul, planul zilei, greutatea, măsurătorile, profilul | doar tu |
 
 **Bucătăria** e grupul de conturi care împart alimentele adăugate de ei, cămara, rețetele, planurile și listele. Tu și prietena ta sunteți în aceeași bucătărie: intră în ea cu un link de invitație din Profil. Totul e explicat în capitolul despre bucătărie.
 

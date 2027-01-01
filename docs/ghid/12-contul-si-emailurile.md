@@ -104,7 +104,7 @@ După schimbare, rămâi logat pe telefonul pe care ai schimbat-o. Pe celelalte 
 
 ## Ștergerea contului
 
-Profil → Contul tău → **„Șterge contul”**, cu parola actuală → `POST /api/auth/me/delete`. API-ul șterge de tot jurnalul, planurile de zi, greutățile, profilul, rapoartele, numărătoarea cererilor AI și invitațiile tale. Dacă erai singur în bucătărie, o șterge și pe ea, cu alimentele, rețetele, planurile, listele și cămara ei. Dacă mai sunt membri, bucătăria rămâne la ei. La sfârșit șterge contul.
+Profil → Contul tău → **„Șterge contul”**, cu parola actuală → `POST /api/auth/me/delete`. API-ul șterge de tot jurnalul, planurile de zi, greutățile, măsurătorile, profilul, rapoartele, numărătoarea cererilor AI și invitațiile tale. Dacă erai singur în bucătărie, o șterge și pe ea, cu alimentele, rețetele, planurile, listele și cămara ei. Dacă mai sunt membri, bucătăria rămâne la ei. La sfârșit șterge contul.
 
 Parola greșită: 400, „Parola actuală nu e corectă.”. Dacă ești singurul admin: 409, „Ești singurul admin. Dă întâi rolul de admin altcuiva.”.
 

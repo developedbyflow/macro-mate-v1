@@ -2287,6 +2287,49 @@
         },
         "required" : [ "id", "items", "label" ]
       },
+      "MeasurementRow" : {
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "measure" : {
+            "type" : "string"
+          },
+          "unit" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "createdAt", "date", "deletedAt", "id", "measure", "unit", "updatedAt", "userId", "value", "version" ]
+      },
       "PantryItemRow" : {
         "properties" : {
           "id" : {
@@ -2727,9 +2770,15 @@
             "items" : {
               "$ref" : "#/components/schemas/WeightEntryRow"
             }
+          },
+          "measurements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MeasurementRow"
+            }
           }
         },
-        "required" : [ "canEditKitchen", "cursor", "dayPlans", "foods", "journalEntries", "kitchenId", "mealPlans", "pantryItems", "recipeTags", "recipeVariants", "recipes", "savedMeals", "shoppingLists", "userProfiles", "users", "weightEntries" ]
+        "required" : [ "canEditKitchen", "cursor", "dayPlans", "foods", "journalEntries", "kitchenId", "mealPlans", "measurements", "pantryItems", "recipeTags", "recipeVariants", "recipes", "savedMeals", "shoppingLists", "userProfiles", "users", "weightEntries" ]
       },
       "SyncPullResponseMember" : {
         "properties" : {

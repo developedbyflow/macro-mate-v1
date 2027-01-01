@@ -40,6 +40,7 @@ class DemoTest extends ApiTest {
         assertThat(view.get("pantryItems")).hasSize(12);
         assertThat(names(view.get("recipeTags"))).containsExactly("dessert");
         assertThat(view.get("weightEntries")).hasSize(8);
+        assertThat(view.get("measurements")).hasSize(4);
         assertThat(view.get("dayPlans")).hasSize(7);
         assertThat(view.get("journalEntries")).hasSize(6 * 5 + 1);
         assertThat(names(view.get("journalEntries"))).contains("Salmon");

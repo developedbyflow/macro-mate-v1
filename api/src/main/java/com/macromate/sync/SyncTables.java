@@ -20,7 +20,8 @@ record SyncTables(
         DayPlanTable dayPlans,
         JournalEntryTable journalEntries,
         UserProfileTable userProfiles,
-        WeightEntryTable weightEntries
+        WeightEntryTable weightEntries,
+        MeasurementTable measurements
 ) {
     Map<String, SyncTable<?, ?>> byName() {
         return Map.ofEntries(
@@ -35,6 +36,7 @@ record SyncTables(
                 entry("dayPlans", dayPlans),
                 entry("journalEntries", journalEntries),
                 entry("userProfiles", userProfiles),
-                entry("weightEntries", weightEntries));
+                entry("weightEntries", weightEntries),
+                entry("measurements", measurements));
     }
 }

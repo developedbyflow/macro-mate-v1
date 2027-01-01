@@ -20,7 +20,8 @@ record SyncPullResponse(
         List<DayPlanRow> dayPlans,
         List<JournalEntryRow> journalEntries,
         List<UserProfileRow> userProfiles,
-        List<WeightEntryRow> weightEntries
+        List<WeightEntryRow> weightEntries,
+        List<MeasurementRow> measurements
 ) {
     record Member(UUID id, String displayName) {}
 }

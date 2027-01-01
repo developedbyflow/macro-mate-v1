@@ -2,8 +2,8 @@ import type { KeyboardEvent, PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DateAxis } from '@/components/app/progress-charts'
 import { dayAndDate, shortDate } from '@/lib/dates'
-import { kg, kgNumber, signedKgNumber } from '@/lib/format'
-import type { WeightWeek } from '@/lib/progress'
+import { fixedOne, signedFixedOne } from '@/lib/format'
+import type { WeekAverage } from '@/lib/progress'
 import { cn } from '@/lib/utils'
 
 type Mark = { key: string; x: number; value: number; text: string; label?: 'above' | 'below' }
@@ -73,7 +73,7 @@ function Plot({ marks, line, bottom, picked, onPick, label, dotClassName }: {
             className={cn('pointer-events-none absolute z-10 -translate-x-1/2 text-[11px] font-medium tabular-nums', mark.label === 'above' ? '-translate-y-2.5' : 'translate-y-[calc(100%+0.625rem)]')}
             style={{ left: `${mark.x}%`, bottom: `${bottom(mark.value)}%` }}
           >
-            {kgNumber(mark.value)}
+            {fixedOne(mark.value)}
           </span>
         ) : null,
       )}
@@ -81,7 +81,9 @@ function Plot({ marks, line, bottom, picked, onPick, label, dotClassName }: {
   )
 }
 
-export function WeightChart({ dates, points, average, picked, onPick }: {
+export function MeasureChart({ name, unit, dates, points, average, picked, onPick }: {
+  name: string
+  unit: string
   dates: string[]
   points: (number | null)[]
   average: (number | null)[]
@@ -91,17 +93,17 @@ export function WeightChart({ dates, points, average, picked, onPick }: {
   const { t } = useTranslation()
   const x = (i: number) => (dates.length === 1 ? 50 : (i / (dates.length - 1)) * 100)
   const line = average.flatMap((value, i) => (value == null ? [] : [{ x: x(i), value }]))
-  const weighed = points.flatMap((value, i) => (value == null ? [] : [{ key: dates[i], x: x(i), value, underAverage: value < (average[i] ?? value) }]))
+  const noted = points.flatMap((value, i) => (value == null ? [] : [{ key: dates[i], x: x(i), value, underAverage: value < (average[i] ?? value) }]))
   if (line.length === 0) return null
 
-  const { low, high, bottom } = scaleFor([...line, ...weighed].map((p) => p.value))
-  const heaviest = weighed.reduce<(typeof weighed)[number] | null>((a, b) => (a && a.value >= b.value ? a : b), null)
-  const lightest = weighed.reduce<(typeof weighed)[number] | null>((a, b) => (a && a.value <= b.value ? a : b), null)
+  const { low, high, bottom } = scaleFor([...line, ...noted].map((p) => p.value))
+  const highest = noted.reduce<(typeof noted)[number] | null>((a, b) => (a && a.value >= b.value ? a : b), null)
+  const lowest = noted.reduce<(typeof noted)[number] | null>((a, b) => (a && a.value <= b.value ? a : b), null)
 
-  function labelOf(point: (typeof weighed)[number]) {
+  function labelOf(point: (typeof noted)[number]) {
     if (dates.length <= 7) return point.underAverage ? 'below' : 'above'
-    if (point === heaviest) return 'above'
-    return point === lightest && lightest.value !== heaviest?.value ? 'below' : undefined
+    if (point === highest) return 'above'
+    return point === lowest && lowest.value !== highest?.value ? 'below' : undefined
   }
 
   return (
@@ -112,12 +114,12 @@ export function WeightChart({ dates, points, average, picked, onPick }: {
       </div>
       <div className="min-w-0 flex-1 px-3">
         <Plot
-          marks={weighed.map((p) => ({ ...p, text: `${dayAndDate(p.key)}: ${kg(p.value)}`, label: labelOf(p) }))}
+          marks={noted.map((p) => ({ ...p, text: `${dayAndDate(p.key)}: ${fixedOne(p.value)} ${unit}`, label: labelOf(p) }))}
           line={line}
           bottom={bottom}
           picked={picked}
           onPick={onPick}
-          label={t('progress.weight.chart')}
+          label={t('progress.readings.chart', { name })}
           dotClassName={cn('bg-muted-foreground', dates.length > 40 ? 'size-2' : 'size-2.5')}
         />
         <DateAxis dates={dates} />
@@ -126,12 +128,12 @@ export function WeightChart({ dates, points, average, picked, onPick }: {
   )
 }
 
-export function WeeklyWeightChart({ weeks, picked, onPick }: { weeks: WeightWeek[]; picked: string | null; onPick: (start: string) => void }) {
+export function WeeklyChart({ name, unit, weeks, picked, onPick }: { name: string; unit: string; weeks: WeekAverage[]; picked: string | null; onPick: (start: string) => void }) {
   const { t } = useTranslation()
   const marks = weeks.flatMap((week, i) =>
     week.average == null
       ? []
-      : [{ key: week.start, x: ((i + 0.5) / weeks.length) * 100, value: week.average, text: `${shortDate(week.start)} – ${shortDate(week.end)}: ${kg(week.average)}`, label: 'above' as const }],
+      : [{ key: week.start, x: ((i + 0.5) / weeks.length) * 100, value: week.average, text: `${shortDate(week.start)} – ${shortDate(week.end)}: ${fixedOne(week.average)} ${unit}`, label: 'above' as const }],
   )
   if (marks.length === 0) return null
 
@@ -143,14 +145,14 @@ export function WeeklyWeightChart({ weeks, picked, onPick }: { weeks: WeightWeek
         bottom={scaleFor(marks.map((m) => m.value)).bottom}
         picked={picked}
         onPick={onPick}
-        label={t('progress.weekly.title')}
+        label={t('progress.weekly.title', { name })}
         dotClassName="size-2.5 bg-protein"
       />
       <div className="mt-1.5 flex text-center text-[11px] tabular-nums">
         {weeks.map((week) => (
           <div key={week.start} className="min-w-0 flex-1">
             <div className={cn('whitespace-nowrap', week.start === picked ? 'font-medium' : 'text-muted-foreground')}>{shortDate(week.start)}</div>
-            <div className="font-medium">{week.change == null ? '–' : signedKgNumber(week.change)}</div>
+            <div className="font-medium">{week.change == null ? '–' : signedFixedOne(week.change)}</div>
           </div>
         ))}
       </div>
