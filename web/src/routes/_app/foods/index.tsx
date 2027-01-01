@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { Droplet, Dumbbell, House, MapPin, Plus, Refrigerator, Salad, type LucideIcon } from 'lucide-react'
+import { Droplet, Dumbbell, House, MapPin, Plus, Refrigerator, Salad, Sprout, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -28,7 +28,7 @@ import { foodState } from '@/lib/food-state'
 
 const scopes = ['pantry', 'kitchen', 'all'] as const
 type Scope = (typeof scopes)[number]
-type Filter = { category?: string; glycemic?: string; protein?: string; volume?: string; country?: string }
+type Filter = { category?: string; glycemic?: string; protein?: string; volume?: string; country?: string; generic?: boolean }
 type ListSearch = Filter & { q?: string; scope?: Scope }
 
 const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined)
@@ -44,6 +44,7 @@ export const Route = createFileRoute('/_app/foods/')({
     protein: text(search.protein),
     volume: text(search.volume),
     country: text(search.country),
+    generic: search.generic === true || undefined,
   }),
   component: FoodsPage,
 })
@@ -55,7 +56,7 @@ function FoodsPage() {
   const exclusions = useExclusions()
   const desktop = useDesktop()
   const navigate = Route.useNavigate()
-  const { q, scope: chosenScope, category, glycemic, protein, volume, country } = Route.useSearch()
+  const { q, scope: chosenScope, category, glycemic, protein, volume, country, generic } = Route.useSearch()
   // Typing doesn't wait for the address to change.
   const [query, setQuery] = useState(q ?? '')
   const canEditFood = useCanEditFoods()
@@ -79,13 +80,14 @@ function FoodsPage() {
         (!category || f.category === category) &&
         (scope === 'all' || (scope === 'pantry' ? pantry.has(f.id) : f.kitchenId != null)) &&
         matchesCountry(f, country ?? null) &&
+        (!generic || !f.brand) &&
         (!glycemic || grades.glycemic === glycemic) &&
         (!protein || grades.protein === protein) &&
         (!volume || grades.volume === volume)
       )
     })
     return search(filtered, query, foodSearchText)
-  }, [foods, exclusions, category, glycemic, protein, volume, country, scope, pantry, query])
+  }, [foods, exclusions, category, glycemic, protein, volume, country, generic, scope, pantry, query])
 
   const usedCategories = useMemo(() => categoryCodes.filter((c) => foods.some((f) => f.category === c && !isExcluded(f, exclusions))), [foods, exclusions])
 
@@ -141,6 +143,9 @@ function FoodsPage() {
                 onChange={(country) => change({ country })}
               />
             )}
+            <Chip active={generic === true} onClick={() => change({ generic: generic ? undefined : true })}>
+              <Sprout className="size-3.5" /> {t('foods.list.generic')}
+            </Chip>
             {usedCategories.map((c) => (
               <Chip key={c} active={category === c} onClick={() => change({ category: category === c ? undefined : c })}>
                 {categoryLabel(c)}

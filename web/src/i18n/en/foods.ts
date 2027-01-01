@@ -22,6 +22,7 @@ export const foods = {
     noResults: 'Nothing matches these filters.',
     country: 'Country',
     countryAll: 'Country: all',
+    generic: 'Generic',
   },
   table: {
     pantry: 'Pantry',

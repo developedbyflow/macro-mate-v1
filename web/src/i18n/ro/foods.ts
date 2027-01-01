@@ -22,6 +22,7 @@ export const foods = {
     noResults: 'Nimic pentru filtrele alese.',
     country: 'Țara',
     countryAll: 'Țara: toate',
+    generic: 'Generice',
   },
   table: {
     pantry: 'Cămară',
