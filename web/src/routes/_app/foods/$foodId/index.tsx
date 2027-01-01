@@ -9,7 +9,7 @@ import { ConfirmDelete } from '@/components/app/confirm-delete'
 import { NumberStepper } from '@/components/app/number-stepper'
 import { NutrientTable } from '@/components/app/nutrients'
 import { PageHeader } from '@/components/app/page-header'
-import { Photo } from '@/components/app/photo'
+import { FoodPhoto } from '@/components/app/food-photo'
 import { ToggleTile } from '@/components/app/toggle-tile'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -95,7 +95,7 @@ function FoodPage() {
       <main className="mx-auto max-w-2xl space-y-4 px-4 pt-4 pb-8 lg:mx-0 lg:grid lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0 lg:px-8">
         <div className="space-y-4">
           <div className="flex items-start gap-4">
-            {food.photoId && <Photo id={food.photoId} zoomable className="size-32 shrink-0 rounded-2xl bg-white object-contain sm:size-40" />}
+            {food.photoId && <FoodPhoto food={food} className="size-32 rounded-2xl bg-white object-contain sm:size-40" />}
             <section className="min-w-0 flex-1 space-y-3 rounded-2xl border bg-card p-4">
               <div className="flex flex-wrap items-center gap-4 text-sm">
                 <span className="flex items-center gap-1.5">

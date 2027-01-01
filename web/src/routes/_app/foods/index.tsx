@@ -10,7 +10,7 @@ import { Chip, FilterSelect } from '@/components/app/filters'
 import { FoodTable } from '@/components/app/food-table'
 import { KitchenLabel } from '@/components/app/kitchen-label'
 import { PageHeader } from '@/components/app/page-header'
-import { Photo } from '@/components/app/photo'
+import { FoodPhoto } from '@/components/app/food-photo'
 import { RowMenu } from '@/components/app/row-menu'
 import { SearchInput } from '@/components/app/search-input'
 import { Button } from '@/components/ui/button'
@@ -157,7 +157,7 @@ function FoodsPage() {
             {visible.map((food) => (
               <li key={food.id} className={cn('flex items-center rounded-xl', scope === 'all' && food.kitchenId != null && 'bg-primary/10')}>
                 <Link to="/foods/$foodId" params={{ foodId: food.id }} draggable={false} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2.5 active:bg-muted">
-                  <Photo id={food.photoId} zoomable className="size-11 shrink-0 rounded-lg" fallback={<span className="text-sm font-semibold">{foodName(food).slice(0, 1)}</span>} />
+                  <FoodPhoto food={food} className="size-11 rounded-lg" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 text-sm font-medium">
                       {pantry.has(food.id) && <Refrigerator className="size-3.5 shrink-0 text-primary" />}

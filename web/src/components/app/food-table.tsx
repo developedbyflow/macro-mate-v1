@@ -12,7 +12,7 @@ import { togglePantry } from '@/lib/pantry'
 import { cn } from '@/lib/utils'
 import { GlycemicBadge, ProteinBadge, VolumeBadge } from './badges'
 import { KitchenLabel } from './kitchen-label'
-import { Photo } from './photo'
+import { FoodPhoto } from './food-photo'
 import { foodName } from '@/lib/food-name'
 import { foodLabel } from '@/lib/food-state'
 import { locale } from '@/i18n'
@@ -166,7 +166,7 @@ export function FoodTable({ foods, pantry, markKitchen, onDelete }: Props) {
                     onClick={(e) => e.stopPropagation()}
                     className="flex min-w-0 items-center gap-3 outline-none focus-visible:underline"
                   >
-                    <Photo id={food.photoId} zoomable className="size-9 shrink-0 rounded-lg" fallback={<span className="text-xs font-semibold">{foodName(food).slice(0, 1)}</span>} />
+                    <FoodPhoto food={food} className="size-9 rounded-lg" />
                     <span className="min-w-0">
                       <span className="flex items-center gap-1.5 font-medium">
                         <span className="truncate">{foodLabel(food)}</span>
